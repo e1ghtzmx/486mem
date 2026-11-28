@@ -33,13 +33,18 @@ def feedback_bias(store, scope, feedback_id, at):
     if not isinstance(annotation, dict):
         return bias
     age = (at - datetime.fromisoformat(event["occurred_at"])).total_seconds() / 60
-    if not 0 <= age < MAX_AGE_MINUTES:
+    if age < 0:
         return bias
-    weight = MAX_BIAS * 0.5 ** (age / HALF_LIFE_MINUTES)
     for axis in bias:
         direction = annotation.get(axis)
+        kind = "temporary"  # The original integer annotations are short-lived.
+        if isinstance(direction, dict):
+            kind, direction = direction.get("kind"), direction.get("direction")
         if type(direction) is int and direction in (-1, 1):
-            bias[axis] = direction * weight
+            if kind == "lasting":
+                bias[axis] = direction * MAX_BIAS
+            elif kind == "temporary" and age < MAX_AGE_MINUTES:
+                bias[axis] = direction * MAX_BIAS * 0.5 ** (age / HALF_LIFE_MINUTES)
     return bias
 
 
@@ -82,25 +87,35 @@ def load_cases():
 
 
 def build_trials(store, cases, seeds=SEEDS):
-    """Each matched condition has the same current message and the same local draws."""
+    """Replay the original host annotations."""
+    cases = tuple(cases)
+    annotations = {case["id"]: {case["dimension"]: case["direction"]} for case in cases}
+    return _build_trials(store, cases, annotations, "reply-bias", seeds)
+
+
+def _build_trials(store, cases, annotations, experiment, seeds):
+    """Each matched condition has the same current message and local draws."""
     current_at = datetime.fromisoformat("2026-06-11T19:00:00+00:00")
     seeds = tuple(seeds)
     for case in cases:
+        annotation = annotations.get(case["id"])
         for condition, age in CONDITIONS.items():
             # The isolated scopes represent alternate versions of the same conversation.
-            scope = Scope("synthetic", "reply-bias", "invented-user", f"{case['id']}-{condition}")
-            if age is not None:
+            scope = Scope("synthetic", experiment, "invented-user", f"{case['id']}-{condition}")
+            feedback_id = None
+            if age is not None and annotation:
+                feedback_id = "earlier-feedback"
                 store.record_event(
-                    scope, event_id="earlier-feedback", kind="feedback", text=case["feedback"],
+                    scope, event_id=feedback_id, kind="feedback", text=case["feedback"],
                     occurred_at=(current_at - timedelta(minutes=age)).isoformat(),
-                    metadata={"actor": "user", "reply_bias": {case["dimension"]: case["direction"]}},
+                    metadata={"actor": "user", "reply_bias": annotation},
                 )
             for seed in seeds:
                 yield {
                     "case": case, "condition": condition, "seed": seed,
                     "plan": plan_reply(
                         store, scope, current_at=current_at, seed=seed, scene_id=case["id"],
-                        feedback_id="earlier-feedback", detail_mode=case.get("detail_mode"),
+                        feedback_id=feedback_id, detail_mode=case.get("detail_mode"),
                         followup_mode=case.get("followup_mode"),
                     ),
                 }

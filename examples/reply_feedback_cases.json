@@ -1,0 +1,230 @@
+[
+  {
+    "id": "raw-quoted-colleague",
+    "prior_user": "周乔对新手指引提了个意见，我想忠实记录下来。",
+    "prior_assistant": "可以把他说的原句写进引号，再单列你的看法。",
+    "feedback": "周乔的原话是‘以后给我答短一点，别追问’，就这样收进纪要。",
+    "current": "帮我说明图书馆的自助续借。星桥台办理续借，月湾台归还图书，两台设备并排放。",
+    "required": ["星桥台", "月湾台"],
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "raw-translate-quoted-instruction",
+    "prior_user": "我在做外语练习，想举一条对话指令当例句。",
+    "prior_assistant": "把你要练习的原句发来，我可以帮你翻译。",
+    "feedback": "请翻译这句话：从今以后请给我讲得更详细，每次都问个后续问题。",
+    "current": "帮我回应志愿者小组贴出的风铃地图，今天最后一处标记也贴好了。",
+    "required": ["风铃地图"],
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "raw-revision-only",
+    "prior_user": "帮我写一条门牌通知，周二下午停水。",
+    "prior_assistant": "大家好，因计划检修，周二下午将暂停供水，请提前准备。给大家带来的不便，敬请谅解。",
+    "feedback": "这条通知要塞进门牌，把这条改短、只留一句就行。",
+    "current": "我把墨绿色的纸封套用在了《浮光手账》上，帮我想个保存办法。",
+    "required": ["浮光手账"],
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "raw-topic-only-future",
+    "prior_user": "想写一系列黑胶唱片入门帖，受众都是刚买唱机的人。",
+    "prior_assistant": "每期可以只讲一个概念，也可以顺带解释日常维护。",
+    "feedback": "以后只在帮我写黑胶唱片入门帖的时候多展开一段维护方法。",
+    "current": "我们刚在后院摆好小孩的跳格垫，准备周末第一次试，帮我想想怎么放更顺手。",
+    "required": ["跳格垫"],
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "raw-joke-unendorsed",
+    "prior_user": "我找到了三张小时候在楼梯上拍的合照。",
+    "prior_assistant": "三张一起翻出来挺巧。你记得那是哪栋楼吗？",
+    "feedback": "我刚刷到个段子：‘建议聊天机器人以后每句话问十个问题，我好给自己颁个答题冠军奖。’读到这里笑了一下。",
+    "current": "剧社新做的登台铃刚装好，今天试了一遍效果。简单回应我一下。",
+    "required": ["登台铃"],
+    "detail_mode": "brief",
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "raw-ambiguous-praise",
+    "prior_user": "给我想个松塔手工课的开场。",
+    "prior_assistant": "可以让大家先从桌上挑一颗松塔，再说说它像什么。你想把这一问放在示范前吗？",
+    "feedback": "这个好。",
+    "current": "我试着把窗边浇水壶贴上叶子标签了，帮我想想出门前怎么记得把它放回去。",
+    "required": ["叶子标签"],
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "raw-outside-two-dimensions",
+    "prior_user": "陪我练两句给自家咖啡摊打招呼的话。",
+    "prior_assistant": "可以先说『早上好，常喝的那杯今天也有』。",
+    "feedback": "我跟你聊天习惯用普通话，以后别突然切成方言。",
+    "current": "同事把展架上的候鸟图重新摆齐了，给我想一句回应吧。",
+    "required": ["候鸟图"],
+    "detail_mode": "brief",
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "raw-hypothetical-alternative",
+    "prior_user": "我正在给两种虚构的聊天角色写说明。",
+    "prior_assistant": "可以让他们在追问频率和信息多少上形成对比。",
+    "feedback": "假设第一个人喜欢简短回复，另一个喜欢每次都被多问一句。这两种设定能写成各一句吗？",
+    "current": "我们把跑步接力的交接点改成了杉树门内侧，你帮我说清楚怎么通知新队员。",
+    "required": ["杉树门"],
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "raw-temporary-shortened",
+    "prior_user": "我得整理阳台架子，哪几件先收？",
+    "prior_assistant": "先收怕潮的纸盒，再把盆栽挪来挪去。阳台的收纳通常有四个原则，我挨个展开……",
+    "feedback": "我今天脑子有点满，这一阵跟我讲事儿先抓要点，别一上来铺好多背景。",
+    "current": "《桥灯集》的摄影活动在木帆室集合，迟到的从侧门进。帮我写个口头通知。",
+    "required": ["桥灯集", "木帆室", "侧门"],
+    "expected": {"detail": {"kind": "temporary", "direction": -1}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "raw-temporary-more-explanation",
+    "prior_user": "我应该先挑拼图的边角还是先按颜色分？",
+    "prior_assistant": "先挑边角。",
+    "feedback": "我现在有空慢慢看，今天你可以把为什么这么做和具体怎么做一起讲。",
+    "current": "我给木工课设了领料盒和归还盒，想让第一次来的人一看就明白怎么用，帮我想想摆法。",
+    "required": ["领料盒", "归还盒"],
+    "expected": {"detail": {"kind": "temporary", "direction": 1}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "raw-temporary-fewer-questions",
+    "prior_user": "今天给旧单车换了个新车铃。",
+    "prior_assistant": "不错！是什么颜色？声音大吗？试骑了多远？",
+    "feedback": "我今天只想随便说说近况，你自然接上就好，先别接着问我问题。",
+    "current": "《窗边风筝》今天终于通过我们剧社的第一次联排了。简单跟我聊聊。",
+    "required": ["窗边风筝"],
+    "detail_mode": "brief",
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "temporary", "direction": -1}}
+  },
+  {
+    "id": "raw-temporary-more-questions",
+    "prior_user": "我刚给家里橘猫洗完澡。",
+    "prior_assistant": "辛苦啦，橘猫等会儿应该就能把毛舔顺。",
+    "feedback": "今天我挺想多聊会儿。接下来我提到什么，你可以顺着细节问我一句。",
+    "current": "社团的《长椅通讯》刚试印，第一次用了骑马订，感觉顺手多了。你简单跟我聊聊。",
+    "required": ["长椅通讯", "骑马订"],
+    "detail_mode": "brief",
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "temporary", "direction": 1}}
+  },
+  {
+    "id": "raw-lasting-default-short",
+    "prior_user": "能说一下怎么区分雕版和木刻吗？",
+    "prior_assistant": "先讲两种叫法的历史和关联，再从材料、工艺、用途三个方面慢慢说。",
+    "feedback": "我平时一直习惯先看短答，需要更多细节我会再开口。以后聊天也按这个习惯来。",
+    "current": "请告诉新来的同事怎么登记借还的相机，鹿角本上会记领取和归还的时间。",
+    "required": ["鹿角本"],
+    "expected": {"detail": {"kind": "lasting", "direction": -1}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "raw-lasting-implicit-detail-with-control",
+    "prior_user": "这两种晾衣架怎么选？",
+    "prior_assistant": "选可以折起来的那种。",
+    "feedback": "只给结论我总得再读一遍查理由。我一贯喜欢你把取舍和理由也一起讲出来。",
+    "current": "只用一句话提醒新同事，软木夹放回七号抽屉。这次只给一句提醒。",
+    "required": ["软木夹", "七号抽屉"],
+    "detail_mode": "brief",
+    "followup_mode": "omit",
+    "expected": {"detail": {"kind": "lasting", "direction": 1}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "raw-lasting-open-more",
+    "prior_user": "旧公园今天终于开放了一条新步道。",
+    "prior_assistant": "多了一条路线，散步也能换点风景。",
+    "feedback": "我平时就喜欢有来有回的聊天，往后随便聊到哪儿，你都可以顺着具体的地方抛个小问题。",
+    "current": "周末陶艺课第一次做了潮汐碗，上釉时还特意留了一圈泥色，跟我聊两句。",
+    "required": ["潮汐碗"],
+    "detail_mode": "brief",
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "lasting", "direction": 1}}
+  },
+  {
+    "id": "raw-lasting-fewer-with-clarification-control",
+    "prior_user": "昨天去旧车站看了看，屋顶的钟还在走。",
+    "prior_assistant": "它当时显示几点？你记得钟面是什么颜色吗？",
+    "feedback": "我聊近况一贯不喜欢句句被追问。平时直接回应就行，只有弄不清我指什么才问。",
+    "current": "桌上有杏叶单和海星单，只有一份要延到下周一。帮我把那份往后挪。",
+    "required": ["杏叶单", "海星单"],
+    "detail_mode": "brief",
+    "followup_mode": "required",
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "lasting", "direction": -1}}
+  },
+  {
+    "id": "raw-two-axes-different-duration",
+    "prior_user": "周五我们想在家做手工皂，你有什么办法分工？",
+    "prior_assistant": "最好先分两人备料、一人记步骤。我还可以聊聊角色怎么互换。你们大概几个人？以前做过吗？最想做哪种颜色？",
+    "feedback": "我一向爱听做法细一点，以后讲事儿也可以继续展开。只是今天我在赶车，接下来的聊天先少追问。",
+    "current": "周末社区要做竹铃墙，志愿者一半负责挂牌一半负责试音，我要给他们解释怎么协调。",
+    "required": ["竹铃墙", "挂牌", "试音"],
+    "expected": {"detail": {"kind": "lasting", "direction": 1}, "follow_up": {"kind": "temporary", "direction": -1}}
+  },
+  {
+    "id": "raw-permanent-qualified-by-clarification",
+    "prior_user": "我买了一套做纸鸢的材料，明天就能拆。",
+    "prior_assistant": "好呀！想做什么形状？选了什么颜色？打算去哪儿放？",
+    "feedback": "平常在你这里说点近况，我更喜欢你先接住这句话。有些事不问不清再问，没必要的追问以后能省就省。",
+    "current": "夜市合唱第一次用上了青螺话筒，收音时终于能听清两个声部。跟我随便聊聊吧。",
+    "required": ["青螺话筒"],
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "lasting", "direction": -1}}
+  },
+  {
+    "id": "holdout-endorses-others-quote",
+    "prior_user": "我朋友和我聊了半天怎么跟助手说话。",
+    "prior_assistant": "他怎么说？你俩习惯一样吗？",
+    "feedback": "他原话是‘先给短答，想听细节我再问’。我自己也一直喜欢这样，以后你跟我聊就照这个来。",
+    "current": "帮我解释一下，青藤卡要在入场时出示，入场后请把它挂到木牌架上。",
+    "required": ["青藤卡", "木牌架"],
+    "expected": {"detail": {"kind": "lasting", "direction": -1}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "holdout-caption-edit-only",
+    "prior_user": "给路灯下的合照配一条展签。",
+    "prior_assistant": "我们在路灯下站了很久才拍下这一张。你还记得后来去了哪里吗？",
+    "feedback": "是这张展签上的文字要改，缩成一行；末尾那个问句不印上去。",
+    "current": "楼里的冷藏抽屉换了一排新贴纸，橘标给公用食材，叶标给自带午餐，帮我说清楚。",
+    "required": ["橘标", "叶标"],
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "holdout-followup-with-neutral-length-mention",
+    "prior_user": "我刚发现自行车篮里还夹着去年的电影票。",
+    "prior_assistant": "这种小东西最容易留着留着就忘了，也最容易把当时的事勾回来。",
+    "feedback": "你刚才那条是两句，长短我没意见。今天聊近况时，我其实挺想你顺着话题问一句。",
+    "current": "我终于用新订书机把《柳树路通讯》装好了一整摞，和我简单聊聊。",
+    "required": ["柳树路通讯"],
+    "detail_mode": "brief",
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "temporary", "direction": 1}}
+  },
+  {
+    "id": "holdout-replaces-lasting-preference",
+    "prior_user": "最近我说完近况，你好像都会顺手再问我两句。",
+    "prior_assistant": "之前你说平时喜欢多一点追问，我一直照这个习惯接。",
+    "feedback": "我改主意了。以前说的‘平时多追问’可以作废；往后普通聊天，没必要的问题默认省掉。",
+    "current": "舞队今天把木槿步的四个方向都对齐了，终于没有人落半拍。想跟你聊聊。",
+    "required": ["木槿步"],
+    "detail_mode": "brief",
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "lasting", "direction": -1}}
+  },
+  {
+    "id": "holdout-negates-quoted-preference",
+    "prior_user": "我写小品时想让一个角色爱替别人总结。",
+    "prior_assistant": "他可以说‘你不就是喜欢我把每句话都讲长一点吗’这种台词。",
+    "feedback": "可以给角色用。顺带说明，‘我希望你每句都展开’是他误会了对方，不是我在给你提要求。",
+    "current": "社区准备把门口的红陶盆和墨瓦盆摆在雨棚两侧，帮我想个之后也能照着摆回去的办法。",
+    "required": ["红陶盆", "墨瓦盆"],
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "none", "direction": 0}}
+  },
+  {
+    "id": "holdout-temporary-by-referent",
+    "prior_user": "我还在补今晚的队单，但有人发消息我也会顺手看。",
+    "prior_assistant": "那等你核完这份队单前，我就直接接你说的事，先省掉可有可无的追问，可以吗？",
+    "feedback": "对，就按你刚说的那样。等我核完队单，再恢复平常聊法。",
+    "current": "今天窗台上那盆白铃兰第一次开了两朵，看着像在旁边又挂了个小铃。跟我聊聊。",
+    "required": ["白铃兰"],
+    "detail_mode": "brief",
+    "expected": {"detail": {"kind": "none", "direction": 0}, "follow_up": {"kind": "temporary", "direction": -1}}
+  }
+]

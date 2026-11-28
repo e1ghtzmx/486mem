@@ -1,0 +1,89 @@
+"""Offline checks for model annotations before they affect reply planning."""
+
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from examples.reply_bias import MAX_AGE_MINUTES, MAX_BIAS, build_trials, feedback_bias, load_cases, model_messages
+from examples.reply_feedback import build_recognized_trials, feedback_messages, parse_feedback, port_legacy_case
+from memory_framework import MemoryStore, Scope
+
+
+class ReplyFeedbackExampleTests(unittest.TestCase):
+    def setUp(self):
+        self.utterance = "我一贯喜欢展开讲，不过今天赶时间，先别追问。"
+        self.mixed = {
+            "detail": {"kind": "lasting", "direction": 1, "evidence": "我一贯喜欢展开讲"},
+            "follow_up": {"kind": "temporary", "direction": -1, "evidence": "今天赶时间，先别追问"},
+        }
+        directory = self.enterContext(TemporaryDirectory())
+        self.store = MemoryStore(Path(directory) / "experiment.sqlite3")
+
+    def test_feedback_prompt_keeps_the_raw_utterance_and_only_prior_context(self):
+        prior = {"prior_user": "能讲一下过程吗？", "prior_assistant": "要我再举个例子吗？"}
+        system, payload = feedback_messages(self.utterance, **prior)
+        self.assertEqual(system["role"], "system")
+        self.assertEqual(payload["role"], "user")
+        self.assertEqual(json.loads(payload["content"]), {**prior, "utterance": self.utterance})
+
+    def test_rejects_nonverbatim_evidence_and_inconsistent_kind_direction(self):
+        self_preference = {"intent": "self_preference", **self.mixed}
+        self.assertEqual(parse_feedback(self_preference, self.utterance), self.mixed)
+        bad_fields = (
+            {"evidence": "今天没空，所以少追问"}, {"evidence": ""},
+            {"direction": True}, {"direction": 0}, {"kind": "permanent"},
+            {"kind": "none", "direction": 0}, {"extra": True},
+        )
+        for fields in bad_fields:
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                result = {**self_preference, "follow_up": {**self.mixed["follow_up"], **fields}}
+                parse_feedback(result, self.utterance)
+        with self.assertRaises(ValueError):
+            parse_feedback({"detail": self.mixed["detail"]}, self.utterance)
+
+    def test_model_intent_blocks_even_verbatim_signals_for_local_edits_or_quotes(self):
+        neutral = {axis: {"kind": "none", "direction": 0, "evidence": ""} for axis in self.mixed}
+        for intent in ("local_edit", "quoted_or_hypothetical", "other"):
+            with self.subTest(intent=intent):
+                self.assertEqual(parse_feedback({"intent": intent, **self.mixed}, self.utterance), neutral)
+
+    def test_mixed_preferences_age_independently_and_are_scope_bound(self):
+        scope = Scope("synthetic", "feedback", "user", "here")
+        other_scope = Scope("synthetic", "feedback", "user", "elsewhere")
+        occurred_at = datetime(2026, 6, 1, tzinfo=timezone.utc)
+        self.store.record_event(
+            scope, event_id="feedback", kind="feedback", text=self.utterance, occurred_at=occurred_at.isoformat(),
+            metadata={"actor": "user", "reply_bias": parse_feedback({"intent": "self_preference", **self.mixed},
+                                                                    self.utterance)},
+        )
+        near, far, expired = [feedback_bias(self.store, scope, "feedback", occurred_at + timedelta(minutes=minutes))
+                              for minutes in (5, 70, MAX_AGE_MINUTES)]
+        self.assertEqual([item["detail"] for item in (near, far, expired)], [MAX_BIAS] * 3)
+        self.assertLess(near["follow_up"], far["follow_up"])
+        self.assertLess(far["follow_up"], expired["follow_up"])
+        self.assertEqual(expired["follow_up"], 0)
+        for test_scope, at in ((other_scope, occurred_at), (scope, occurred_at - timedelta(seconds=1))):
+            self.assertEqual(feedback_bias(self.store, test_scope, "feedback", at), {"detail": 0, "follow_up": 0})
+
+    def test_legacy_plans_match_when_recognition_agrees_and_no_gold_is_used_without_annotation(self):
+        originals = load_cases()
+        cases = [port_legacy_case(case) for case in originals]
+        gold = {case["id"]: {
+            axis: {**mark, "evidence": case["feedback"] if mark["direction"] else ""}
+            for axis, mark in case["expected"].items()
+        } for case in cases}
+        legacy = list(build_trials(self.store, originals))
+        recognized = list(build_recognized_trials(self.store, cases, gold))
+        self.assertEqual([row["plan"] for row in legacy], [row["plan"] for row in recognized])
+        for row in recognized:
+            case = row["case"]
+            messages = model_messages(case["current"], row["plan"], required=case["required"])
+            self.assertTrue(all(case["feedback"] not in message["content"] for message in messages))
+
+        neutral = list(build_recognized_trials(self.store, cases, {}))
+        baselines = {(row["case"]["id"], row["seed"]): row["plan"] for row in neutral
+                     if row["condition"] == "removed"}
+        for row in neutral:
+            self.assertEqual(row["plan"], baselines[row["case"]["id"], row["seed"]])
