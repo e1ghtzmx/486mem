@@ -34,6 +34,8 @@ python -m examples.reply_bias
 
 用 `feedback_messages(utterance, prior_user=..., prior_assistant=...)` 构造识别请求，将返回的 JSON 对象交给 `parse_feedback(result, utterance)`。有效反馈需要附上一段逐字匹配的用户原话。校验失败时应记录错误并跳过这条标注。逐字匹配只校验证据出处，归属、否定和时间范围仍由模型判断。
 
+用户引用别人的接法后，如果明确认同并承诺今后聊天也采用，按长期偏好处理，证据保留引文和用户自己的承诺。转述本身保持中性，当日的临时认可沿用短期规则。
+
 本轮允许选择是否追问时，用 `model_messages(current, plan, required=..., draft_optional=True)` 一次生成正文和候选追问，再用 `select_followup(reply, plan.follow_up, required=...)` 检查必留词并决定是否展示候选追问。两种计划共用草稿，省略追问时保留原正文。本轮要求不追问或必须澄清时，按本轮指定的模式生成。漏词会抛出 `ValueError`，宿主可在显示前要求模型按指定字段重写。
 
 用 `port_legacy_case` 转换原有用例的对照标签，`load_feedback_cases()` 加载额外的 24 条合成场景，覆盖引用、单次改稿、用户改主意和根据前文识别反馈等情况。在临时数据库内，用 `build_recognized_trials(store, cases, recognized_by_case)` 生成移除、5 分钟和 70 分钟三组配对计划。识别只用用例里的 `feedback` 与可选前文，`expected` 用于计分。`model_messages` 仍只接收本轮内容和计划，当前的明确要求和必要澄清优先。该实验每个场景只选取一条早先反馈。

@@ -49,6 +49,41 @@ class ReplyFeedbackExampleTests(unittest.TestCase):
             with self.subTest(intent=intent):
                 self.assertEqual(parse_feedback({**self.raw_mixed, "intent": intent}, self.utterance), neutral)
 
+    def test_adopting_quoted_advice_as_a_default_keeps_the_full_commitment(self):
+        quote = "先给短答，有需要再补背景"
+        adoption = "我自己也喜欢这样，以后都按这个来"
+        follow_up = {"kind": "temporary", "direction": -1, "evidence": "今天也先少追问几句"}
+        utterance = f"朋友说「{quote}」。{adoption}。{follow_up['evidence']}。"
+        for kind, evidence in (("temporary", quote), ("lasting", adoption)):
+            with self.subTest(evidence=evidence):
+                raw = {
+                    "intent": "self_preference",
+                    "detail": {"kind": kind, "direction": -1, "evidence": evidence},
+                    "follow_up": follow_up,
+                }
+                parsed = parse_feedback(raw, utterance)
+                detail = parsed["detail"]
+                self.assertEqual((detail["kind"], detail["direction"]), ("lasting", -1))
+                self.assertIn(detail["evidence"], utterance)
+                self.assertIn(quote, detail["evidence"])
+                self.assertIn(adoption, detail["evidence"])
+                self.assertEqual(parsed["follow_up"], follow_up)
+
+    def test_quoting_advice_and_adopting_it_for_today_have_distinct_effects(self):
+        quote = "以后给我答短一些，有需要再补细节"
+        neutral = {"kind": "none", "direction": 0, "evidence": ""}
+        proposed = {"kind": "temporary", "direction": -1, "evidence": quote}
+        for ending, intent, expected_kind in (
+            ("只是在复述他的话，先把原话写进纪要。", "quoted_or_hypothetical", "none"),
+            ("我自己也喜欢这样，今天先按这个来。", "self_preference", "temporary"),
+            ("我自己也喜欢这样，以后都按这个来，不过目前只限今天。", "self_preference", "temporary"),
+        ):
+            with self.subTest(ending=ending):
+                utterance = f"同事说‘{quote}’。{ending}"
+                result = parse_feedback({"intent": intent, "detail": proposed, "follow_up": neutral}, utterance)
+                self.assertEqual(result["detail"]["kind"], expected_kind)
+                self.assertEqual(result["follow_up"], neutral)
+
     def test_scoped_detail_and_question_evidence_cannot_leak_into_general_detail(self):
         question = "今天聊近况可以围绕做法问一句"
         follow_up = {"kind": "temporary", "direction": 1, "evidence": question}
