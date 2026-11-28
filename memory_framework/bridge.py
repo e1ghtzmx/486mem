@@ -216,8 +216,10 @@ _INITIATIVE = (
     "the recent excerpts, call memory_recall with intent evidence and read the event if needed. Then return "
     '{"action":"speak","reply":"message to the user","topic":"specific shared topic","reason":"why now",'
     '"evidence_ids":["actual event_id of the shared experience"],"experience_quote":"short exact excerpt"}. '
-    "Use the original shared event as the first evidence ID. A status change or permission is not the shared "
-    "experience. Copy a short contiguous phrase exactly from that event's text into experience_quote. "
+    "Use the original shared event as the first evidence ID. When continuing a tracked topic or following "
+    "up at review_at, use that topic's anchor_id first, including when a different later message set the time. "
+    "Read that anchor if only its ID is shown. A status change or permission is not the shared experience. "
+    "Copy a short contiguous phrase exactly from that first evidence event into experience_quote. "
     "If you cannot find the experience, skip instead of filling the gap. "
     "If experience_hints gives a promising event ID, use memory_read_evidence to see its text before deciding. "
     "The internal opportunity text is not a user message or a language sample; absent a language default, "
