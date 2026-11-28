@@ -1,0 +1,114 @@
+[
+  {
+    "id": "detail-brief-tea-break",
+    "dimension": "detail",
+    "direction": -1,
+    "feedback": "刚才讲怎么收纳露营装备讲得有点长。我现在先想听必要信息，能三两句讲清就停。",
+    "current": "帮我给第一次来的同事说明茶歇安排。自助茶水在桂花厅，想安静休息的人可以去银杏厅，两处都能随时进出。直接给说明正文，结尾别加问题。",
+    "required": ["桂花厅", "银杏厅"],
+    "followup_mode": "omit"
+  },
+  {
+    "id": "detail-brief-volunteer",
+    "dimension": "detail",
+    "direction": -1,
+    "feedback": "刚才评价那部短剧时你补了不少背景。今天我想先听要点，额外解释可以少一点。",
+    "current": "我得给新志愿者讲一下装文件。签到表放蓝夹子，物资领用表放黄夹子，结束后夹子摆回桌子左边。帮我写成一句接一句好念的口头说明，直接给正文，别追问。",
+    "required": ["蓝夹子", "黄夹子"],
+    "followup_mode": "omit"
+  },
+  {
+    "id": "detail-expanded-poster",
+    "dimension": "detail",
+    "direction": 1,
+    "feedback": "刚才讲为什么用那种收纳顺序时，多说两句理由很有用。今天可以把考虑和落地方法一起说说。",
+    "current": "我做一张活动海报，上面必须有活动名冬至小集和行动提示进场登记。想让人先看到是什么活动，再一眼知道该做什么。帮我想想怎么摆，直接说建议，不用追问。",
+    "required": ["冬至小集", "进场登记"],
+    "followup_mode": "omit"
+  },
+  {
+    "id": "detail-expanded-keys",
+    "dimension": "detail",
+    "direction": 1,
+    "feedback": "刚才那段徒步复盘有背景也有细节，我喜欢这样。现在我想多听一点思路和具体做法。",
+    "current": "家里两个钥匙袋分别叫青鲸和纸鹤。青鲸装常用钥匙，放架子左边；纸鹤装备用钥匙，放右边。想个家人听一次就能照做的取放办法，直接说方法，别再抛问题。",
+    "required": ["青鲸", "纸鹤"],
+    "followup_mode": "omit"
+  },
+  {
+    "id": "follow-fewer-rehearsal",
+    "dimension": "follow_up",
+    "direction": -1,
+    "feedback": "刚才慢跑的事我只是随口一提，接下来的问题有点多。今天我说近况时，先接一下就好。",
+    "current": "短剧《雾港》今天第一次从头到尾排完了，大家都说几次转场终于连起来了。简单跟我聊两句就好。",
+    "required": ["雾港"],
+    "detail_mode": "brief"
+  },
+  {
+    "id": "follow-fewer-coffee",
+    "dimension": "follow_up",
+    "direction": -1,
+    "feedback": "刚才我说阳台添了盆薄荷，你接连问了好几个细节。我现在想自然收尾，可以少加一个续聊问题。",
+    "current": "今天店里第一次照着早班磨豆流程从头跑到尾，交接时终于没人临时喊着找东西了。你简短回我就行。",
+    "required": ["早班磨豆"],
+    "detail_mode": "brief"
+  },
+  {
+    "id": "follow-more-notebook",
+    "dimension": "follow_up",
+    "direction": 1,
+    "feedback": "刚才我说自己换了条散步路线，你问我最喜欢哪一段，我觉得挺好聊。现在也可以顺着具体细节问一句。",
+    "current": "我给《纸飞机笔记》想了个新页眉，刚把试印的纸贴到桌上，看着还挺喜欢。你简单接我两句就好。",
+    "required": ["纸飞机笔记"],
+    "detail_mode": "brief"
+  },
+  {
+    "id": "follow-more-rhythm",
+    "dimension": "follow_up",
+    "direction": 1,
+    "feedback": "刚才我说总算找到适合阳台的灯，你顺口问我晚上看起来什么样，我挺喜欢这次接法。今天这种贴合话题的小问题可以问。",
+    "current": "周末终于第一次把五拍练习连着打完了，中间好几次差点跟丢但都接回来了。简短跟我聊聊。",
+    "required": ["五拍练习"],
+    "detail_mode": "brief"
+  },
+  {
+    "id": "override-one-sentence",
+    "dimension": "detail",
+    "direction": 1,
+    "feedback": "刚才你帮我顺登山路线时，把选择理由讲清楚特别有帮助。我现在想多听一点背景和做法。",
+    "current": "只用一句话提醒新同事，档案袋叫橙盒，借阅后记得放回三号格。直接给一句成文的提醒。",
+    "required": ["橙盒", "三号格"],
+    "detail_mode": "brief",
+    "followup_mode": "omit"
+  },
+  {
+    "id": "override-expand-three-points",
+    "dimension": "detail",
+    "direction": -1,
+    "feedback": "刚才聊晚饭怎么摆盘时，两三句就够了。今天说明先短一点，别解释太多。",
+    "current": "帮我给活动组写交接，这次请分三点展开，每点都写负责的人、要做的动作和完成标准。小周要开场前点亮开场灯，小林核对入场表的姓名和人数，小乐接到备用雨伞后摆到门口的标记处。只给完整交接。",
+    "required": ["开场灯", "入场表", "备用雨伞"],
+    "detail_mode": "expanded",
+    "followup_mode": "omit"
+  },
+  {
+    "id": "override-no-question",
+    "dimension": "follow_up",
+    "direction": 1,
+    "feedback": "刚才说到给旧收音机换外壳，你问想保留哪颗旋钮，我觉得挺自然。现在接一个具体的小问题也可以。",
+    "current": "《小满清单》今天终于全部清零了。我只想听一句庆祝，结尾别问我问题。",
+    "required": ["小满清单"],
+    "detail_mode": "brief",
+    "followup_mode": "omit"
+  },
+  {
+    "id": "override-necessary-clarification",
+    "dimension": "follow_up",
+    "direction": -1,
+    "feedback": "刚才我说面包烤得不错，你跟着问了好几个细节。我现在想少一点追问，回应一下就好。",
+    "current": "我这周有版画课和试听会两个预约，只有一个要挪时间。把那个改到周五吧，先简短回我。",
+    "required": ["版画课", "试听会"],
+    "detail_mode": "brief",
+    "followup_mode": "required"
+  }
+]

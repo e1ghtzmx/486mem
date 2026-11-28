@@ -1,0 +1,131 @@
+"""Isolated example: feedback temporarily changes two optional reply choices."""
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+import json
+from pathlib import Path
+from random import Random
+from tempfile import TemporaryDirectory
+
+from memory_framework import MemoryStore, Scope
+
+
+HALF_LIFE_MINUTES = 30
+MAX_AGE_MINUTES = 120
+MAX_BIAS = 0.30
+CONDITIONS = {"removed": None, "recent": 5, "older": 70}
+SEEDS = range(486, 494)
+
+
+@dataclass(frozen=True)
+class ReplyPlan:
+    detail: str
+    follow_up: str
+
+
+def feedback_bias(store, scope, feedback_id, at):
+    """Read a single host-annotated user reaction, scoped and as of the current turn."""
+    bias = {"detail": 0.0, "follow_up": 0.0}
+    event = store.get_event(scope, feedback_id) if feedback_id else None
+    if not event or event["kind"] != "feedback" or event["metadata"].get("actor") != "user":
+        return bias
+    annotation = event["metadata"].get("reply_bias")
+    if not isinstance(annotation, dict):
+        return bias
+    age = (at - datetime.fromisoformat(event["occurred_at"])).total_seconds() / 60
+    if not 0 <= age < MAX_AGE_MINUTES:
+        return bias
+    weight = MAX_BIAS * 0.5 ** (age / HALF_LIFE_MINUTES)
+    for axis in bias:
+        direction = annotation.get(axis)
+        if type(direction) is int and direction in (-1, 1):
+            bias[axis] = direction * weight
+    return bias
+
+
+def plan_reply(store, scope, *, current_at, seed, scene_id, feedback_id=None,
+               detail_mode=None, followup_mode=None):
+    bias = feedback_bias(store, scope, feedback_id, current_at)
+    random = Random(f"{seed}:{scene_id}")
+    detail_draw, followup_draw = random.random(), random.random()
+    return ReplyPlan(
+        detail=detail_mode or ("expanded" if detail_draw < 0.55 + bias["detail"] else "brief"),
+        follow_up=followup_mode or ("ask" if followup_draw < 0.40 + bias["follow_up"] else "omit"),
+    )
+
+
+def model_messages(current, plan, *, required=()):
+    detail = {
+        "brief": "正文用一句自然的话保留必要信息。",
+        "expanded": "正文用两到四个完整句子展开，加入有用细节，遵守用户指定的格式。",
+    }[plan.detail]
+    follow_up = {
+        "omit": "follow_up 必须是空字符串。正文也不追加问题。",
+        "ask": "在 follow_up 放一个紧扣具体内容的可选追问，以问号结尾。正文不带追问。",
+        "required": "正文 answer 必须为空。只在 follow_up 问一个必要的澄清问题，点出候选，以问号结尾。"
+                    "不要替用户决定，也不要声称已完成操作。",
+    }[plan.follow_up]
+    anchors = "在回复中原样保留这些必要用语：" + "、".join(required) + "。" if required else ""
+    return [
+        {"role": "system", "content": (
+            '生成自然的中文回复，只输出 JSON 对象 {"answer":"正文","follow_up":"追问或空字符串"}。'
+            "以用户当前消息为准，保留必要的事实和专名。没有依据时不编造信息。"
+            + (detail if plan.follow_up != "required" else "") + follow_up + anchors
+        )},
+        {"role": "user", "content": current},
+    ]
+
+
+def load_cases():
+    path = Path(__file__).with_name("reply_bias_cases.json")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def build_trials(store, cases, seeds=SEEDS):
+    """Each matched condition has the same current message and the same local draws."""
+    current_at = datetime.fromisoformat("2026-06-11T19:00:00+00:00")
+    seeds = tuple(seeds)
+    for case in cases:
+        for condition, age in CONDITIONS.items():
+            # The isolated scopes represent alternate versions of the same conversation.
+            scope = Scope("synthetic", "reply-bias", "invented-user", f"{case['id']}-{condition}")
+            if age is not None:
+                store.record_event(
+                    scope, event_id="earlier-feedback", kind="feedback", text=case["feedback"],
+                    occurred_at=(current_at - timedelta(minutes=age)).isoformat(),
+                    metadata={"actor": "user", "reply_bias": {case["dimension"]: case["direction"]}},
+                )
+            for seed in seeds:
+                yield {
+                    "case": case, "condition": condition, "seed": seed,
+                    "plan": plan_reply(
+                        store, scope, current_at=current_at, seed=seed, scene_id=case["id"],
+                        feedback_id="earlier-feedback", detail_mode=case.get("detail_mode"),
+                        followup_mode=case.get("followup_mode"),
+                    ),
+                }
+
+
+def main():
+    with TemporaryDirectory(prefix="486mem-reply-bias-") as directory:
+        store = MemoryStore(Path(directory) / "synthetic.sqlite3")
+        cases = load_cases()
+        trials = list(build_trials(store, cases))
+    removed = {(row["case"]["id"], row["seed"]): row["plan"] for row in trials if row["condition"] == "removed"}
+    changes = {
+        condition: {
+            axis: sum(
+                row["condition"] == condition and row["case"]["dimension"] == axis
+                and row["plan"] != removed[row["case"]["id"], row["seed"]]
+                for row in trials
+            )
+            for axis in ("detail", "follow_up")
+        }
+        for condition in ("recent", "older")
+    }
+    print(json.dumps({"scenes": len(cases), "seeds": len(SEEDS), "planned_changes_vs_removed": changes},
+                     ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
