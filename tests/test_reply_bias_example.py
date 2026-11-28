@@ -157,6 +157,20 @@ class ReplyBiasExampleTests(unittest.TestCase):
         self.assertEqual(select_followup(draft, "omit"), {"answer": draft["answer"], "follow_up": ""})
         self.assertEqual(select_followup(draft, "required"), draft)
 
+    def test_required_words_must_be_in_the_field_that_answers_the_turn(self):
+        terms = ("竹铃墙",)
+        draft = {"answer": "挂牌组先记好编号。", "follow_up": "竹铃墙的分工还要再细化吗？"}
+        for mode in ("ask", "omit"):
+            with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "answer.*竹铃墙"):
+                select_followup(draft, mode, required=terms)
+        corrected = {**draft, "answer": "竹铃墙的挂牌组先记好编号。"}
+        self.assertEqual(select_followup(corrected, "omit", required=terms),
+                         {"answer": corrected["answer"], "follow_up": ""})
+        clarification = {"answer": "", "follow_up": "需要安排竹铃墙还是纸灯墙？"}
+        self.assertEqual(select_followup(clarification, "required", required=terms), clarification)
+        with self.assertRaisesRegex(ValueError, "follow_up.*竹铃墙"):
+            select_followup({"answer": "竹铃墙", "follow_up": "你指的是哪面墙？"}, "required", required=terms)
+
 
 if __name__ == "__main__":
     unittest.main()

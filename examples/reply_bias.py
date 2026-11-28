@@ -71,7 +71,9 @@ def model_messages(current, plan, *, required=(), draft_optional=False):
         "required": "正文 answer 必须为空。只在 follow_up 问一个必要的澄清问题，点出候选，以问号结尾。"
                     "不要替用户决定，也不要声称已完成操作。",
     }[question_mode]
-    anchors = "在回复中原样保留这些必要用语：" + "、".join(required) + "。" if required else ""
+    anchors = ""
+    if required:
+        anchors = f"在 {_required_field(plan.follow_up)} 字段原样保留这些必要用语：" + "、".join(required) + "。"
     return [
         {"role": "system", "content": (
             '生成自然的中文回复，只输出 JSON 对象 {"answer":"正文","follow_up":"追问或空字符串"}。'
@@ -82,8 +84,20 @@ def model_messages(current, plan, *, required=(), draft_optional=False):
     ]
 
 
-def select_followup(reply, mode):
-    """Apply the plan to a draft while keeping the generated body intact."""
+def _required_field(mode):
+    return "follow_up" if mode == "required" else "answer"
+
+
+def missing_required_words(reply, mode, required):
+    """Check the body, or the sole question when the turn requires clarification."""
+    return [word for word in required if word not in reply[_required_field(mode)]]
+
+
+def select_followup(reply, mode, *, required=()):
+    """Apply the plan to a checked draft while keeping the generated body intact."""
+    missing = missing_required_words(reply, mode, required)
+    if missing:
+        raise ValueError(f"Missing required words in {_required_field(mode)}: {', '.join(missing)}")
     return {**reply, "follow_up": ""} if mode == "omit" else reply
 
 

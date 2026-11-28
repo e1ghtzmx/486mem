@@ -17,6 +17,7 @@ TOPIC_LIMIT = re.compile(
 ASK_ABOUT_DETAIL = re.compile(
     r"(?:(?:顺着|沿着|围绕|就着|针对)[^，,。！？；\n]{1,32}?|(?:具体)?细节)问(?:我)?(?:[一两]句|一个|个|一下)"
 )
+ACKNOWLEDGEMENT = re.compile(r"(?:先|自然)?接一下(?:就好|就行)?")
 BODY_REQUEST = re.compile(
     r"展开|简短|精简|长答|短答|正文|篇幅|字数|[长短]些|(?:多|少|先|只)(?:讲|说|答|解释)|讲清|背景|理由|做法|要点|结论"
 )
@@ -51,9 +52,10 @@ def parse_feedback(result, utterance):
         evidence = annotation["evidence"].strip("，,。！？； \t\r\n")
         if evidence and (TOPIC_LIMIT.search(evidence) or any(evidence in clause for clause in limited)):
             annotations[axis] = NONE.copy()
-        remainder = ASK_ABOUT_DETAIL.sub("", evidence)
-        if axis == "detail" and remainder != evidence and not BODY_REQUEST.search(remainder):
-            annotations[axis] = NONE.copy()
+        if axis == "detail":
+            remainder = ACKNOWLEDGEMENT.sub("", ASK_ABOUT_DETAIL.sub("", evidence))
+            if remainder != evidence and not BODY_REQUEST.search(remainder):
+                annotations[axis] = NONE.copy()
     return annotations
 
 

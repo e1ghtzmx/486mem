@@ -69,6 +69,18 @@ class ReplyFeedbackExampleTests(unittest.TestCase):
                 }
                 self.assertEqual(parse_feedback(raw, utterance), expected)
 
+    def test_acknowledging_an_update_does_not_set_reply_length(self):
+        acknowledgement = "今天我说近况时，先接一下就好。"
+        follow_up = {"kind": "temporary", "direction": -1, "evidence": "也先少追问几句。"}
+        for length_request in ("", "正文写短一些。"):
+            with self.subTest(length_request=length_request):
+                detail = {"kind": "temporary", "direction": -1, "evidence": acknowledgement + length_request}
+                utterance = detail["evidence"] + follow_up["evidence"]
+                raw = {"intent": "self_preference", "detail": detail, "follow_up": follow_up}
+                actual = parse_feedback(raw, utterance)
+                expected_detail = detail if length_request else {"kind": "none", "direction": 0, "evidence": ""}
+                self.assertEqual(actual, {"detail": expected_detail, "follow_up": follow_up})
+
     def test_mixed_preferences_age_independently_and_are_scope_bound(self):
         scope = Scope("synthetic", "feedback", "user", "here")
         other_scope = Scope("synthetic", "feedback", "user", "elsewhere")
