@@ -20,6 +20,7 @@ RECALL_INTENTS = {"current", "historical", "evidence", "habit"}
 MAX_REF_IDS = 20
 MAX_REF_ID_LENGTH = 160
 MAX_QUERY_LENGTH = 800
+MAX_ALIASES = 6
 _GRAPH_DEPTH = 2
 _GRAPH_WIDTH = 40
 PROPOSAL_FIELDS = {
@@ -194,6 +195,7 @@ class MemoryStore:
             db.execute("INSERT INTO events(scope,event_id,kind,occurred_at,text,related_to,metadata) "
                        "VALUES(?,?,?,?,?,?,?)",
                        (scope.key, event_id, kind, event["occurred_at"], text, related_to, _json(metadata)))
+            # Only declared use contributes to the graph. Seen candidates may be kept in metadata for audit.
             db.executemany("INSERT INTO event_sources VALUES(?,?,?)",
                            ((scope.key, event_id, source) for source in sources))
         return event
@@ -248,21 +250,27 @@ class MemoryStore:
 
     def recall(self, scope, query="", *, intent="current", anchor_ids=(), as_of=None, limit=8,
                known_at=None, for_initiative=False, exclude_kinds=(), exclude_event_id=None,
-               confirmed_only=False):
+               confirmed_only=False, aliases=(), since=None, linked_only=False):
         _enum(intent, RECALL_INTENTS, "recall intent")
         if not isinstance(query, str) or len(query) > MAX_QUERY_LENGTH or type(limit) is not int or not 1 <= limit <= 20:
             raise ValueError("Invalid recall query or limit")
         anchors = set(_ids(anchor_ids, "anchor_ids"))
+        if type(linked_only) is not bool or (linked_only and not anchors):
+            raise ValueError("linked_only must be a boolean and requires anchor_ids when true")
+        terms = _match_terms(" ".join((query, *_ids(aliases, "aliases", MAX_ALIASES))))
         now = datetime.now(timezone.utc).isoformat()
         as_of = _time(now if as_of is None else as_of)
         known_at = _time(now if known_at is None else known_at)
+        since = _time(since) if since is not None else None
+        evidence_cutoff = min(as_of, known_at)
         with closing(self._connect()) as db:
             db.execute("BEGIN")
             restricted = self._restricted_sources(db, scope.key) if for_initiative else set()
-            neighbors = self._nearby_events(db, scope.key, anchors, known_at, restricted, for_initiative)
+            graph_cutoff = evidence_cutoff if intent == "evidence" else known_at
+            neighbors = self._nearby_events(db, scope.key, anchors, graph_cutoff, restricted, for_initiative)
             if intent == "evidence":
-                return self._search_events(db, scope.key, query, min(as_of, known_at), anchors, neighbors,
-                                           restricted, limit, exclude_kinds, exclude_event_id)
+                return self._search_events(db, scope.key, terms, since, evidence_cutoff, anchors, neighbors,
+                                           restricted, limit, exclude_kinds, exclude_event_id, linked_only)
             rows = db.execute("""
                 SELECT m.id AS memory_id, m.kind, m.subject, m.predicate, m.restricted,
                        m.latest AS head_version, v.*,
@@ -277,9 +285,9 @@ class MemoryStore:
                 LEFT JOIN priorities p ON p.id = (SELECT MAX(a.id) FROM priorities a
                     WHERE a.memory_id = m.id AND a.recorded_at <= ?)
                 WHERE m.scope = ? AND m.forgotten = 0 AND v.recorded_at <= ?
+                  AND v.recorded_at >= COALESCE(?, v.recorded_at)
                 ORDER BY v.recorded_at DESC, v.version DESC
-            """, (known_at, as_of, known_at, known_at, scope.key, known_at))
-            terms = _match_terms(query)
+            """, (known_at, as_of, known_at, known_at, scope.key, known_at, since))
             ranked = []
             for row in rows:
                 if confirmed_only and row["state"] != "confirmed":
@@ -301,7 +309,10 @@ class MemoryStore:
                 if not ids:
                     continue
                 overlap = len(terms & _match_terms(f'{row["subject"]} {row["predicate"]} {row["value"]}')) if terms else 0
-                score = overlap + 20 * (row["memory_id"] in anchors or bool(neighbors.intersection(ids)))
+                linked = row["memory_id"] in anchors or bool(neighbors.intersection(ids))
+                if linked_only and (not linked or (terms and not overlap)):
+                    continue
+                score = overlap + 20 * linked
                 if (terms or anchors) and not score:
                     continue
                 related = self._count_connections(db, scope.key, row, known_at, for_initiative)
@@ -367,18 +378,20 @@ class MemoryStore:
             found.update(frontier)
         return found
 
-    def _search_events(self, db, scope, query, as_of, anchors, neighbors, restricted, limit,
-                       exclude_kinds, exclude_event_id):
-        terms = _match_terms(query)
+    def _search_events(self, db, scope, terms, since, as_of, anchors, neighbors, restricted, limit,
+                       exclude_kinds, exclude_event_id, linked_only):
         ranked = []
         rows = db.execute("""SELECT event_id, kind, text FROM events
-            WHERE scope = ? AND redacted = 0 AND occurred_at <= ?
-            ORDER BY occurred_at DESC, event_id""", (scope, as_of))
+            WHERE scope = ? AND redacted = 0 AND occurred_at <= ? AND occurred_at >= COALESCE(?, occurred_at)
+            ORDER BY occurred_at DESC, event_id""", (scope, as_of, since))
         for row in rows:
             if row["event_id"] in restricted or row["event_id"] == exclude_event_id or row["kind"] in exclude_kinds:
                 continue
             relevance = len(terms & _match_terms(row["text"])) if terms else 0
-            score = relevance + 20 * (row["event_id"] in neighbors)
+            linked = row["event_id"] in neighbors
+            if linked_only and (not linked or (terms and not relevance)):
+                continue
+            score = relevance + 20 * linked
             if score or not (terms or anchors):
                 ranked.append((score, row["event_id"]))
                 if not (terms or anchors) and len(ranked) == limit:

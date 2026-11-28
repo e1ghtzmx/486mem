@@ -36,6 +36,10 @@ python -m pip install .
 
 默认最多执行四轮工具调用。离线示例用一个简单回调演示回查、开场与反馈，接真实模型时替换该回调即可。
 
+需要审计时，传入 `include_attribution=True` 获取 `{decision, attribution: {seen_evidence_ids, used_evidence_ids}}`。默认仍直接返回决策。`seen_evidence_ids` 包括近期摘录、工具实际返回的证据，以及候选记忆带回的证据 ID。只有实际呈现了可访问的证据文本，模型才可以在决策的 `evidence_ids` 中声明使用。主动开场的 `experience_quote` 也要能在已呈现的证据文本中找到。宿主自行管理异步模型调用时，可以先执行 `validate_decision`，再把实际发送给模型的上下文与工具结果交给 `evidence_attribution`。
+
+宿主记录实际发出的回复时，可以把这两个列表写入 `metadata`。`seen_evidence_ids` 供审计，遗忘时按 `used_evidence_ids` 追踪这条回复的依赖。`used_evidence_ids` 反映模型声明使用的证据。
+
 ~~~python
 from memory_framework import MemoryBridge, MemoryStore, Scope
 
@@ -76,6 +80,8 @@ turn = bridge.open_turn(scope, "user-message-1", persona="耐心的编程辅导�
 `recorded_at` 是宿主获知的时间，`effective_at` 是开始生效的时间。`as_of` 可用来问某一时点的有效值；桥接层同时把可用证据限定在本轮开始时。确认暂存说法会追加版本，因此能回放“当时还是猜测，后来才确认”。
 
 `anchor_ids` 可以指向原话、记忆或反馈事件。回查会沿已有的关系双向搜索，能由搭话找反馈，也能从反馈找回开场和原始证据。多个说法冲突时，当前值带争议标记。暂存内容保留自己的证据状态。
+
+`memory_recall` 和 `store.recall` 还支持三个可选条件。用 `aliases` 补充最多六个同义说法，每个最多 160 字符。用带时区的 `since` 保留指定时点及之后的记录，事件按 `occurred_at` 筛选，结构化记忆按选定版本的 `recorded_at` 筛选。用 `linked_only=True` 只检索与给定 `anchor_ids` 关联的记录。如果同时给了 `query` 或 `aliases`，关联结果也要匹配其中的查询文字。
 
 ### 新增、更改、限制与遗忘
 
