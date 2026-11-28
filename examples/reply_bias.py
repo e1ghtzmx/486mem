@@ -8,11 +8,9 @@ from random import Random
 from tempfile import TemporaryDirectory
 
 from memory_framework import MemoryStore, Scope
+from memory_framework.reply_feedback import HALF_LIFE_MINUTES, MAX_AGE_MINUTES, MAX_BIAS, feedback_strength
 
 
-HALF_LIFE_MINUTES = 30
-MAX_AGE_MINUTES = 120
-MAX_BIAS = 0.30
 CONDITIONS = {"removed": None, "recent": 5, "older": 70}
 SEEDS = range(486, 494)
 
@@ -41,10 +39,7 @@ def feedback_bias(store, scope, feedback_id, at):
         if isinstance(direction, dict):
             kind, direction = direction.get("kind"), direction.get("direction")
         if type(direction) is int and direction in (-1, 1):
-            if kind == "lasting":
-                bias[axis] = direction * MAX_BIAS
-            elif kind == "temporary" and age < MAX_AGE_MINUTES:
-                bias[axis] = direction * MAX_BIAS * 0.5 ** (age / HALF_LIFE_MINUTES)
+            bias[axis] = direction * feedback_strength(kind, age)
     return bias
 
 
