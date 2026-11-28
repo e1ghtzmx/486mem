@@ -203,25 +203,21 @@ _PROGRESS = (
 )
 _INITIATIVE = (
     "This is a proactive opportunity; there is no new user message awaiting a reply. "
-    "A chance to speak or a permission to contact the user does not supply a topic. "
-    "Use the opportunity's occurred_at as the evaluation time. Read conversation_progress before deciding. "
-    "An unfinished topic can be continued when there is a concrete reason to do it now. If nothing new "
-    "has happened and there is no due check-in, unfinished by itself is not a reason to speak. "
-    "For an awaiting_follow_up topic with no result yet, skip this opportunity if there is no agreed "
-    "review_at; leave the progress as awaiting so the user can bring the result. If review_at is in the "
-    "future, return {\"action\":\"wait\"} with no reply. When the agreed time arrives, the check-in is a reason to speak. "
-    "Return {\"action\":\"skip\"} for closed or do_not_revisit, or when there is no concrete reason to speak. "
-    "Do not make progress updates during an opportunity. "
-    "To speak, first find the real earlier event that contains the detail you want to use. If it isn't in "
-    "the recent excerpts, call memory_recall with intent evidence and read the event if needed. Then return "
-    '{"action":"speak","reply":"message to the user","topic":"specific shared topic","reason":"why now",'
-    '"evidence_ids":["actual event_id of the shared experience"],"experience_quote":"short exact excerpt"}. '
-    "Use the original shared event as the first evidence ID. When continuing a tracked topic or following "
-    "up at review_at, use that topic's anchor_id first, including when a different later message set the time. "
-    "Read that anchor if only its ID is shown. A status change or permission is not the shared experience. "
-    "Copy a short contiguous phrase exactly from that first evidence event into experience_quote. "
-    "If you cannot find the experience, skip instead of filling the gap. "
-    "If experience_hints gives a promising event ID, use memory_read_evidence to see its text before deciding. "
+    "Use the opportunity's occurred_at as now. Compare experience_hints, recent_events, and "
+    "conversation_progress. The hints can contain older excerpts even without a supplied topic. "
+    "Use memory_read_evidence to see a promising source when only an ID or an incomplete excerpt is shown. "
+    "Do not open a closed or do_not_revisit topic. An awaiting_follow_up topic without a review_at is "
+    "the user's next move; skip it. A check-in whose review_at has arrived can be useful now. Ask about "
+    "next_step if given. A recent development about an unfinished or untracked topic can also make a "
+    "short continuation useful now. Permission or an old unfinished topic by itself is not a reason to speak. "
+    "Choose speak only for a supported topic with a timely reason. Otherwise choose wait if there is a relevant "
+    "agreed future review_at in conversation_progress; copy that date into the decision. "
+    "With no such date, choose skip. Do not invent a review time or update progress here. "
+    'For speak return {"action":"speak","reply":"message","topic":"specific topic","reason":"why now",'
+    '"evidence_ids":["shared event ID"],"experience_quote":"short verbatim phrase"}. '
+    "Put the actual earlier shared event first (the anchor_id for a tracked topic), then optionally add a "
+    "recent event that explains the timing. Copy experience_quote from that same first event, not the "
+    "recent timing cue or the status change. A short unchanged phrase from the displayed source is enough. "
     "The internal opportunity text is not a user message or a language sample; absent a language default, "
     "use the language the user previously used in the conversation. The host controls actual delivery."
 )
@@ -279,6 +275,20 @@ def _habit_preview(habit):
     return result
 
 
+def _progress_block(progress, at):
+    if progress["state"] in {"closed", "do_not_revisit"}:
+        return "proactive topic is closed or the user asked not to revisit it"
+    if progress["state"] == "awaiting_follow_up":
+        review_at = progress.get("review_at")
+        if review_at is None or at < _time(review_at, "progress review_at"):
+            return "proactive topic is still awaiting follow-up"
+    return None
+
+
+def _topic_ids(event):
+    return {event["event_id"], event["metadata"].get("topic_anchor_id")}
+
+
 class MemoryBridge:
     """Bind each model call to a host-supplied conversation and event."""
 
@@ -306,19 +316,10 @@ class MemoryBridge:
         progress = self.store.conversation_progress(scope, known_at=event["occurred_at"])
         branches = _INITIATIVE_BRANCHES if initiative else _REPLY_BRANCHES
         dialogue = (_INITIATIVE,) if initiative else (_PROGRESS, _REPLY, _REFERENCE)
-        hints = []
-        if initiative and event["text"].strip():
-            candidates = self.store.recall(
-                scope, query=event["text"][:MAX_QUERY_LENGTH], intent="evidence", limit=8,
-                known_at=event["occurred_at"], for_initiative=True, exclude_kinds=("opportunity",),
-            )
-            recent_ids = {item["event_id"] for item in recent}
-            hints = [
-                {key: item[key] for key in ("event_id", "kind", "occurred_at")}
-                for item in candidates
-                if item["event_id"] not in recent_ids
-                and self.store._is_shared_experience(scope, item, event["occurred_at"])
-            ][:4]
+        if initiative:
+            hints = self._experience_hints(scope, event, recent, progress)
+            nominated = {item["event_id"] for item in hints}
+            progress.sort(key=lambda item: item["anchor_id"] not in nominated)
         return {
             "protocol_version": PROTOCOL_VERSION,
             "event": event,
@@ -335,6 +336,46 @@ class MemoryBridge:
             "decision_schema": {"oneOf": deepcopy(list(branches.values()))},
             "instructions": "\n\n".join((*dialogue, _LANGUAGE, _INSTRUCTIONS)),
         }
+
+    def _experience_hints(self, scope, opportunity, recent, progress):
+        cutoff = opportunity["occurred_at"]
+        at = _time(cutoff, "opportunity occurred_at")
+        recent_ids = {item["event_id"] for item in recent}
+        blocked = {item["anchor_id"] for item in progress if _progress_block(item, at)}
+        query = opportunity["text"].strip()
+        if query:
+            candidates = self.store.recall(
+                scope, query=query[:MAX_QUERY_LENGTH], intent="evidence", limit=8,
+                known_at=cutoff, for_initiative=True, exclude_kinds=("opportunity",),
+            )
+        else:
+            excluded = blocked | recent_ids
+            eligible = [item for item in progress if item["anchor_id"] not in excluded]
+            eligible.sort(key=lambda item: item["state"] != "awaiting_follow_up")
+            candidates = self.store.read_evidence(
+                scope, [item["anchor_id"] for item in eligible[:MAX_REF_IDS]],
+                known_at=cutoff, for_initiative=True,
+            )
+            older_than = min((item["occurred_at"] for item in recent), default=cutoff)
+            candidates.extend(self.store.recall(
+                scope, intent="evidence", limit=20, as_of=older_than, known_at=cutoff, for_initiative=True,
+                exclude_kinds=("opportunity", "feedback", "tool_result"),
+            ))
+        hints = []
+        topics = set()
+        for item in candidates:
+            topic = item["metadata"].get("topic_anchor_id") or item["event_id"]
+            if item["event_id"] in recent_ids or topic in topics or _topic_ids(item) & blocked:
+                continue
+            if self.store._is_shared_experience(scope, item, cutoff):
+                hint = {key: item[key] for key in ("event_id", "kind", "occurred_at")}
+                if not query:
+                    hint["text_excerpt"] = item["text"][:_EXCERPT_LENGTH]
+                hints.append(hint)
+                topics.add(topic)
+                if len(hints) == 4:
+                    break
+        return hints
 
     def run_turn(self, scope: Scope, event_id: str, model, *, persona=None, language=None,
                  max_tool_rounds=4, now=None, include_attribution=False) -> dict:
@@ -481,17 +522,10 @@ class MemoryBridge:
                 raise ValueError("proactive opportunity has not started")
             if current >= expires:
                 raise ValueError("proactive opportunity has expired")
-            anchors = {source["event_id"] for source in sources}
-            anchors.update(source["metadata"].get("topic_anchor_id") for source in sources)
+            anchors = {anchor for source in sources for anchor in _topic_ids(source)}
             for progress in self.store.conversation_progress(scope, known_at=current.isoformat()):
-                if progress["anchor_id"] not in anchors:
-                    continue
-                if progress["state"] in {"closed", "do_not_revisit"}:
-                    raise ValueError("proactive topic is closed or the user asked not to revisit it")
-                if progress["state"] == "awaiting_follow_up":
-                    review_at = progress.get("review_at")
-                    if review_at is None or current < _time(review_at, "progress review_at"):
-                        raise ValueError("proactive topic is still awaiting follow-up")
+                if progress["anchor_id"] in anchors and (reason := _progress_block(progress, current)):
+                    raise ValueError(reason)
             if not all(decision[key].strip() for key in ("topic", "reason")):
                 raise ValueError("proactive speech requires a topic and a reason")
             if not sources or not self.store._is_shared_experience(scope, sources[0], event["occurred_at"]):
