@@ -104,6 +104,7 @@ class InitiativeDiscoveryTests(unittest.TestCase):
         quote = "从琴弦上敲出双音"
         preview = "上回我们一起试了几种琴弦练习。"
         self.record("untracked", preview * 42 + "最后一次是" + quote + "。", "11:00")
+        self.record("another-old", "我们还一起试过一个节拍器。", "11:30")
         self.recent_policy_fillers()
         self.opportunity()
         now = "2020-06-01T14:10:00+00:00"
@@ -118,12 +119,19 @@ class InitiativeDiscoveryTests(unittest.TestCase):
         self.assertEqual(skipped, {"action": "skip"})
 
         excerpt_speech = self.speech("untracked", preview)
+        with self.assertRaisesRegex(ValueError, "recent timing evidence"):
+            self.bridge.validate_decision(self.scope, "chance", {
+                **excerpt_speech, "evidence_ids": ["untracked", "another-old"],
+            }, now=now)
+        self.record("cue", "十分钟后就开始弦乐合练，我正在做热身。", "13:55",
+                    metadata={"topic_anchor_id": "untracked"})
+        excerpt_speech["evidence_ids"].append("cue")
         from_excerpt = self.bridge.run_turn(
             self.scope, "chance", lambda _context, _exchanges: {"decision": excerpt_speech},
             now=now, include_attribution=True,
         )
-        self.assertEqual(from_excerpt["attribution"]["used_evidence_ids"], ["untracked"])
-        speech = self.speech("untracked", quote)
+        self.assertEqual(from_excerpt["attribution"]["used_evidence_ids"], ["untracked", "cue"])
+        speech = {**excerpt_speech, "experience_quote": quote}
         with self.assertRaises(ValueError):
             self.bridge.run_turn(
                 self.scope, "chance", lambda _context, _exchanges: {"decision": speech},
@@ -133,14 +141,16 @@ class InitiativeDiscoveryTests(unittest.TestCase):
             self.scope, "chance", self.reads_then_speaks(speech), now=now, include_attribution=True,
         )
         self.assertEqual(accepted["decision"]["experience_quote"], quote)
-        self.assertEqual(accepted["attribution"]["used_evidence_ids"], ["untracked"])
+        self.assertEqual(accepted["attribution"]["used_evidence_ids"], ["untracked", "cue"])
 
     def test_topic_closed_after_discovery_is_rechecked_before_speaking(self):
         self.record("practice", "上回我们一起练了双音和切分拍。", "11:00")
         initial = self.progress("practice", "unfinished", "12:00")
         self.recent_policy_fillers()
+        self.record("cue", "我快到排练室了。", "13:55", metadata={"topic_anchor_id": "practice"})
         self.opportunity()
         speech = self.speech("practice", "一起练了双音和切分拍")
+        speech["evidence_ids"].append("cue")
         adapter = self.reads_then_speaks(speech)
         self.assertIn(
             "practice", {row["event_id"] for row in self.bridge.open_turn(self.scope, "chance")["experience_hints"]},

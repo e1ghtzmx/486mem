@@ -213,10 +213,13 @@ _INITIATIVE = (
     "Choose speak only for a supported topic with a timely reason. Otherwise choose wait if there is a relevant "
     "agreed future review_at in conversation_progress; copy that date into the decision. "
     "With no such date, choose skip. Do not invent a review time or update progress here. "
+    "In a blank opportunity, old hints alone cannot establish timing. Use a due check-in or a relevant "
+    "recent observation; combining two old experiences still leaves no reason to speak now. "
     'For speak return {"action":"speak","reply":"message","topic":"specific topic","reason":"why now",'
     '"evidence_ids":["shared event ID"],"experience_quote":"short verbatim phrase"}. '
-    "Put the actual earlier shared event first (the anchor_id for a tracked topic), then optionally add a "
-    "recent event that explains the timing. Copy experience_quote from that same first event, not the "
+    "Put the actual earlier shared event first (the anchor_id for a tracked topic). When the reason is a "
+    "recent change, also cite the recent event that establishes it in evidence_ids. Copy "
+    "experience_quote from the first event, not the "
     "recent timing cue or the status change. A short unchanged phrase from the displayed source is enough. "
     "The internal opportunity text is not a user message or a language sample; absent a language default, "
     "use the language the user previously used in the conversation. The host controls actual delivery."
@@ -301,14 +304,17 @@ class MemoryBridge:
             raise ValueError("event is not available in this conversation")
         return event
 
+    def _recent_events(self, scope, event, initiative):
+        return self.store.recall(
+            scope, intent="evidence", limit=6, known_at=event["occurred_at"], for_initiative=initiative,
+            exclude_kinds=("opportunity",), exclude_event_id=event["event_id"],
+        )
+
     def open_turn(self, scope: Scope, event_id: str, *, persona=None, language=None) -> dict:
         """Return provider-neutral context and tool descriptions for one turn."""
         event = self._event(scope, event_id)
         initiative = event["kind"] == "opportunity"
-        recent = self.store.recall(
-            scope, intent="evidence", limit=6, known_at=event["occurred_at"], for_initiative=initiative,
-            exclude_kinds=("opportunity",), exclude_event_id=event_id,
-        )
+        recent = self._recent_events(scope, event, initiative)
         habits = self.store.recall(
             scope, intent="habit", limit=5, as_of=event["occurred_at"], known_at=event["occurred_at"],
             for_initiative=initiative, confirmed_only=True,
@@ -522,10 +528,6 @@ class MemoryBridge:
                 raise ValueError("proactive opportunity has not started")
             if current >= expires:
                 raise ValueError("proactive opportunity has expired")
-            anchors = {anchor for source in sources for anchor in _topic_ids(source)}
-            for progress in self.store.conversation_progress(scope, known_at=current.isoformat()):
-                if progress["anchor_id"] in anchors and (reason := _progress_block(progress, current)):
-                    raise ValueError(reason)
             if not all(decision[key].strip() for key in ("topic", "reason")):
                 raise ValueError("proactive speech requires a topic and a reason")
             if not sources or not self.store._is_shared_experience(scope, sources[0], event["occurred_at"]):
@@ -533,4 +535,24 @@ class MemoryBridge:
             quote = decision["experience_quote"].strip()
             if not _QUOTE_MIN <= len(quote) <= _QUOTE_MAX or quote not in sources[0]["text"]:
                 raise ValueError("experience_quote must be an exact excerpt from the first evidence event")
+            anchors = {anchor for source in sources for anchor in _topic_ids(source)}
+            primary = _topic_ids(sources[0])
+            due = False
+            for progress in self.store.conversation_progress(scope, known_at=current.isoformat()):
+                if progress["anchor_id"] not in anchors:
+                    continue
+                if reason := _progress_block(progress, current):
+                    raise ValueError(reason)
+                due |= progress["anchor_id"] in primary and progress["state"] == "awaiting_follow_up"
+            if not due and not event["text"].strip():
+                recent = {item["event_id"] for item in self._recent_events(scope, event, True)}
+                compatible_topics = primary | {None}
+                has_timing_evidence = any(
+                    source["event_id"] in recent
+                    and source["metadata"].get("evidence_role") != "policy"
+                    and source["metadata"].get("topic_anchor_id") in compatible_topics
+                    for source in sources[1:]
+                )
+                if sources[0]["event_id"] not in recent and not has_timing_evidence:
+                    raise ValueError("an older topic needs recent timing evidence or a due check-in")
         return {**decision, **({"reply": reply} if "reply" in decision else {})}
