@@ -18,6 +18,7 @@ class ReplyFeedbackExampleTests(unittest.TestCase):
             "detail": {"kind": "lasting", "direction": 1, "evidence": "我一贯喜欢展开讲"},
             "follow_up": {"kind": "temporary", "direction": -1, "evidence": "今天赶时间，先别追问"},
         }
+        self.raw_mixed = {"intent": "self_preference", **self.mixed}
         directory = self.enterContext(TemporaryDirectory())
         self.store = MemoryStore(Path(directory) / "experiment.sqlite3")
 
@@ -29,8 +30,7 @@ class ReplyFeedbackExampleTests(unittest.TestCase):
         self.assertEqual(json.loads(payload["content"]), {**prior, "utterance": self.utterance})
 
     def test_rejects_nonverbatim_evidence_and_inconsistent_kind_direction(self):
-        self_preference = {"intent": "self_preference", **self.mixed}
-        self.assertEqual(parse_feedback(self_preference, self.utterance), self.mixed)
+        self.assertEqual(parse_feedback(self.raw_mixed, self.utterance), self.mixed)
         bad_fields = (
             {"evidence": "今天没空，所以少追问"}, {"evidence": ""},
             {"direction": True}, {"direction": 0}, {"kind": "permanent"},
@@ -38,16 +38,36 @@ class ReplyFeedbackExampleTests(unittest.TestCase):
         )
         for fields in bad_fields:
             with self.subTest(fields=fields), self.assertRaises(ValueError):
-                result = {**self_preference, "follow_up": {**self.mixed["follow_up"], **fields}}
+                result = {**self.raw_mixed, "follow_up": {**self.raw_mixed["follow_up"], **fields}}
                 parse_feedback(result, self.utterance)
         with self.assertRaises(ValueError):
-            parse_feedback({"detail": self.mixed["detail"]}, self.utterance)
+            parse_feedback({"detail": self.raw_mixed["detail"]}, self.utterance)
 
     def test_model_intent_blocks_even_verbatim_signals_for_local_edits_or_quotes(self):
         neutral = {axis: {"kind": "none", "direction": 0, "evidence": ""} for axis in self.mixed}
         for intent in ("local_edit", "quoted_or_hypothetical", "other"):
             with self.subTest(intent=intent):
-                self.assertEqual(parse_feedback({"intent": intent, **self.mixed}, self.utterance), neutral)
+                self.assertEqual(parse_feedback({**self.raw_mixed, "intent": intent}, self.utterance), neutral)
+
+    def test_scoped_detail_and_question_evidence_cannot_leak_into_general_detail(self):
+        question = "今天聊近况可以围绕做法问一句"
+        follow_up = {"kind": "temporary", "direction": 1, "evidence": question}
+        expected = {"detail": {"kind": "none", "direction": 0, "evidence": ""}, "follow_up": follow_up}
+        topic_only = "以后只在写社团摄影教程时多讲镜头选择"
+        detail_cases = (
+            (topic_only, topic_only, "lasting"),
+            (topic_only, "多讲镜头选择", "lasting"),
+            (question, question, "temporary"),
+        )
+        for earlier, evidence, kind in detail_cases:
+            with self.subTest(evidence=evidence):
+                utterance = "。".join(dict.fromkeys((earlier, question)))
+                raw = {
+                    "intent": "self_preference",
+                    "detail": {"kind": kind, "direction": 1, "evidence": evidence},
+                    "follow_up": follow_up,
+                }
+                self.assertEqual(parse_feedback(raw, utterance), expected)
 
     def test_mixed_preferences_age_independently_and_are_scope_bound(self):
         scope = Scope("synthetic", "feedback", "user", "here")
@@ -55,8 +75,7 @@ class ReplyFeedbackExampleTests(unittest.TestCase):
         occurred_at = datetime(2026, 6, 1, tzinfo=timezone.utc)
         self.store.record_event(
             scope, event_id="feedback", kind="feedback", text=self.utterance, occurred_at=occurred_at.isoformat(),
-            metadata={"actor": "user", "reply_bias": parse_feedback({"intent": "self_preference", **self.mixed},
-                                                                    self.utterance)},
+            metadata={"actor": "user", "reply_bias": parse_feedback(self.raw_mixed, self.utterance)},
         )
         near, far, expired = [feedback_bias(self.store, scope, "feedback", occurred_at + timedelta(minutes=minutes))
                               for minutes in (5, 70, MAX_AGE_MINUTES)]

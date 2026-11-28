@@ -24,7 +24,7 @@ python -m examples.reply_bias
 
 ## 从用户原话识别反馈
 
-`examples.reply_feedback` 将识别和回复生成分成两次调用，可复用同一个模型。识别输入包含原话，以及用于解释指代的上一轮对话。模型先判断整句话是否表达本人可跨话题沿用的偏好，再分别返回两个维度的类别、方向和原话引文。这样一句话可以同时包含长期的篇幅偏好和暂时的追问偏好。
+`examples.reply_feedback` 将识别和回复生成分成两次调用，可复用同一个模型。识别输入包含原话，以及用于解释指代的上一轮对话。模型先识别整句意图，再为两个维度分别给出类别、方向和原话引文。原型额外检查明示限于某个话题的引文，并过滤误放进正文维度的追问引文。同一句话里的限话题要求和通用偏好分别处理。
 
 | 类别 | 在跨话题回复中的行为 |
 | --- | --- |
@@ -33,5 +33,7 @@ python -m examples.reply_bias
 | `none` | 沿用通常的回复计划。只改某一条答案、未获认可的转述、单纯夸赞和仅适用于特定主题的偏好都在这里处理。 |
 
 用 `feedback_messages(utterance, prior_user=..., prior_assistant=...)` 构造识别请求，将返回的 JSON 对象交给 `parse_feedback(result, utterance)`。有效反馈需要附上一段逐字匹配的用户原话。校验失败时应记录错误并跳过这条标注。逐字匹配只校验证据出处，归属、否定和时间范围仍由模型判断。
+
+本轮允许选择是否追问时，用 `model_messages(current, plan, required=..., draft_optional=True)` 一次生成正文和候选追问，再用 `select_followup(reply, plan.follow_up)` 决定是否展示候选追问。这两种计划共用生成输入，省略追问时保留原正文。本轮要求不追问或必须澄清时，按本轮指定的模式生成。
 
 用 `port_legacy_case` 转换原有用例的对照标签，`load_feedback_cases()` 加载额外的 24 条合成场景，覆盖引用、单次改稿、用户改主意和根据前文识别反馈等情况。在临时数据库内，用 `build_recognized_trials(store, cases, recognized_by_case)` 生成移除、5 分钟和 70 分钟三组配对计划。识别只用用例里的 `feedback` 与可选前文，`expected` 用于计分。`model_messages` 仍只接收本轮内容和计划，当前的明确要求和必要澄清优先。该实验每个场景只选取一条早先反馈。

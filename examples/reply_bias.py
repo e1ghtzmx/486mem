@@ -59,17 +59,18 @@ def plan_reply(store, scope, *, current_at, seed, scene_id, feedback_id=None,
     )
 
 
-def model_messages(current, plan, *, required=()):
+def model_messages(current, plan, *, required=(), draft_optional=False):
     detail = {
         "brief": "正文用一句自然的话保留必要信息。",
         "expanded": "正文用两到四个完整句子展开，加入有用细节，遵守用户指定的格式。",
     }[plan.detail]
+    question_mode = "ask" if draft_optional and plan.follow_up != "required" else plan.follow_up
     follow_up = {
         "omit": "follow_up 必须是空字符串。正文也不追加问题。",
         "ask": "在 follow_up 放一个紧扣具体内容的可选追问，以问号结尾。正文不带追问。",
         "required": "正文 answer 必须为空。只在 follow_up 问一个必要的澄清问题，点出候选，以问号结尾。"
                     "不要替用户决定，也不要声称已完成操作。",
-    }[plan.follow_up]
+    }[question_mode]
     anchors = "在回复中原样保留这些必要用语：" + "、".join(required) + "。" if required else ""
     return [
         {"role": "system", "content": (
@@ -79,6 +80,11 @@ def model_messages(current, plan, *, required=()):
         )},
         {"role": "user", "content": current},
     ]
+
+
+def select_followup(reply, mode):
+    """Apply the plan to a draft while keeping the generated body intact."""
+    return {**reply, "follow_up": ""} if mode == "omit" else reply
 
 
 def load_cases():

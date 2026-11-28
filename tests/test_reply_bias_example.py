@@ -8,11 +8,13 @@ import unittest
 
 from examples.reply_bias import (
     MAX_AGE_MINUTES,
+    ReplyPlan,
     build_trials,
     feedback_bias,
     load_cases,
     model_messages,
     plan_reply,
+    select_followup,
 )
 from memory_framework import MemoryStore, Scope
 
@@ -144,6 +146,16 @@ class ReplyBiasExampleTests(unittest.TestCase):
                     self.assertFalse(any(feedback in message["content"] for feedback in feedback_texts))
                 system_text = messages[0]["content"]
                 self.assertEqual(system_text, style_text.setdefault(plan, system_text))
+
+    def test_a_shared_draft_keeps_the_body_identical_when_only_the_followup_changes(self):
+        current = "我刚把试印的纸贴到桌上，看着挺喜欢。"
+        with_question, without_question = ReplyPlan("brief", "ask"), ReplyPlan("brief", "omit")
+        self.assertEqual(model_messages(current, with_question, draft_optional=True),
+                         model_messages(current, without_question, draft_optional=True))
+        draft = {"answer": "贴出来就更能看出效果。", "follow_up": "你最喜欢哪处细节？"}
+        self.assertEqual(select_followup(draft, "ask"), draft)
+        self.assertEqual(select_followup(draft, "omit"), {"answer": draft["answer"], "follow_up": ""})
+        self.assertEqual(select_followup(draft, "required"), draft)
 
 
 if __name__ == "__main__":
