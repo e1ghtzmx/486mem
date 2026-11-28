@@ -447,8 +447,8 @@ class ProtocolTests(unittest.TestCase):
         common_fields = {"action", "reply", "evidence_ids"}
         for turn, allowed, required in (
             (normal, common_fields, {"action", "reply"}),
-            (proactive, common_fields | {"topic", "reason", "experience_quote"},
-             common_fields | {"topic", "reason", "experience_quote"}),
+            (proactive, common_fields | {"topic", "reason", "experience_quote", "experience_ref"},
+             common_fields | {"topic", "reason"}),
         ):
             with self.subTest(event=turn["event"]["event_id"]):
                 branches = turn["decision_schema"]["oneOf"]
@@ -456,6 +456,10 @@ class ProtocolTests(unittest.TestCase):
                 speak = next(branch for branch in branches if "reply" in branch["properties"])
                 self.assertEqual(set(speak["properties"]), allowed)
                 self.assertEqual(set(speak["required"]), required)
+                if turn is proactive:
+                    self.assertCountEqual(speak["oneOf"], [
+                        {"required": ["experience_ref"]}, {"required": ["experience_quote"]},
+                    ])
                 self.assertIn({"action", "review_at"}, [set(branch["properties"]) for branch in branches])
                 self.assertIn({"action"}, [set(branch["properties"]) for branch in branches])
 

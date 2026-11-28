@@ -27,7 +27,7 @@ python -m pip install .
 2. **记录观察。** 宿主将实际收到的消息、工具结果、发言机会、实际发出的回复或用户反馈交给 `store.record_event(...)`。每条事件使用稳定的 `event_id` 和带时区的时间。用 `related_to` 关联机会、发出的开场和后续反馈。用于生成发言的原文证据通过 `metadata.used_evidence_ids` 追踪。
 3. **打开模型会话。** `bridge.open_turn(scope, event_id, persona=..., language=...)` 返回协议版本、触发事件、角色资料、语言、可用习惯、工具和决策结构的 JSON Schema，以及模型使用说明。宿主把这些交给自己选定的模型，将工具参数从模型适配到通用结构。
 4. **执行工具调用。** 模型调用的工具由宿主转交给 `bridge.call_tool(scope, event_id, name, arguments)`。范围来自宿主，事件 ID 来自当前调用。模型可以回查证据、提出修改建议。
-5. **检查搭话决策。** `bridge.validate_decision(scope, event_id, decision)` 检查 `speak`、`wait` 或 `skip`。宿主处理实际发送、去重、授权和发送回执。反馈记录应指向实际发出的开场，发送失败或无人回应由宿主按观测结果记录。
+5. **检查搭话决策。** `bridge.validate_decision(scope, event_id, decision)` 检查 `speak`、`wait` 或 `skip`。主动决策使用引用 ID 时，校验还需要实际展示给模型的上下文和工具结果。宿主处理实际发送、去重、授权和发送回执。反馈记录应指向实际发出的开场，发送失败或无人回应由宿主按观测结果记录。
 
 `bridge.run_turn(scope, event_id, model, persona=..., language=...)` 也可以代为完成第 3 至 5 步。接入方提供同步回调 `model(context, exchanges)`，负责用所选模型生成以下两类结果之一。
 
@@ -147,7 +147,7 @@ turn = bridge.open_turn(scope, "user-message-1", persona="耐心的编程辅导�
 
 ### 主动搭话和反馈
 
-宿主收到主动机会时使用专用的 `decision_schema`。如果选择开口，第一条证据必须是同一会话的具体共同经历，并附上从原话摘出的 `experience_quote`。
+宿主收到主动机会时使用专用的 `decision_schema`。如果选择开口，模型从本轮展示的 `quote_options` 中选一个 `experience_ref`，并把它所属的共同经历列入 `evidence_ids`。引用 ID 绑定当前会话范围和这次主动机会，每次以本轮展示的选项为准。下例选的是「这次用慢一点的节拍挺好。」及其所属的经历，把占位文字替换为本轮对应的 `ref`。
 
 ~~~json
 {
@@ -155,10 +155,12 @@ turn = bridge.open_turn(scope, "user-message-1", persona="耐心的编程辅导�
   "topic": "昨天排练留下的一小段",
   "reason": "共同经历明确，而且有一个新的练法可分享",
   "evidence_ids": ["rehearsal-message"],
-  "experience_quote": "慢一点的节拍",
+  "experience_ref": "<本轮 quote_options 中选出的 ref>",
   "reply": "我想到一个练法。先把最容易抢拍的两小节单独慢练。"
 }
 ~~~
+
+`run_turn` 把被引用的经历移到 `evidence_ids` 首位，填入原文 `experience_quote`，再按原有范围、证据和时机规则校验。引用必须来自本轮已展示且已列入 `evidence_ids` 的事件。旧的 `experience_quote` 输入也可以直接提交，此时摘录必须来自模型列出的首条证据。两种输入只填一种。宿主自行管理异步调用时，使用 `bridge.validate_decision(scope, event_id, decision, context=actual_shown_context, exchanges=actual_shown_results)`，提交实际展示给模型的上下文和工具交换记录。
 
 主动开口由宿主创建 `opportunity` 事件，提供 `metadata.allowed` 和带时区的 `metadata.expires_at`。宿主可在用户允许的时段给机会，模型自己从共同经历里找值得说的话。`speak` 的首条证据要对应实际聊过的内容；框架会核对 4–120 字的原文摘录。仅供习惯或偏好引用的记录可作补充依据。若一条原话同时包含共同经历和偏好，宿主可用 `metadata.evidence_role = "experience"` 标记。`"policy"` 标记只作为政策或许可。用户保留话题的发起权、话题已经结束或缺乏共同经历时，可直接跳过；需要延后时选择等待。
 

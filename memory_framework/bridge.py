@@ -2,7 +2,9 @@
 
 from copy import deepcopy
 from datetime import datetime, timezone
+from hashlib import blake2s
 import json
+import re
 
 from .store import (
     MAX_ALIASES,
@@ -107,10 +109,15 @@ _EXPERIENCE_FIELDS = {
     "topic": _TEXT,
     "reason": _TEXT,
     "evidence_ids": {**_IDS, "minItems": 1},
+    "experience_ref": _REF_ID,
     "experience_quote": {**_TEXT, "minLength": _QUOTE_MIN, "maxLength": _QUOTE_MAX},
 }
+_QUOTE_FIELDS = ("experience_ref", "experience_quote")
 _INITIATIVE_BRANCHES = {
-    "speak": _decision_branch("speak", fields=_EXPERIENCE_FIELDS, required=_EXPERIENCE_FIELDS),
+    "speak": {
+        **_decision_branch("speak", fields=_EXPERIENCE_FIELDS, required=("reply", "topic", "reason", "evidence_ids")),
+        "oneOf": [{"required": [field]} for field in _QUOTE_FIELDS],
+    },
     **_SILENT_BRANCHES,
 }
 
@@ -206,21 +213,23 @@ _INITIATIVE = (
     "Use the opportunity's occurred_at as now. Compare experience_hints, recent_events, and "
     "conversation_progress. The hints can contain older excerpts even without a supplied topic. "
     "Use memory_read_evidence to see a promising source when only an ID or an incomplete excerpt is shown. "
-    "Do not open a closed or do_not_revisit topic. An awaiting_follow_up topic without a review_at is "
+    "Skip a closed or do_not_revisit topic even if a recent cue mentions it. An awaiting_follow_up topic without a review_at is "
     "the user's next move; skip it. A check-in whose review_at has arrived can be useful now. Ask about "
     "next_step if given. A recent development about an unfinished or untracked topic can also make a "
-    "short continuation useful now. Permission or an old unfinished topic by itself is not a reason to speak. "
+    "short continuation useful now. If the user is already preparing for an imminent activity and an old "
+    "shared detail can help, speak briefly without waiting for an appointment. Permission or an old "
+    "unfinished topic by itself is not a reason to speak. "
     "Choose speak only for a supported topic with a timely reason. Otherwise choose wait if there is a relevant "
     "agreed future review_at in conversation_progress; copy that date into the decision. "
     "With no such date, choose skip. Do not invent a review time or update progress here. "
     "In a blank opportunity, old hints alone cannot establish timing. Use a due check-in or a relevant "
     "recent observation; combining two old experiences still leaves no reason to speak now. "
     'For speak return {"action":"speak","reply":"message","topic":"specific topic","reason":"why now",'
-    '"evidence_ids":["shared event ID"],"experience_quote":"short verbatim phrase"}. '
-    "Put the actual earlier shared event first (the anchor_id for a tracked topic). When the reason is a "
-    "recent change, also cite the recent event that establishes it in evidence_ids. Copy "
-    "experience_quote from the first event, not the "
-    "recent timing cue or the status change. A short unchanged phrase from the displayed source is enough. "
+    '"evidence_ids":["shared event ID"],"experience_ref":"ref from its quote_options"}. '
+    "Select an experience_ref from quote_options on the earlier shared event (the anchor_id for a tracked "
+    "topic), not from the timing cue. Include its event ID in evidence_ids, along with the recent event "
+    "that establishes the timing if applicable. The framework puts the selected event first and "
+    "retrieves the quote. Do not type experience_quote yourself. "
     "The internal opportunity text is not a user message or a language sample; absent a language default, "
     "use the language the user previously used in the conversation. The host controls actual delivery."
 )
@@ -265,6 +274,51 @@ def _recent_event(event):
     if len(event["text"]) > _EXCERPT_LENGTH:
         result["text_truncated"] = True
     return result
+
+
+def _quote_ref(scope, turn_id, source_id, text):
+    key = json.dumps([scope.key, turn_id, source_id, text], ensure_ascii=False).encode()
+    return "q-" + blake2s(key, digest_size=8).hexdigest()
+
+
+def _with_quote_options(row, scope, turn_id):
+    text = row.get("text", row.get("text_excerpt", "")).strip()
+    parts = [part.strip() for part in re.split(r"(?<=[。！？.!?])|\n", text) if len(part.strip()) >= _QUOTE_MIN]
+    if not parts:
+        parts = [text]
+    excerpts = dict.fromkeys((parts[0][:_QUOTE_MAX].strip(), parts[-1][-_QUOTE_MAX:].strip()))
+    options = [{"ref": _quote_ref(scope, turn_id, row["event_id"], text), "text": text}
+               for text in excerpts if len(text) >= _QUOTE_MIN]
+    return {**row, "quote_options": options} if options else row
+
+
+def _presented_rows(context, exchanges, extra_candidates=()):
+    yield context["event"]
+    yield from context["recent_events"]
+    yield from context["habits"]
+    yield from context.get("experience_hints", ())
+    yield from extra_candidates
+    for exchange in exchanges:
+        for result in exchange["tool_results"]:
+            if isinstance(result.get("result"), list):
+                yield from result["result"]
+
+
+def _select_quote(context, exchanges, scope, event, evidence_ids, ref):
+    if context is None or context.get("event") != event:
+        raise ValueError("experience_ref requires this turn's displayed evidence")
+    for row in _presented_rows(context, exchanges):
+        source_id = row.get("event_id")
+        if source_id not in evidence_ids:
+            continue
+        displayed = row.get("text", row.get("text_excerpt", ""))
+        for option in row.get("quote_options", ()):
+            quote = option["text"]
+            if option["ref"] == ref and quote in displayed and ref == _quote_ref(
+                scope, event["event_id"], source_id, quote,
+            ):
+                return source_id, quote
+    raise ValueError("experience_ref must be shown on a cited evidence event in this turn")
 
 
 def _habit_preview(habit):
@@ -322,8 +376,16 @@ class MemoryBridge:
         progress = self.store.conversation_progress(scope, known_at=event["occurred_at"])
         branches = _INITIATIVE_BRANCHES if initiative else _REPLY_BRANCHES
         dialogue = (_INITIATIVE,) if initiative else (_PROGRESS, _REPLY, _REFERENCE)
+        recent_events = [_recent_event(item) for item in reversed(recent)]
         if initiative:
-            hints = self._experience_hints(scope, event, recent, progress)
+            at = _time(event["occurred_at"], "opportunity occurred_at")
+            blocked = {item["anchor_id"] for item in progress if _progress_block(item, at)}
+            recent_events = [
+                _with_quote_options(item, scope, event_id)
+                if item["event_id"] not in blocked and item.get("topic_anchor_id") not in blocked else item
+                for item in recent_events
+            ]
+            hints = self._experience_hints(scope, event, recent, progress, blocked)
             nominated = {item["event_id"] for item in hints}
             progress.sort(key=lambda item: item["anchor_id"] not in nominated)
         return {
@@ -332,7 +394,7 @@ class MemoryBridge:
             "persona": persona,
             "language": language,
             "habits": [_habit_preview(habit) for habit in habits],
-            "recent_events": [_recent_event(item) for item in reversed(recent)],
+            "recent_events": recent_events,
             "conversation_progress": progress[:8],
             **({"experience_hints": hints} if initiative else {}),
             "tools": [
@@ -343,11 +405,9 @@ class MemoryBridge:
             "instructions": "\n\n".join((*dialogue, _LANGUAGE, _INSTRUCTIONS)),
         }
 
-    def _experience_hints(self, scope, opportunity, recent, progress):
+    def _experience_hints(self, scope, opportunity, recent, progress, blocked):
         cutoff = opportunity["occurred_at"]
-        at = _time(cutoff, "opportunity occurred_at")
         recent_ids = {item["event_id"] for item in recent}
-        blocked = {item["anchor_id"] for item in progress if _progress_block(item, at)}
         query = opportunity["text"].strip()
         if query:
             candidates = self.store.recall(
@@ -377,6 +437,7 @@ class MemoryBridge:
                 hint = {key: item[key] for key in ("event_id", "kind", "occurred_at")}
                 if not query:
                     hint["text_excerpt"] = item["text"][:_EXCERPT_LENGTH]
+                    hint = _with_quote_options(hint, scope, opportunity["event_id"])
                 hints.append(hint)
                 topics.add(topic)
                 if len(hints) == 4:
@@ -395,7 +456,9 @@ class MemoryBridge:
             if not isinstance(response, dict):
                 raise ValueError("model adapter must return a decision or tool calls")
             if response.keys() == {"decision"}:
-                decision = self.validate_decision(scope, event_id, response["decision"], now=now)
+                decision = self.validate_decision(
+                    scope, event_id, response["decision"], now=now, context=context, exchanges=exchanges,
+                )
                 if include_attribution:
                     return {
                         "decision": decision,
@@ -423,15 +486,9 @@ class MemoryBridge:
     @staticmethod
     def evidence_attribution(context, exchanges, decision, *, extra_candidates=()):
         """Compare a validated decision with the material actually rendered by a host adapter."""
-        rows = [context["event"], *context["recent_events"], *context["habits"],
-                *context.get("experience_hints", ()), *extra_candidates]
-        for exchange in exchanges:
-            for result in exchange["tool_results"]:
-                if isinstance(result.get("result"), list):
-                    rows.extend(result["result"])
         seen = dict.fromkeys(row["anchor_id"] for row in context.get("conversation_progress", ()))
         presented = {}
-        for row in rows:
+        for row in _presented_rows(context, exchanges, extra_candidates):
             if "event_id" in row:
                 event_id = row["event_id"]
                 seen[event_id] = None
@@ -473,14 +530,16 @@ class MemoryBridge:
             aliases = arguments.get("aliases", [])
             if not isinstance(aliases, list):
                 raise ValueError("aliases must be an array")
-            return self.store.recall(
+            rows = self.store.recall(
                 scope, query, intent=intent, anchor_ids=anchors, as_of=arguments.get("as_of", cutoff),
                 known_at=cutoff, limit=limit, for_initiative=initiative, aliases=aliases,
                 since=arguments.get("since"), linked_only=arguments.get("linked_only", False),
             )
+            return [_with_quote_options(row, scope, event_id) for row in rows] if initiative and intent == "evidence" else rows
         if name == "memory_read_evidence":
             ids = _read_ids(arguments["ids"], "ids", required=True)
-            return self.store.read_evidence(scope, ids, known_at=cutoff, for_initiative=initiative)
+            rows = self.store.read_evidence(scope, ids, known_at=cutoff, for_initiative=initiative)
+            return [_with_quote_options(row, scope, event_id) for row in rows] if initiative else rows
 
         ids = _read_ids(arguments["evidence_ids"], "evidence_ids", required=True)
         try:
@@ -497,7 +556,8 @@ class MemoryBridge:
             raise ValueError("evidence is not available in this conversation")
         return sources
 
-    def validate_decision(self, scope: Scope, event_id: str, decision: dict, *, now=None) -> dict:
+    def validate_decision(self, scope: Scope, event_id: str, decision: dict, *, now=None,
+                          context=None, exchanges=()) -> dict:
         """Validate a model decision. The host may choose whether to deliver it."""
         event = self._event(scope, event_id)
         initiative = event["kind"] == "opportunity"
@@ -506,7 +566,7 @@ class MemoryBridge:
         if not isinstance(action, str) or action not in branches:
             raise ValueError("decision action must be speak, wait or skip")
         _check_fields(decision, branches[action], "decision")
-        for key in ("reply", "topic", "reason", "experience_quote"):
+        for key in ("reply", "topic", "reason", *_QUOTE_FIELDS):
             if key in decision and not isinstance(decision[key], str):
                 raise ValueError(f"{key} must be a string")
         reply = decision.get("reply", "").strip()
@@ -530,6 +590,16 @@ class MemoryBridge:
                 raise ValueError("proactive opportunity has expired")
             if not all(decision[key].strip() for key in ("topic", "reason")):
                 raise ValueError("proactive speech requires a topic and a reason")
+            if sum(field in decision for field in _QUOTE_FIELDS) != 1:
+                raise ValueError("supply exactly one of experience_ref and experience_quote")
+            if "experience_ref" in decision:
+                decision = dict(decision)
+                first, quote = _select_quote(
+                    context, exchanges, scope, event, ids, decision.pop("experience_ref"),
+                )
+                sources.sort(key=lambda source: source["event_id"] != first)
+                decision["evidence_ids"] = [source["event_id"] for source in sources]
+                decision["experience_quote"] = quote
             if not sources or not self.store._is_shared_experience(scope, sources[0], event["occurred_at"]):
                 raise ValueError("the first evidence ID must identify a shared experience")
             quote = decision["experience_quote"].strip()
