@@ -67,6 +67,7 @@ turn = bridge.open_turn(scope, "user-message-1", persona="耐心的编程辅导�
 | `event` | 本轮触发原因和已观察的信息。事件类别包括 `user_message`、`assistant_message`、`tool_result`、`opportunity` 和 `feedback`。 |
 | `recent_events` | 最多六条近期互动短摘录，带时间和证据 ID。原话和反馈元数据可按需回查。 |
 | `experience_hints` | 主动机会专用。宿主给出话题线索时，至多带四条较早的共同经历 ID；由模型按需查阅原话。 |
+| `conversation_progress` | 当前可见的话题进度及其原始事件 ID，供模型判断该继续、等待还是收住。 |
 | `persona`、`language`、`habits` | 宿主提供角色说明和场景示例，框架补入这些场景可用的已确认习惯。暂定习惯可用回查工具选择。 |
 | `tools`、`decision_schema`、`instructions` | 可调用的工具、最终回答的结构，以及使用和解释结果的说明。 |
 
@@ -103,7 +104,7 @@ turn = bridge.open_turn(scope, "user-message-1", persona="耐心的编程辅导�
 | --- | --- |
 | `proposal_id` | 为本次提案提供的稳定 ID。提交重试使用相同 ID。 |
 | `operation` | `add` 新增，`revise` 修订内容，`prioritize` 调整权重或保留标记，`restrict` 调整主动提及限制，`forget` 遗忘。 |
-| `kind` | 新增条目的性质，可以是 `fact`、`preference`、`habit`、`commitment`、`observation`。 |
+| `kind` | 新增条目的性质，可以是 `fact`、`preference`、`habit`、`commitment`、`observation` 或 `progress`。 |
 | `subject`、`predicate`、`value` | 谁或哪件事、修改哪项信息、这项信息是什么。用明确、能复查的表述。 |
 | `evidence_ids` | 支持改动的已记录事件 ID。比如用户的实际原话、工具结果或已观察到的反馈。 |
 | `memory_id`、`base_version` | 对现有条目操作前先回查，提交该条目的 ID，并用返回结果中的 `head_version` 填 `base_version`。`version` 表示当前结果所展示的版本。 |
@@ -162,6 +163,37 @@ turn = bridge.open_turn(scope, "user-message-1", persona="耐心的编程辅导�
 主动开口由宿主创建 `opportunity` 事件，提供 `metadata.allowed` 和带时区的 `metadata.expires_at`。宿主可在用户允许的时段给机会，模型自己从共同经历里找值得说的话。`speak` 的首条证据要对应实际聊过的内容；框架会核对 4–120 字的原文摘录。仅供习惯或偏好引用的记录可作补充依据。若一条原话同时包含共同经历和偏好，宿主可用 `metadata.evidence_role = "experience"` 标记。`"policy"` 标记只作为政策或许可。用户保留话题的发起权、话题已经结束或缺乏共同经历时，可直接跳过；需要延后时选择等待。
 
 程序实际发出后再记录发言，并通过 `related_to` 关联用户反馈。回复轮数、会话长度等属于接入方记录的观察，模型结合原话解释这些反馈并提案更新习惯。
+
+### 话题进度
+
+话题进度与其他记忆共用版本记录，通过现有的 `memory_propose` 写入。以本轮用户明确约好的回访为例：
+
+~~~json
+{
+  "proposal_id": "progress-12",
+  "operation": "add",
+  "kind": "progress",
+  "subject": "rehearsal-message",
+  "predicate": "conversation_progress",
+  "value": {
+    "state": "awaiting_follow_up",
+    "next_step": "问灯光是否已经确认",
+    "review_at": "2026-11-30T10:00:00-05:00"
+  },
+  "evidence_ids": ["user-agreed-check-in"]
+}
+~~~
+
+`subject` 为话题原始事件的 ID。`next_step` 可选，最多 240 字符。只有用户明确约好在等待期间回访时，才在 `awaiting_follow_up` 填写带时区的 ISO 8601 `review_at`。有本轮用户消息作证的提案可直接生效。更新已有话题按普通记忆的版本协议提交。
+
+| 状态 | 什么时候可以主动开口 |
+| --- | --- |
+| `unfinished` | 话题尚未结束，仍需要此刻开口的具体理由。 |
+| `awaiting_follow_up` | 用户会自行带回结果时，跳过本次机会并保留等待状态。有约定的回访时间时，未到点返回等待，到点才可以考虑开口。 |
+| `closed` | 话题已收尾，跳过主动开场。 |
+| `do_not_revisit` | 跳过主动开场。解除这项限制需要宿主批准。 |
+
+宿主可在后续事件的 `metadata.topic_anchor_id` 填写原始事件 ID，将它们归到同一话题。遗忘的依赖关系仍由 `used_evidence_ids` 指定。模型读取 `context.conversation_progress`，宿主在实际发送前重新校验最新进度。用户主动问起时仍可照常回查。
 
 ## 参考 spec（可修改草案）
 

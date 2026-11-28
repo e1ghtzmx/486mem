@@ -13,7 +13,8 @@ from uuid import uuid4
 
 
 EVENT_KINDS = {"user_message", "assistant_message", "feedback", "opportunity", "tool_result"}
-MEMORY_KINDS = {"fact", "preference", "habit", "commitment", "observation"}
+MEMORY_KINDS = {"fact", "preference", "habit", "commitment", "observation", "progress"}
+PROGRESS_STATES = {"unfinished", "awaiting_follow_up", "closed", "do_not_revisit"}
 OPERATIONS = {"add", "revise", "restrict", "forget", "prioritize"}
 RELATIONS = {"correction", "supersession", "conflict", "unknown"}
 RECALL_INTENTS = {"current", "historical", "evidence", "habit"}
@@ -180,6 +181,11 @@ class MemoryStore:
         if related_to is not None:
             related_to = _text(related_to, "related_to", 160)
         sources = _ids(metadata.get("used_evidence_ids", ()), "used_evidence_ids")
+        topic_anchor = metadata.get("topic_anchor_id")
+        if "topic_anchor_id" in metadata:
+            topic_anchor = _text(topic_anchor, "topic_anchor_id", MAX_REF_ID_LENGTH)
+            if topic_anchor != metadata["topic_anchor_id"]:
+                raise ValueError("topic_anchor_id cannot have surrounding whitespace")
         event = dict(event_id=event_id, kind=kind, occurred_at=_time(occurred_at), text=text,
                      related_to=related_to, metadata=metadata)
         with self._write() as db:
@@ -189,7 +195,7 @@ class MemoryStore:
                 if not existing["redacted"] and self._event(db, scope.key, event_id) == event:
                     return event
                 raise ValueError("event_id has already been used")
-            for source in (*sources, *((related_to,) if related_to else ())):
+            for source in (*sources, *(ref for ref in (related_to, topic_anchor) if ref is not None)):
                 if self._event(db, scope.key, source, event["occurred_at"]) is None:
                     raise ValueError("Event reference is unavailable in this scope")
             db.execute("INSERT INTO events(scope,event_id,kind,occurred_at,text,related_to,metadata) "
@@ -239,14 +245,34 @@ class MemoryStore:
             return True
         with closing(self._connect()) as db:
             rows = db.execute("""
-                SELECT DISTINCT m.kind FROM evidence e
+                SELECT DISTINCT CASE WHEN m.kind = 'progress' AND m.subject = e.event_id
+                                     THEN 'experience' ELSE m.kind END FROM evidence e
                 JOIN memories m ON m.id = e.memory_id
                 JOIN versions v ON v.memory_id = e.memory_id AND v.version = e.version
                 WHERE e.scope = ? AND e.event_id = ? AND m.forgotten = 0
                   AND v.state = 'confirmed' AND v.recorded_at <= ?
             """, (scope.key, event["event_id"], known_at))
             kinds = {row[0] for row in rows}
-        return not kinds or bool(kinds - {"habit", "preference"})
+        return not kinds or bool(kinds - {"habit", "preference", "progress"})
+
+    def conversation_progress(self, scope, *, known_at):
+        """Return the effective progress of each topic in this conversation."""
+        with closing(self._connect()) as db:
+            return self._conversation_progress(db, scope.key, _time(known_at))
+
+    @staticmethod
+    def _conversation_progress(db, scope, cutoff):
+        rows = db.execute("""
+            SELECT m.subject AS anchor_id, m.id AS memory_id, m.latest AS head_version, v.value
+            FROM memories m JOIN versions v ON v.memory_id = m.id
+            WHERE m.scope = ? AND m.kind = 'progress' AND m.forgotten = 0
+              AND v.version = (SELECT MAX(p.version) FROM versions p
+                  WHERE p.memory_id = m.id AND p.state = 'confirmed'
+                  AND p.recorded_at <= ? AND p.effective_at <= ?)
+            ORDER BY v.recorded_at DESC, v.version DESC, m.id
+        """, (scope, cutoff, cutoff))
+        return [dict(anchor_id=row["anchor_id"], memory_id=row["memory_id"],
+                     head_version=row["head_version"], **json.loads(row["value"])) for row in rows]
 
     def recall(self, scope, query="", *, intent="current", anchor_ids=(), as_of=None, limit=8,
                known_at=None, for_initiative=False, exclude_kinds=(), exclude_event_id=None,
@@ -484,7 +510,12 @@ class MemoryStore:
             else:
                 if approved and event_id not in ids:
                     ids += (event_id,)
-                result = self._save_version(db, scope, proposal, entry, event, ids, prior, approved)
+                progress = entry["kind"] == "progress"
+                if progress:
+                    blocked = self._check_progress_update(db, scope, proposal, entry, event, ids, approved)
+                    if blocked:
+                        return self._result(blocked, entry["id"], entry["latest"])
+                result = self._save_version(db, scope, proposal, entry, event, ids, prior, approved or progress)
                 if result["status"] in {"tentative", "applied"} and ("weight" in proposal or approved and scoring):
                     self._set_priority(db, entry["id"], proposal, event["occurred_at"], approved)
             db.execute("INSERT OR REPLACE INTO proposals VALUES(?,?,?,?,?,?)",
@@ -518,7 +549,9 @@ class MemoryStore:
             kind = _enum(proposal.get("kind"), MEMORY_KINDS, "memory kind")
             subject = _text(proposal.get("subject"), "subject")
             predicate = _text(proposal.get("predicate"), "predicate")
-            slot = _json([kind, _normal(subject), _normal(predicate)])
+            if kind == "progress" and predicate != "conversation_progress":
+                raise ValueError("Progress requires the conversation_progress predicate")
+            slot = _json([kind, subject if kind == "progress" else _normal(subject), _normal(predicate)])
             row = db.execute("SELECT * FROM memories WHERE scope = ? AND slot = ? AND forgotten = 0",
                              (scope, slot)).fetchone()
             if row is None:
@@ -536,6 +569,39 @@ class MemoryStore:
         if row is None:
             raise ValueError("Memory is unavailable in this scope")
         return row
+
+    def _check_progress_update(self, db, scope, proposal, entry, event, ids, approved):
+        cutoff = event["occurred_at"]
+        anchor = self._event(db, scope, entry["subject"], cutoff)
+        if anchor is None or anchor["kind"] not in {"user_message", "assistant_message"}:
+            raise ValueError("Progress requires an existing conversation event as its topic anchor")
+        if event["kind"] != "user_message" or event["event_id"] not in ids:
+            raise ValueError("Progress requires evidence from the current user message")
+        topic = event["metadata"].get("topic_anchor_id")
+        if topic is not None and topic != entry["subject"]:
+            raise ValueError("Progress update does not match the current message's topic anchor")
+        value = proposal.get("value")
+        if not isinstance(value, dict) or value.keys() - {"state", "next_step", "review_at"}:
+            raise ValueError("Progress value requires state and allows next_step and review_at")
+        state = _enum(value.get("state"), PROGRESS_STATES, "progress state")
+        if "next_step" in value:
+            _text(value["next_step"], "next_step", 240)
+        if "review_at" in value:
+            if state != "awaiting_follow_up":
+                raise ValueError("review_at belongs to awaiting_follow_up")
+            _time(value["review_at"])
+        if proposal["operation"] == "revise" and proposal.get("relation") not in {"supersession", "correction"}:
+            raise ValueError("Progress revision must be a supersession or correction")
+        if "effective_at" in proposal:
+            raise ValueError("Progress takes effect at its user message; use review_at for an agreed check-in")
+        previous = db.execute("""SELECT value, recorded_at FROM versions
+            WHERE memory_id = ? AND state = 'confirmed' ORDER BY version DESC LIMIT 1""", (entry["id"],)).fetchone()
+        if previous and previous["recorded_at"] > cutoff:
+            return "stale_version"
+        if previous and not approved and state != "do_not_revisit":
+            if json.loads(previous["value"])["state"] == "do_not_revisit":
+                return "needs_confirmation"
+        return None
 
     def _save_version(self, db, scope, proposal, entry, event, ids, prior, approved):
         if "value" not in proposal:

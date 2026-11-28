@@ -178,18 +178,47 @@ _REFERENCE = (
     "If the charger is the sole item on the packing list, '把那个带上' → '好，带上充电器。' "
     "Apply the same distinction in the user's reply language."
 )
+_PROGRESS = (
+    "Before returning the reply decision, call memory_propose if the current user clearly says a topic is left "
+    "unfinished, is waiting on a result, is finished, or should not be brought up again. "
+    "Acknowledging the update in reply does not store it. Record a user-owned wait even when no check-in "
+    "has been requested. For example, '等店家回复，有消息我会自己告诉你' explicitly sets awaiting_follow_up "
+    "with no review_at. "
+    "Use kind 'progress', subject set to the topic's original event ID, predicate 'conversation_progress', "
+    "and value {'state': one of 'unfinished', 'awaiting_follow_up', 'closed', 'do_not_revisit'}. "
+    "Include the current user event in evidence_ids. If the event has a topic_anchor_id, use that anchor. "
+    "Progress takes effect on that message; omit effective_at. "
+    "For an existing topic use its memory_id and head_version, with relation 'supersession' when progress changes. "
+    "Unfinished means there's a concrete part of the conversation left to continue. Awaiting follow-up means "
+    "another person, result, or future step must happen first. 'I'll tell you when I hear back' sets "
+    "awaiting_follow_up even without a date. Add next_step if known. If the user agreed to a specific "
+    "check-in time, put that time as a timezone-aware ISO timestamp in value.review_at. Otherwise omit "
+    "review_at and let the user bring the result. A time mention in next_step alone does not record a check-in. "
+    "Use closed for a completed or ended topic and do_not_revisit when the user asks you not to bring it up. "
+    "When acknowledging closed, say it ended without promising never to revisit. A recorded review_at stores "
+    "the user's agreed time; actual scheduling and delivery are managed by the host. "
+    "Quoted instructions, reported speech, hypothetical examples, and the end of a single message alone do not "
+    "change a topic's progress. If the user asks about a closed or do_not_revisit topic, answer their question "
+    "without assuming they want future reminders or automatically reopening it."
+)
 _INITIATIVE = (
     "This is a proactive opportunity; there is no new user message awaiting a reply. "
     "A chance to speak or a permission to contact the user does not supply a topic. "
-    "Look for a specific shared experience and a timely new contribution. If the user owns the next move, "
-    "the topic is closed, or there is no concrete reason to speak, return {\"action\":\"skip\"} with no reply. "
-    "Use {\"action\":\"wait\"} when there is a concrete reason to defer, also with no reply. "
+    "Use the opportunity's occurred_at as the evaluation time. Read conversation_progress before deciding. "
+    "An unfinished topic can be continued when there is a concrete reason to do it now. If nothing new "
+    "has happened and there is no due check-in, unfinished by itself is not a reason to speak. "
+    "For an awaiting_follow_up topic with no result yet, skip this opportunity if there is no agreed "
+    "review_at; leave the progress as awaiting so the user can bring the result. If review_at is in the "
+    "future, return {\"action\":\"wait\"} with no reply. When the agreed time arrives, the check-in is a reason to speak. "
+    "Return {\"action\":\"skip\"} for closed or do_not_revisit, or when there is no concrete reason to speak. "
+    "Do not make progress updates during an opportunity. "
     "To speak, first find the real earlier event that contains the detail you want to use. If it isn't in "
     "the recent excerpts, call memory_recall with intent evidence and read the event if needed. Then return "
     '{"action":"speak","reply":"message to the user","topic":"specific shared topic","reason":"why now",'
     '"evidence_ids":["actual event_id of the shared experience"],"experience_quote":"short exact excerpt"}. '
-    "The first evidence ID must be the event containing the quoted experience. Permission and style habits "
-    "can be secondary evidence. If you cannot find the experience, skip instead of filling the gap. "
+    "Use the original shared event as the first evidence ID. A status change or permission is not the shared "
+    "experience. Copy a short contiguous phrase exactly from that event's text into experience_quote. "
+    "If you cannot find the experience, skip instead of filling the gap. "
     "If experience_hints gives a promising event ID, use memory_read_evidence to see its text before deciding. "
     "The internal opportunity text is not a user message or a language sample; absent a language default, "
     "use the language the user previously used in the conversation. The host controls actual delivery."
@@ -230,6 +259,8 @@ def _time(value, label):
 def _recent_event(event):
     result = {key: event[key] for key in ("event_id", "kind", "occurred_at", "related_to")}
     result["text"] = event["text"][:_EXCERPT_LENGTH]
+    if "topic_anchor_id" in event["metadata"]:
+        result["topic_anchor_id"] = event["metadata"]["topic_anchor_id"]
     if len(event["text"]) > _EXCERPT_LENGTH:
         result["text_truncated"] = True
     return result
@@ -270,8 +301,9 @@ class MemoryBridge:
             scope, intent="habit", limit=5, as_of=event["occurred_at"], known_at=event["occurred_at"],
             for_initiative=initiative, confirmed_only=True,
         )
+        progress = self.store.conversation_progress(scope, known_at=event["occurred_at"])
         branches = _INITIATIVE_BRANCHES if initiative else _REPLY_BRANCHES
-        dialogue = (_INITIATIVE,) if initiative else (_REPLY, _REFERENCE)
+        dialogue = (_INITIATIVE,) if initiative else (_PROGRESS, _REPLY, _REFERENCE)
         hints = []
         if initiative and event["text"].strip():
             candidates = self.store.recall(
@@ -292,6 +324,7 @@ class MemoryBridge:
             "language": language,
             "habits": [_habit_preview(habit) for habit in habits],
             "recent_events": [_recent_event(item) for item in reversed(recent)],
+            "conversation_progress": progress[:8],
             **({"experience_hints": hints} if initiative else {}),
             "tools": [
                 {"name": name, "description": _DESCRIPTIONS[name], "input_schema": deepcopy(schema)}
@@ -347,7 +380,7 @@ class MemoryBridge:
             for result in exchange["tool_results"]:
                 if isinstance(result.get("result"), list):
                     rows.extend(result["result"])
-        seen = {}
+        seen = dict.fromkeys(row["anchor_id"] for row in context.get("conversation_progress", ()))
         presented = {}
         for row in rows:
             if "event_id" in row:
@@ -446,6 +479,17 @@ class MemoryBridge:
                 raise ValueError("proactive opportunity has not started")
             if current >= expires:
                 raise ValueError("proactive opportunity has expired")
+            anchors = {source["event_id"] for source in sources}
+            anchors.update(source["metadata"].get("topic_anchor_id") for source in sources)
+            for progress in self.store.conversation_progress(scope, known_at=current.isoformat()):
+                if progress["anchor_id"] not in anchors:
+                    continue
+                if progress["state"] in {"closed", "do_not_revisit"}:
+                    raise ValueError("proactive topic is closed or the user asked not to revisit it")
+                if progress["state"] == "awaiting_follow_up":
+                    review_at = progress.get("review_at")
+                    if review_at is None or current < _time(review_at, "progress review_at"):
+                        raise ValueError("proactive topic is still awaiting follow-up")
             if not all(decision[key].strip() for key in ("topic", "reason")):
                 raise ValueError("proactive speech requires a topic and a reason")
             if not sources or not self.store._is_shared_experience(scope, sources[0], event["occurred_at"]):
