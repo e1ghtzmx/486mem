@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from examples.association import build_trials, cue_messages, load_cases, parse_answer, retrieve
-from examples.association_archive import build_archive_trials
+from examples.association_archive import build_archive_trials, goal_method_cue_messages, parse_goal_method_cue
 from memory_framework import MemoryStore
 
 
@@ -35,6 +35,35 @@ class AssociationExampleTests(unittest.TestCase):
             with self.subTest(goal=goal):
                 self.assertEqual([item["role"] for item in messages], ["system", "user"])
                 self.assertEqual(json.loads(messages[1]["content"]), {"current": current, "recent": recent})
+
+    def test_goal_method_prompt_only_sees_current_and_recent(self):
+        current, recent = self.case["original"], self.case["recent"]
+        messages = goal_method_cue_messages(current, recent)
+        self.assertEqual([item["role"] for item in messages], ["system", "user"])
+        self.assertEqual(json.loads(messages[1]["content"]), {"current": current, "recent": recent})
+        system = messages[0]["content"]
+        self.assertRegex(system, r'(?s)\bgoal\b.*\bmethods\b.*\bquery\b')
+        for record in (*self.case["useful"], *self.case["decoy"]):
+            self.assertNotIn(record["text"], system)
+
+    def test_goal_method_cue_normalizes_text_and_validates_search_or_direct(self):
+        cue = {"goal": " 自己找准位置 ", "methods": [" 对照形状 ", " 给每样东西一个标记 "], "query": " 形状 标记 "}
+        self.assertEqual(parse_goal_method_cue(cue), {
+            "goal": "自己找准位置", "methods": ["对照形状", "给每样东西一个标记"], "query": "形状 标记",
+        })
+        self.assertEqual(parse_goal_method_cue({"goal": " 直接答 ", "methods": [], "query": "  "}), {
+            "goal": "直接答", "methods": [], "query": "",
+        })
+        for invalid in (
+            {"goal": "\t"}, {"goal": "字" * 121}, {"goal": False},
+            {"methods": "对照形状"}, {"methods": ["对照形状"] * 4}, {"methods": ["  "]},
+            {"methods": ["字" * 121]}, {"methods": [False]}, {"methods": []},
+            {"query": "\t"}, {"query": "？！"}, {"query": "字" * 121}, {"unexpected": True},
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                parse_goal_method_cue({**cue, **invalid})
+        with self.assertRaises(ValueError):
+            parse_goal_method_cue({"goal": "找准位置", "query": "形状"})
 
     def test_conditions_isolate_old_records_and_keep_current_and_recent_fixed(self):
         self.assertEqual(len({trial["scope"].key for trial in self.trials.values()}), 6)
