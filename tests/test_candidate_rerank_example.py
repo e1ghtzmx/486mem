@@ -1,62 +1,100 @@
 import json
 import unittest
 
-from examples.candidate_rerank import parse_rerank, rerank_messages
+from examples.candidate_rerank import (
+    grounding_messages,
+    parse_grounding,
+    parse_rerank,
+    rerank_messages,
+)
 
 
 class CandidateRerankTest(unittest.TestCase):
     def setUp(self):
-        self.context = "练琴时先单练接点，再连前后段，恢复原速后通过。"
+        self.context = "练琴时两段总接不上。先单练接点，再连前后段。恢复原速后通过。"
         self.question = "哪段别的话题里的旧事做法相通？"
         self.candidates = [
-            {"id": "b", "text": "只练半速接点，原速仍失败。", "score": 90, "expected": "failed"},
-            {"id": "a", "text": "单练交棒，再连前后段，恢复常速后成功。", "score": 10},
+            {"id": "b", "text": "只练半速接点。原速仍失败。", "score": 90, "expected": "failed"},
+            {"id": "a", "text": "交棒总掉。单练交棒，再连前后段。恢复常速后成功。", "score": 10},
         ]
         self.selected = {
             "id": "a", "role": "usable", "shared_action": "单练接点再连接前后动作",
-            "conditions": "都回到实际速度检验", "result": "恢复常速后成功",
-            "quote": "单练交棒，再连前后段，恢复常速后成功",
-            "anchor_span_ids": [1],
+            "anchor_span_ids": [2, 3], "candidate_span_ids": [2, 3],
+            "unverified": ["新场景是否允许按实际速度检验？"],
         }
+
+    def parsed(self, selected=None, **overrides):
+        return parse_rerank(
+            {"selections": [self.selected if selected is None else selected]},
+            overrides.get("question", self.question), overrides.get("context", self.context),
+            overrides.get("task", "transfer"), overrides.get("candidates", self.candidates),
+        )
 
     def test_prompt_uses_sorted_originals_without_ranks_or_gold(self):
         data = json.loads(rerank_messages(self.question, self.context, "transfer", self.candidates)[1]["content"])
         self.assertEqual(data["question"], self.question)
         self.assertEqual(data["context"], self.context)
         self.assertEqual(data["candidates"], [
-            {"id": "a", "text": self.candidates[1]["text"]},
-            {"id": "b", "text": self.candidates[0]["text"]},
+            {"id": "a", "text": self.candidates[1]["text"], "spans": [
+                {"id": 1, "text": "交棒总掉。"},
+                {"id": 2, "text": "单练交棒，再连前后段。"},
+                {"id": 3, "text": "恢复常速后成功。"},
+            ]},
+            {"id": "b", "text": self.candidates[0]["text"], "spans": [
+                {"id": 1, "text": "只练半速接点。"}, {"id": 2, "text": "原速仍失败。"},
+            ]},
         ])
-        self.assertEqual(data["anchor_spans"], [{"id": 1, "text": self.context}])
+        self.assertEqual(data["anchor_spans"], [
+            {"id": 1, "text": "练琴时两段总接不上。"},
+            {"id": 2, "text": "先单练接点，再连前后段。"},
+            {"id": 3, "text": "恢复原速后通过。"},
+        ])
         self.assertEqual(set(data), {"question", "context", "anchor_spans", "candidates"})
 
-    def test_selections_bind_candidate_and_anchor_evidence(self):
-        obj = {"selections": [self.selected]}
-        result = parse_rerank(obj, self.question, self.context, "transfer", self.candidates)["selections"][0]
-        expected = {key: value for key, value in self.selected.items() if key != "anchor_span_ids"}
-        self.assertEqual(result, {**expected, "anchor_quote": self.context})
-        for change in ({"id": "absent"}, {"quote": "交棒仍失败"}, {"anchor_span_ids": [0]},
-                       {"anchor_span_ids": []}, {"anchor_span_ids": [True]},
-                       {"role": "irrelevant"}, {"shared_action": " "},
-                       {"conditions": "长" * 121}):
+    def test_resolves_both_originals_without_synthesized_facts(self):
+        result = self.parsed()["selections"][0]
+        self.assertEqual(result, {
+            "id": "a", "role": "usable", "shared_action": self.selected["shared_action"],
+            "anchor_quote": "先单练接点，再连前后段。恢复原速后通过。",
+            "quote": "单练交棒，再连前后段。恢复常速后成功。",
+            "unverified": self.selected["unverified"],
+        })
+        self.assertIn(result["anchor_quote"], self.context)
+        self.assertIn(result["quote"], self.candidates[1]["text"])
+        for change in ({"id": "absent"}, {"role": "irrelevant"}, {"shared_action": " "},
+                       {"shared_action": "长" * 101}, {"conditions": "双方速度完全相同"},
+                       {"result": "从此不会失败"}, {"quote": "模型自行改写的原话"}):
             with self.subTest(change=change), self.assertRaises(ValueError):
-                parse_rerank({"selections": [{**self.selected, **change}]},
-                             self.question, self.context, "transfer", self.candidates)
+                self.parsed({**self.selected, **change})
+
+    def test_span_indices_are_nonempty_bounded_contiguous_integers(self):
+        invalid = ([], [0], [True], [1.0], ["1"], [2, 1], [1, 3], [1, 1], [4], [-1], "1", None)
+        for field in ("anchor_span_ids", "candidate_span_ids"):
+            for indices in invalid:
+                with self.subTest(field=field, indices=indices), self.assertRaises(ValueError):
+                    self.parsed({**self.selected, field: indices})
+        with self.assertRaises(ValueError):
+            self.parsed({**self.selected, "id": "b", "candidate_span_ids": [2, 3]})
+
+    def test_unverified_conditions_remain_separate_and_bounded(self):
+        self.assertEqual(self.parsed({**self.selected, "unverified": []})["selections"][0]["unverified"], [])
+        for unknowns in ("条件未知", [""], [" "], ["长" * 101], [None], ["同一前提"] * 2,
+                         ["一", "二", "三", "四"]):
+            with self.subTest(unknowns=unknowns), self.assertRaises(ValueError):
+                self.parsed({**self.selected, "unverified": unknowns})
 
     def test_empty_uncertain_and_recall_roles(self):
         self.assertEqual(parse_rerank({"selections": []}, "", "", "transfer", []), {"selections": []})
-        uncertain = {**self.selected, "role": "uncertain", "anchor_span_ids": [], "conditions": "条件未知"}
-        self.assertEqual(parse_rerank({"selections": [uncertain]}, "", self.context, "transfer", self.candidates)
-                         ["selections"][0]["anchor_quote"], "")
+        uncertain = {**self.selected, "role": "uncertain", "anchor_span_ids": []}
+        self.assertEqual(self.parsed(uncertain)["selections"][0]["anchor_quote"], "")
         recall = {**self.selected, "anchor_span_ids": []}
-        self.assertEqual(parse_rerank({"selections": [recall]}, "", "", "recall", self.candidates)
-                         ["selections"][0]["anchor_quote"], "")
+        self.assertEqual(self.parsed(recall, task="recall", context="")["selections"][0]["anchor_quote"], "")
         with self.assertRaises(ValueError):
-            parse_rerank({"selections": [self.selected]}, "", self.context, "recall", self.candidates)
+            self.parsed(task="recall")
         with self.assertRaises(ValueError):
-            parse_rerank({"selections": [uncertain]}, "", self.context, "recall", self.candidates)
+            self.parsed(uncertain, task="recall")
         with self.assertRaises(ValueError):
-            parse_rerank({"selections": []}, "", "", "unknown", [])
+            self.parsed(task="unknown")
 
     def test_distinct_bounded_selections_and_consistent_union(self):
         for choices in ([self.selected] * 2, [self.selected] * 4):
@@ -65,16 +103,110 @@ class CandidateRerankTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             rerank_messages("", "", "transfer", self.candidates + [{"id": "a", "text": "另一段"}])
         with self.assertRaises(ValueError):
-            rerank_messages("", "", "transfer",
-                            [{"id": str(i), "text": "记录"} for i in range(17)])
+            rerank_messages("", "", "transfer", [{"id": str(i), "text": "记录"} for i in range(17)])
 
-    def test_anchor_spans_resolve_exact_original_and_reject_invalid_order(self):
-        context = "先试。再核对！最后继续？"
-        row = {**self.selected, "anchor_span_ids": [1, 2]}
-        result = parse_rerank({"selections": [row]}, "", context, "transfer", self.candidates)
-        self.assertEqual(result["selections"][0]["anchor_quote"], "先试。再核对！")
-        self.assertIn(result["selections"][0]["anchor_quote"], context)
-        for indices in ([2, 1], [1, 3], [1, 1], [4], [-1], "1"):
-            with self.subTest(indices=indices), self.assertRaises(ValueError):
-                parse_rerank({"selections": [{**row, "anchor_span_ids": indices}]},
-                             "", context, "transfer", self.candidates)
+    def test_grounding_sees_selected_evidence_without_unquoted_context(self):
+        result = self.parsed()
+        messages = grounding_messages(self.question, "transfer", result)
+        data = json.loads(messages[1]["content"])
+        evidence = [{key: row[key] for key in ("id", "shared_action", "anchor_quote", "quote")}
+                    for row in result["selections"]]
+        self.assertEqual(data, {"question": self.question, "task": "transfer", "selections": evidence})
+        self.assertNotIn("练琴时两段总接不上", json.dumps(data, ensure_ascii=False))
+        self.assertNotIn("只练半速接点", json.dumps(data, ensure_ascii=False))
+
+    def grounding_check(self, **overrides):
+        return {
+            "id": "a", "anchor_action_quote": "先单练接点，再连前后段。",
+            "candidate_action_quote": "单练交棒，再连前后段。", "relation": "supported",
+            "outcome": "success", "outcome_quote": "恢复常速后成功。",
+            "reason": "双方引文包含共同操作，候选记载实际成功", **overrides,
+        }
+
+    def test_rejection_preserves_remaining_order_and_cannot_upgrade_roles(self):
+        first = self.parsed()["selections"][0]
+        second = self.parsed({**self.selected, "id": "b", "role": "counterexample", "candidate_span_ids": [1, 2]})["selections"][0]
+        third = {**first, "id": "c", "role": "uncertain", "quote": "单练交棒，再连前后段。",
+                 "unverified": ["结果是否符合预期？"]}
+        result = {"selections": [first, second, third]}
+        checks = [
+            self.grounding_check(id="c", outcome="unknown", outcome_quote="", reason="候选没有结果"),
+            self.grounding_check(relation="unsupported", reason="引用未支持共同做法"),
+            self.grounding_check(id="b", candidate_action_quote="只练半速接点。",
+                                 outcome="failure", outcome_quote="原速仍失败。", reason="原话支持失败边界"),
+        ]
+        reviewed = parse_grounding({"checks": checks}, result, "transfer")
+        self.assertEqual(reviewed["selections"], [second, third])
+        self.assertEqual(reviewed["checks"], [{**row, "supported": approved}
+                                             for row, approved in zip(checks, (True, False, True))])
+        self.assertEqual(result["selections"], [first, second, third])
+        with self.assertRaises(ValueError):
+            parse_grounding({"checks": [{**checks[0], "role": "usable"}, *checks[1:]]}, result, "transfer")
+
+    def test_grounding_requires_one_valid_verdict_for_every_selection(self):
+        result = self.parsed()
+        valid = self.grounding_check()
+        invalid_checks = [[], [valid, valid], [{**valid, "id": "outside"}],
+                          [{**valid, "relation": True}], [{**valid, "outcome": "maybe"}],
+                          [{**valid, "reason": " "}], [{**valid, "reason": "长" * 121}],
+                          [{"id": "a", "supported": True, "reason": "旧版布尔裁决"}]]
+        for checks in invalid_checks:
+            with self.subTest(checks=checks), self.assertRaises(ValueError):
+                parse_grounding({"checks": checks}, result, "transfer")
+        self.assertEqual(parse_grounding({"checks": []}, {"selections": []}, "transfer"),
+                         {"selections": [], "checks": []})
+        with self.assertRaises(ValueError):
+            parse_grounding({"checks": [valid]}, result, "unknown")
+
+    def test_same_method_failure_cannot_validate_usable_or_success_a_counterexample(self):
+        failed = self.parsed({**self.selected, "id": "b", "candidate_span_ids": [1, 2]})
+        failure_check = self.grounding_check(id="b", candidate_action_quote="只练半速接点。",
+                                            outcome="failure", outcome_quote="原速仍失败。")
+        reviewed = parse_grounding({"checks": [failure_check]}, failed, "transfer")
+        self.assertEqual(reviewed["selections"], [])
+        self.assertFalse(reviewed["checks"][0]["supported"])
+        wrong_counterexample = self.parsed({**self.selected, "role": "counterexample"})
+        reviewed = parse_grounding({"checks": [self.grounding_check()]}, wrong_counterexample, "transfer")
+        self.assertEqual(reviewed["selections"], [])
+        self.assertFalse(reviewed["checks"][0]["supported"])
+
+    def test_action_and_outcome_proofs_must_exist_in_the_attached_side(self):
+        result = self.parsed()
+        changes = [
+            {"anchor_action_quote": ""}, {"candidate_action_quote": ""},
+            {"anchor_action_quote": "练琴时两段总接不上。"},
+            {"candidate_action_quote": "先单练接点，再连前后段。"},
+            {"outcome_quote": ""}, {"outcome_quote": "恢复原速后通过。"},
+            {"outcome": "unknown", "outcome_quote": "恢复常速后成功。"},
+        ]
+        for change in changes:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                parse_grounding({"checks": [self.grounding_check(**change)]}, result, "transfer")
+
+    def test_recall_can_retrieve_failure_without_using_background_as_evidence(self):
+        result = self.parsed({**self.selected, "id": "b", "anchor_span_ids": [], "candidate_span_ids": [1, 2]}, task="recall")
+        check = self.grounding_check(id="b", anchor_action_quote="", candidate_action_quote="只练半速接点。",
+                                     outcome="failure", outcome_quote="原速仍失败。")
+        reviewed = parse_grounding({"checks": [check]}, result, "recall")
+        self.assertEqual(reviewed["selections"], result["selections"])
+        self.assertTrue(reviewed["checks"][0]["supported"])
+        with self.assertRaises(ValueError):
+            parse_grounding({"checks": [{**check, "anchor_action_quote": self.context}]}, result, "recall")
+
+    def test_uncertain_requires_unknown_outcome_and_is_never_upgraded(self):
+        result = self.parsed({**self.selected, "role": "uncertain"})
+        for outcome, quote in (("success", "恢复常速后成功。"), ("unknown", "")):
+            with self.subTest(outcome=outcome):
+                check = self.grounding_check(outcome=outcome, outcome_quote=quote, relation="unsupported")
+                reviewed = parse_grounding({"checks": [check]}, result, "transfer")
+                self.assertEqual(reviewed["selections"], result["selections"] if outcome == "unknown" else [])
+                if reviewed["selections"]:
+                    self.assertEqual(reviewed["selections"][0]["role"], "uncertain")
+
+    def test_legal_source_span_is_not_automatically_semantic_approval(self):
+        provisional = self.parsed({**self.selected, "anchor_span_ids": [1]})
+        self.assertEqual(provisional["selections"][0]["anchor_quote"], "练琴时两段总接不上。")
+        reviewed = parse_grounding({"checks": [
+            self.grounding_check(anchor_action_quote="", relation="unsupported", reason="锚点只有问题，没有共同操作"),
+        ]}, provisional, "transfer")
+        self.assertEqual(reviewed["selections"], [])
