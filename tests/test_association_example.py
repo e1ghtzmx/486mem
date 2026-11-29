@@ -6,7 +6,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from examples.association import build_trials, cue_messages, parse_answer, retrieve
+from examples.association import build_trials, cue_messages, load_cases, parse_answer, retrieve
+from examples.association_archive import build_archive_trials
 from memory_framework import MemoryStore
 
 
@@ -77,3 +78,23 @@ class AssociationExampleTests(unittest.TestCase):
                 parse_answer(invalid, available)
         direct = {"reply": "先看看手上的工具。", "used_event_id": None, "quote": ""}
         self.assertEqual(parse_answer(direct, []), direct)
+
+    def test_expanded_archive_keeps_the_two_original_goals_and_sources(self):
+        original = {case["id"]: case for case in load_cases()}
+        trials = {(row["case"]["id"], row["goal"]): row for row in build_archive_trials(self.store)}
+        self.assertEqual(len(trials), len(original) * 2)
+        for case_id, case in original.items():
+            before, after = (trials[(case_id, goal)] for goal in ("original", "changed"))
+            with self.subTest(case=case_id):
+                self.assertEqual(before["old_ids"], after["old_ids"])
+                archived = {event["id"]: event["text"] for event in before["case"]["expanded"]}
+                self.assertGreaterEqual(len(archived), 18)
+                self.assertTrue(all(event_id.startswith("e-") for event_id in archived))
+                for trial in (before, after):
+                    goal = trial["goal"]
+                    self.assertEqual(trial["current"], case[goal])
+                    self.assertEqual(trial["recent"], case["recent"])
+                    expected_old_ids = set(case["expected"][goal])
+                    expected_texts = {item["text"] for item in case["useful"] if item["id"] in expected_old_ids}
+                    self.assertEqual({archived[event_id] for event_id in trial["case"]["expected"][goal]},
+                                     expected_texts)

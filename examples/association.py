@@ -88,10 +88,10 @@ def load_cases():
     return json.loads(Path(__file__).with_name("association_cases.json").read_text(encoding="utf-8"))
 
 
-def build_trials(store, cases):
+def build_trials(store, cases, conditions=CONDITIONS):
     for case in cases:
         for goal in GOALS:
-            for condition in CONDITIONS:
+            for condition in conditions:
                 scope = Scope("synthetic", "association-example", "invented-user", f"{case['id']}:{goal}:{condition}")
                 archived = case.get(condition, ())
                 for record in archived:
