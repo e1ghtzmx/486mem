@@ -8,15 +8,26 @@ from examples.relation_vectors import load_cases
 
 
 class HybridHandshakeTest(unittest.TestCase):
-    def test_plan_sees_only_input_and_weights_are_valid(self):
+    def test_plan_sees_only_input_and_preserves_original_event_terms(self):
         messages = plan_messages("找那段原话", "之前聊过整理物品")
         self.assertEqual(json.loads(messages[1]["content"]),
                          {"question": "找那段原话", "context": "之前聊过整理物品"})
-        plan = {"literal_query": "物品", "semantic_query": "整理物品的方法", "lexical_weight": 0.7, "reason": "定位旧事"}
-        self.assertEqual(parse_plan(plan, "", "")["lexical_weight"], 0.7)
-        for value in (True, -0.1, 1.1, float("nan")):
-            with self.subTest(value=value), self.assertRaises(ValueError):
-                parse_plan({**plan, "lexical_weight": value}, "", "")
+        question = "说到撤营分工，我记得书市关门交班时有人差点收走订书。把那段原话找出来。"
+        context = "录旁白时设备坏了会打手势叫停。"
+        plan = {"intent": "recall", "terms": ["书市关门交班", "订书"], "semantic_goal": "", "reason": "定位旧事"}
+        parsed = parse_plan(plan, question, context)
+        self.assertEqual(parsed["literal_query"], "书市关门交班 订书")
+        self.assertEqual(parsed["semantic_query"], parsed["literal_query"])
+        for bad in ({"terms": ["订书机"]}, {"terms": ["录旁白"]},
+                    {"semantic_goal": "录旁白的人收走订书机"}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                parse_plan({**plan, **bad}, question, context)
+
+    def test_transfer_can_generalize_supported_actions(self):
+        plan = {"intent": "transfer", "terms": ["打手势叫停"], "semantic_goal": "紧急问题即时打断",
+                "reason": "按做法匹配"}
+        parsed = parse_plan(plan, "有其他旧事可借鉴吗", "设备坏了会打手势叫停。")
+        self.assertEqual(parsed["semantic_query"], "紧急问题即时打断")
 
     def test_recall_and_transfer_share_sources_but_have_different_criteria(self):
         candidates = [{"id": "a", "text": "半速没问题，恢复原速仍失败。", "score": 9}]
