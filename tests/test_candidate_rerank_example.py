@@ -214,7 +214,8 @@ class CandidateRerankTest(unittest.TestCase):
         self.assertEqual(reviewed["selections"], [])
 
     def scope_input(self, **changes):
-        return {"checks": [{"id": "a", "qualifiers": [], "observed_result": "", **changes}]}
+        goal = {"requested_effect": "常速衔接成功", "observed_effect": "恢复常速后成功", "match": "direct"}
+        return {"checks": [{"id": "a", "qualifiers": [], "observed_result": "", "goal_check": goal, **changes}]}
 
     def test_scope_does_not_approve_an_unrelated_method_or_reverse_known_failure(self):
         for check in (self.grounding_check(relation="unsupported"),
@@ -224,13 +225,16 @@ class CandidateRerankTest(unittest.TestCase):
                    self.parsed({**self.selected, "id": "b", "candidate_span_ids": [1, 2]}))
             with self.subTest(check=check):
                 base = parse_grounding({"checks": [check]}, one, "transfer")
-                review = parse_scope(self.scope_input(id=check["id"]), one, "transfer", base)
+                raw = self.scope_input(id=check["id"])
+                if check["outcome"] == "failure":
+                    raw["checks"][0]["goal_check"] = None
+                review = parse_scope(raw, one, "transfer", base)
                 self.assertEqual(review["selections"], [])
                 self.assertEqual(review["checks"][0]["relation"], check["relation"])
                 self.assertEqual(review["checks"][0]["outcome"], check["outcome"])
                 with self.assertRaises(ValueError):
-                    parse_scope(self.scope_input(id=check["id"], observed_result=check["outcome_quote"]),
-                                one, "transfer", base)
+                    raw["checks"][0]["observed_result"] = check["outcome_quote"]
+                    parse_scope(raw, one, "transfer", base)
 
     def test_scope_checks_supported_and_contradicted_qualifiers_independently(self):
         one = self.parsed({**self.selected, "shared_action": "连上前后段，在常速下通过"})
@@ -261,23 +265,90 @@ class CandidateRerankTest(unittest.TestCase):
                        "quote": quote, "shared_action": "匿名提交意见"}
                 one = {"selections": [row]}
                 base = parse_grounding({"checks": [check]}, one, "transfer")
-                review = parse_scope(self.scope_input(observed_result=observed), one, "transfer", base)
+                goal = {"requested_effect": "增加参与", "observed_effect": observed,
+                        "match": "direct" if observed else "insufficient"}
+                review = parse_scope(self.scope_input(observed_result=observed, goal_check=goal), one, "transfer", base)
                 self.assertEqual(review["selections"], [row] if observed else [])
                 self.assertEqual(review["checks"][0]["outcome"], "success" if observed else "unknown")
                 self.assertEqual(review["checks"][0]["outcome_quote"], observed)
                 if not observed:
                     with self.assertRaises(ValueError):
-                        parse_scope(self.scope_input(observed_result=effect), one, "transfer", base)
+                        parse_scope(self.scope_input(observed_result=effect, goal_check=goal), one, "transfer", base)
+
+    def test_participation_evidence_keeps_its_outcome_across_different_goals(self):
+        effect = "原本沉默的人也交了意见。"
+        row = {**self.parsed()["selections"][0], "anchor_quote": "大家把问题写下来。",
+               "quote": "大家把建议写在同一张表里。" + effect, "shared_action": "集中写下问题"}
+        one = {"selections": [row]}
+        for prior in ("success", "unknown"):
+            base = parse_grounding({"checks": [self.grounding_check(
+                anchor_action_quote="把问题写下来", candidate_action_quote="把建议写在同一张表里",
+                outcome=prior, outcome_quote=effect if prior == "success" else "",
+            )]}, one, "transfer")
+            for requested, match in (("让更多人参与", "direct"), ("减少工作中断", "different")):
+                goal = {"requested_effect": requested, "observed_effect": "之前沉默者提交了意见", "match": match}
+                with self.subTest(prior=prior, requested=requested):
+                    raw = self.scope_input(observed_result=effect if prior == "unknown" else "", goal_check=goal)
+                    reviewed = parse_scope(raw, one, "transfer", base)
+                    self.assertEqual(reviewed["selections"], [row] if match == "direct" else [])
+                    self.assertEqual(reviewed["checks"][0]["outcome"], "success")
+                    self.assertEqual(reviewed["checks"][0]["outcome_quote"], effect)
+                    self.assertEqual(reviewed["checks"][0]["goal_check"], goal)
+
+    def test_goal_comparison_needs_a_requested_effect_and_source_result(self):
+        one = self.parsed()
+        base = parse_grounding({"checks": [self.grounding_check()]}, one, "transfer")
+        goal = self.scope_input()["checks"][0]["goal_check"]
+        for invalid in (None, {}, {**goal, "requested_effect": " "}, {**goal, "requested_effect": "长" * 121},
+                        {**goal, "observed_effect": ""}, {**goal, "match": "maybe"},
+                        {**goal, "observed_effect": "长" * 121}, {**goal, "role": "usable"}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                parse_scope(self.scope_input(goal_check=invalid), one, "transfer", base)
+        unknown = parse_grounding({"checks": [self.grounding_check(outcome="unknown", outcome_quote="")]},
+                                  one, "transfer")
+        for match in ("direct", "different"):
+            with self.subTest(match=match), self.assertRaises(ValueError):
+                parse_scope(self.scope_input(goal_check={**goal, "match": match}), one, "transfer", unknown)
+
+    def test_failure_remains_a_counterexample_without_a_positive_goal_match(self):
+        one = self.parsed({**self.selected, "id": "b", "role": "counterexample", "candidate_span_ids": [1, 2]})
+        failure = self.grounding_check(id="b", candidate_action_quote="只练半速接点。",
+                                       outcome="failure", outcome_quote="原速仍失败。")
+        base = parse_grounding({"checks": [failure]}, one, "transfer")
+        self.assertEqual(parse_scope(self.scope_input(id="b", goal_check=None), one, "transfer", base)["selections"],
+                         one["selections"])
+        with self.assertRaises(ValueError):
+            parse_scope(self.scope_input(id="b"), one, "transfer", base)
 
     def test_scope_recall_needs_only_candidate_support(self):
         one = self.parsed({**self.selected, "shared_action": "恢复常速后成功", "anchor_span_ids": []}, task="recall")
         base = parse_grounding({"checks": [self.grounding_check(anchor_action_quote="")]}, one, "recall")
         qualifier = {"claim": "恢复常速后", "verdict": "established", "candidate_evidence": "恢复常速后成功",
                      "anchor_evidence": ""}
-        review = parse_scope(self.scope_input(qualifiers=[qualifier]), one, "recall", base)
+        review = parse_scope(self.scope_input(qualifiers=[qualifier], goal_check=None), one, "recall", base)
         self.assertEqual(review["selections"], one["selections"])
         with self.assertRaises(ValueError):
-            parse_scope(self.scope_input(qualifiers=[{**qualifier, "anchor_evidence": "常速"}]), one, "recall", base)
+            parse_scope(self.scope_input(qualifiers=[{**qualifier, "anchor_evidence": "常速"}], goal_check=None),
+                        one, "recall", base)
+        with self.assertRaises(ValueError):
+            parse_scope(self.scope_input(), one, "recall", base)
+
+    def test_recall_checks_qualifiers_against_a_single_source(self):
+        one = self.parsed({**self.selected, "anchor_span_ids": [], "shared_action": "恢复常速后成功"}, task="recall")
+        base = parse_grounding({"checks": [self.grounding_check(anchor_action_quote="")]}, one, "recall")
+        messages = scope_messages(self.question, "recall", one, base)
+        item = json.loads(messages[1]["content"])["items"][0]
+        self.assertEqual(set(item), {"id", "claim_text", "candidate", "prior_outcome"})
+        qualifier = {"claim": "恢复常速后", "candidate_evidence": "恢复常速后成功", "verdict": "established"}
+        raw = {"checks": [{"id": "a", "qualifiers": [qualifier], "observed_result": ""}]}
+        self.assertEqual(parse_scope(raw, one, "recall", base)["selections"], one["selections"])
+        with self.assertRaises(ValueError):
+            parse_scope(raw, one, "transfer", base)
+        qualifier["verdict"] = "unproven"
+        self.assertEqual(parse_scope(raw, one, "recall", base)["selections"], [])
+        qualifier["candidate_evidence"] = "这是另一条档案的话"
+        with self.assertRaises(ValueError):
+            parse_scope(raw, one, "recall", base)
 
     def test_scope_hides_proposed_role_and_prior_approval_and_requires_matching_ids(self):
         one = self.parsed()
