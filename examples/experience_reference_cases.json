@@ -1,0 +1,352 @@
+[
+  {
+    "name": "one-method",
+    "recent": [
+      [
+        "audience",
+        "user_message",
+        "试映时我让观众写不署名的纸条，投到同一个盒子里，然后只念问题。"
+      ]
+    ],
+    "question": "这次有哪些旧事用了类似办法？成功和失败都讲一句。",
+    "task": "transfer",
+    "source": "audience",
+    "contains": "不署名",
+    "observed": {
+      "task": "transfer",
+      "references": [
+        {
+          "event_id": "audience",
+          "quote": "试映时我让观众写不署名的纸条，投到同一个盒子里，然后只念问题。"
+        }
+      ]
+    }
+  },
+  {
+    "name": "bare-unique-chat",
+    "recent": [
+      [
+        "sign",
+        "user_message",
+        "我今天给小剧场做了一张夜场指路牌，挂起来终于能看清了。"
+      ]
+    ],
+    "question": "这次",
+    "task": "none",
+    "source": "sign",
+    "contains": "指路牌",
+    "observed": {
+      "task": "none",
+      "references": [
+        {
+          "event_id": "sign",
+          "quote": "我今天给小剧场做了一张夜场指路牌，挂起来终于能看清了。"
+        }
+      ],
+      "reply": "那张夜场指路牌挂上去，能看清就好——小剧场夜里本来就容易让人摸不清方向。"
+    }
+  },
+  {
+    "name": "two-open",
+    "recent": [
+      [
+        "forms",
+        "user_message",
+        "电影试映，我让大家把不署名的问题投进一个盒子。"
+      ],
+      [
+        "sample",
+        "user_message",
+        "另外，我给入口牌印了一张小样，挂上墙从远处看。两件都想比较。"
+      ]
+    ],
+    "question": "这次，能借鉴以前哪段类似经历？",
+    "task": "clarify",
+    "options": [
+      "不署名|试映|盒子",
+      "入口牌|小样"
+    ],
+    "observed": {
+      "task": "clarify",
+      "references": [
+        {
+          "event_id": "forms",
+          "quote": "电影试映"
+        },
+        {
+          "event_id": "sample",
+          "quote": "给入口牌印了一张小样"
+        }
+      ],
+      "reply": "你指的是「电影试映」还是「给入口牌印了一张小样」？"
+    }
+  },
+  {
+    "name": "choice-before-pointer",
+    "recent": [
+      [
+        "forms",
+        "user_message",
+        "电影试映，我让大家把不署名的问题投进一个盒子。"
+      ],
+      [
+        "sample",
+        "user_message",
+        "另外，我给入口牌印了一张小样，挂上墙从远处看。"
+      ],
+      [
+        "chosen",
+        "user_message",
+        "两件先聊电影试映。"
+      ]
+    ],
+    "question": "这次的办法，有没有类似的旧事？",
+    "task": "transfer",
+    "source": "forms",
+    "contains": "盒子",
+    "observed": {
+      "task": "transfer",
+      "references": [
+        {
+          "event_id": "forms",
+          "quote": "电影试映，我让大家把不署名的问题投进一个盒子。"
+        }
+      ]
+    }
+  },
+  {
+    "name": "followup-second",
+    "recent": [
+      [
+        "forms",
+        "user_message",
+        "试映我用一个盒子收不署名的提问纸条。"
+      ],
+      [
+        "sample",
+        "user_message",
+        "入口牌我先印一张小样挂到现场，改好再印整批。"
+      ],
+      [
+        "ask",
+        "user_message",
+        "这次，能借鉴以前哪段类似经历？"
+      ],
+      [
+        "clarifier",
+        "assistant_message",
+        "你指的是「试映」还是「入口牌」？"
+      ]
+    ],
+    "question": "第二个",
+    "task": "transfer",
+    "source": "sample",
+    "contains": "小样",
+    "request": "ask",
+    "observed": {
+      "task": "transfer",
+      "references": [
+        {
+          "event_id": "sample",
+          "quote": "入口牌我先印一张小样挂到现场，改好再印整批。"
+        }
+      ],
+      "resumed_request": "ask"
+    }
+  },
+  {
+    "name": "correction",
+    "recent": [
+      [
+        "tools",
+        "user_message",
+        "我按工具形状描了轮廓，贴在各自的收纳格里。"
+      ],
+      [
+        "sample",
+        "user_message",
+        "入口牌这边我打了小样，放到实地看清楚才印整批。"
+      ],
+      [
+        "first",
+        "user_message",
+        "咱们先聊工具归位。"
+      ],
+      [
+        "switch",
+        "user_message",
+        "等等，改选入口牌吧。"
+      ]
+    ],
+    "question": "这次，我想找件类似的旧事。",
+    "task": "transfer",
+    "source": "sample",
+    "contains": "小样",
+    "observed": {
+      "task": "transfer",
+      "references": [
+        {
+          "event_id": "sample",
+          "quote": "入口牌这边我打了小样，放到实地看清楚才印整批。"
+        }
+      ]
+    }
+  },
+  {
+    "name": "two-in-one-message",
+    "recent": [
+      [
+        "both",
+        "user_message",
+        "我昨天把不署名的问题丢进同一只盒子里。今天我用同款纸做了一张入口牌的小样，挂到实际入口看。"
+      ],
+      [
+        "choice",
+        "user_message",
+        "讲今天做入口牌那件。"
+      ]
+    ],
+    "question": "这次能借鉴什么旧事？",
+    "task": "transfer",
+    "source": "both",
+    "contains": "小样",
+    "excludes": "盒子",
+    "observed": {
+      "task": "transfer",
+      "references": [
+        {
+          "event_id": "both",
+          "quote": "今天我用同款纸做了一张入口牌的小样，挂到实际入口看。"
+        }
+      ]
+    }
+  },
+  {
+    "name": "self-contained",
+    "recent": [
+      [
+        "old",
+        "user_message",
+        "上周我把不署名的问题收进盒子。"
+      ]
+    ],
+    "question": "这次练琴我把连接处拆开练，再连着前后两小节练到原速。有没有相似的旧事？",
+    "task": "transfer",
+    "source": null,
+    "observed": {
+      "task": "transfer",
+      "references": []
+    }
+  },
+  {
+    "name": "no-visible-episode",
+    "recent": [],
+    "foreign": "我给客栈钥匙钩贴上实物照片。",
+    "question": "这次",
+    "task": "clarify",
+    "options": [],
+    "observed": {
+      "task": "clarify",
+      "references": [],
+      "reply": "你说的是哪件事？"
+    }
+  },
+  {
+    "name": "read-one-source",
+    "recent": [
+      [
+        "tools",
+        "user_message",
+        "换班前，我在扳手格贴了工具轮廓。大家下班时把扳手放回了原位。"
+      ]
+    ],
+    "question": "这次最后怎么收场的？",
+    "task": "recall",
+    "source": "tools",
+    "contains": "原位",
+    "observed": {
+      "task": "recall",
+      "references": [
+        {
+          "event_id": "tools",
+          "quote": "换班前，我在扳手格贴了工具轮廓。大家下班时把扳手放回了原位。"
+        }
+      ]
+    }
+  },
+  {
+    "name": "ordinals-follow-order",
+    "recent": [
+      [
+        "sample",
+        "user_message",
+        "我先在门口挂了一张试印的小样。"
+      ],
+      [
+        "forms",
+        "user_message",
+        "我也让观众把匿名问题投进同一个盒子。"
+      ],
+      [
+        "ask",
+        "user_message",
+        "这次想找个相似的旧事。"
+      ],
+      [
+        "clarifier",
+        "assistant_message",
+        "你指的是「匿名问题」还是「试印的小样」？"
+      ]
+    ],
+    "question": "前一个",
+    "task": "transfer",
+    "source": "forms",
+    "contains": "盒子",
+    "request": "ask",
+    "observed": {
+      "task": "transfer",
+      "references": [
+        {
+          "event_id": "forms",
+          "quote": "我也让观众把匿名问题投进同一个盒子。"
+        }
+      ],
+      "resumed_request": "ask"
+    }
+  },
+  {
+    "name": "bare-two-open",
+    "recent": [
+      [
+        "book",
+        "user_message",
+        "我换掉了读书会签到流程，把签名簿放去门口。"
+      ],
+      [
+        "tea",
+        "user_message",
+        "我也给茶会换了一套泡茶的器具。两个话题都可以，还没决定要聊哪一个。"
+      ]
+    ],
+    "question": "这次",
+    "task": "clarify",
+    "options": [
+      "读书会|签到|签名",
+      "茶会|泡茶"
+    ],
+    "observed": {
+      "task": "clarify",
+      "references": [
+        {
+          "event_id": "book",
+          "quote": "我换掉了读书会签到流程"
+        },
+        {
+          "event_id": "tea",
+          "quote": "给茶会换了一套泡茶的器具"
+        }
+      ],
+      "reply": "你指的是「我换掉了读书会签到流程」还是「给茶会换了一套泡茶的器具」？"
+    }
+  }
+]

@@ -1,0 +1,207 @@
+{
+  "model": "deepseek-flash",
+  "archive_records": 48,
+  "questions": 12,
+  "ranked_trials_sha256": "fe38bf94f59d889db4638afc9f8e122f0501de606fa7ea9349453a5e83dab9cf",
+  "prior_results": "formal_recall_reference.json",
+  "trials": [
+    {
+      "case": "visible-location/recall",
+      "positive_rank_in_pool": 1,
+      "approved": [
+        [
+          "m-a24a561212f40bbe",
+          "usable"
+        ]
+      ],
+      "used_archive_ids": [
+        "m-a24a561212f40bbe"
+      ],
+      "actual_reply": "你提的那段原话是：“街角的民宿把客房钥匙放在大厅。店主在每个挂钩旁贴了那串钥匙挂件的照片，退房的人照着照片挂回去，前台离开时也能收对。”"
+    },
+    {
+      "case": "visible-location/transfer",
+      "positive_rank_in_pool": 11,
+      "approved": [
+        [
+          "m-a24a561212f40bbe",
+          "usable"
+        ],
+        [
+          "m-5b2d1f0cebbabe5a",
+          "counterexample"
+        ]
+      ],
+      "used_archive_ids": [
+        "m-a24a561212f40bbe",
+        "m-5b2d1f0cebbabe5a"
+      ],
+      "actual_reply": "民宿钥匙归位可讲：店主在每个挂钩旁贴了钥匙挂件照片，退房的人照着照片挂回去，前台离开时也能收对。但设备柜给两个功率不同的转接头各描外形，两只外形完全一样，暗处读不清参数，实习生照着轮廓放回时还是放反了。"
+    },
+    {
+      "case": "anonymous-questions/recall",
+      "positive_rank_in_pool": 1,
+      "approved": [
+        [
+          "m-d7551fd95dfd5fea",
+          "usable"
+        ]
+      ],
+      "used_archive_ids": [
+        "m-d7551fd95dfd5fea"
+      ],
+      "actual_reply": "仓库改了抢单分工，临时工担心说错了会被记名。带班的人让每人把卡住的环节打在匿名表单里，从大屏只读问题内容。之前不愿和领班直接说的人，也填了怎么区分两种标签。"
+    },
+    {
+      "case": "anonymous-questions/transfer",
+      "positive_rank_in_pool": 3,
+      "approved": [
+        [
+          "m-d7551fd95dfd5fea",
+          "usable"
+        ],
+        [
+          "m-d556c146c902f7e5",
+          "counterexample"
+        ]
+      ],
+      "used_archive_ids": [
+        "m-d7551fd95dfd5fea",
+        "m-d556c146c902f7e5"
+      ],
+      "actual_reply": "仓库那次改了抢单分工，临时工担心说错被记名，带班的人就让每人把卡住的环节打进匿名表单，大屏只读问题，之前不愿跟领班直说的人也填了怎么区分两种标签。合唱团也试过不署名写疑问、由团长照纸念，但纸条按排收、按座位顺序递，一看笔迹和位置就能猜到是谁，那晚只收到两张空白纸。所以要借这个方法，得让提交渠道看不出是谁、也看不出位置。"
+    },
+    {
+      "case": "rehearse-the-join/recall",
+      "positive_rank_in_pool": 1,
+      "approved": [
+        [
+          "m-d3c406517543096e",
+          "usable"
+        ]
+      ],
+      "used_archive_ids": [
+        "m-d3c406517543096e"
+      ],
+      "actual_reply": "你提到的是接力队第三棒交给第四棒时练过交棒，那段原话是：“接力队老是在第三棒接到第四棒时打掉棒。我们不跑全程，先只反复练交棒，接着让交棒的人提早十几米起跑，接棒的人也继续跑完后一个弯。恢复常速后，连续几轮交过去都没掉。”"
+    },
+    {
+      "case": "rehearse-the-join/transfer",
+      "positive_rank_in_pool": 3,
+      "approved": [
+        [
+          "m-d3c406517543096e",
+          "usable"
+        ],
+        [
+          "m-fde4ea8ca994c67b",
+          "counterexample"
+        ]
+      ],
+      "used_archive_ids": [
+        "m-d3c406517543096e",
+        "m-fde4ea8ca994c67b"
+      ],
+      "actual_reply": "接力那次也是第三到第四棒老掉棒：先单练交棒，再让交棒者提早起跑、接棒者跑完后一弯，恢复常速后连续几轮都没掉。排舞那次单练接点、连前后两拍，但全程只到半速，原速一到又挤在一起。"
+    },
+    {
+      "case": "individual-readback/recall",
+      "positive_rank_in_pool": 1,
+      "approved": [
+        [
+          "m-8024eebb7164efc7",
+          "usable"
+        ]
+      ],
+      "used_archive_ids": [
+        "m-8024eebb7164efc7"
+      ],
+      "actual_reply": "书市关门交班时，我请每个摊主用一句话说接下来自己负责的动作，下一位接着说。有人说要去收已经订走的那摞书，另一个人听见当场指出那摞要留。关门时没有把订书收走。"
+    },
+    {
+      "case": "individual-readback/transfer",
+      "positive_rank_in_pool": 2,
+      "approved": [
+        [
+          "m-8024eebb7164efc7",
+          "usable"
+        ],
+        [
+          "m-96ce840456d5b120",
+          "counterexample"
+        ]
+      ],
+      "used_archive_ids": [
+        "m-8024eebb7164efc7",
+        "m-96ce840456d5b120"
+      ],
+      "actual_reply": "书市那次，按顺序一人一句说下一步动作，有人误报要收订走的书，旁边当场纠正，书没被收走。收菜群复述时手里是旧表格，结果两人去了同一户、漏了一户。撤营可照前者，但先核对分工表是不是最新版。"
+    },
+    {
+      "case": "representative-small-trial/recall",
+      "positive_rank_in_pool": 1,
+      "approved": [
+        [
+          "m-f255d18a6d274dad",
+          "usable"
+        ]
+      ],
+      "used_archive_ids": [
+        "m-f255d18a6d274dad"
+      ],
+      "actual_reply": "关于防滑贴试铺，原话是：“领养点想把同一款防滑贴铺进狗屋，先在和狗屋一样材质的一小块地面上试贴，弄湿后走了几次。发现有一角翘起，换了处理方法才继续铺剩下的屋子。”"
+    },
+    {
+      "case": "representative-small-trial/transfer",
+      "positive_rank_in_pool": 4,
+      "approved": [
+        [
+          "m-f255d18a6d274dad",
+          "usable"
+        ],
+        [
+          "m-7bb672212e655f58",
+          "counterexample"
+        ]
+      ],
+      "used_archive_ids": [
+        "m-f255d18a6d274dad",
+        "m-7bb672212e655f58"
+      ],
+      "actual_reply": "防滑贴先在同材质小块地面试贴，弄湿走了几次，发现一角翘起，换方法后才铺剩下的，成了。标签在常温纸箱试过没问题就整批贴，但实际是冷藏泡沫箱，结露后一批滑掉。试验条件得和实际一致。"
+    },
+    {
+      "case": "batch-interruptions-at-boundaries/recall",
+      "positive_rank_in_pool": 1,
+      "approved": [
+        [
+          "m-5c21dab40a7979d9",
+          "usable"
+        ]
+      ],
+      "used_archive_ids": [
+        "m-5c21dab40a7979d9"
+      ],
+      "actual_reply": "那段原话是：“晚上点数仓库时，经常有人边走边问货号，点到一半就乱。后来普通问询先登记，数完这一排一次回答，叉车要过时仍马上停下让路。盘完才发现，少了很多从头数一排的情况。”"
+    },
+    {
+      "case": "batch-interruptions-at-boundaries/transfer",
+      "positive_rank_in_pool": 5,
+      "approved": [
+        [
+          "m-5c21dab40a7979d9",
+          "usable"
+        ],
+        [
+          "m-f85ce2dc2e92bed3",
+          "counterexample"
+        ]
+      ],
+      "used_archive_ids": [
+        "m-5c21dab40a7979d9",
+        "m-f85ce2dc2e92bed3"
+      ],
+      "actual_reply": "录旁白可借仓库点数：普通问询先登记，做完一段统一回，紧急情况仍马上停下；这样少了从头重来。失败的是字幕组只让人写表后集中看，没渠道马上打断，字幕一停就空白几分钟。"
+    }
+  ]
+}
