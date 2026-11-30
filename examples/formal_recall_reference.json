@@ -482,7 +482,17 @@
           "usable"
         ]
       ],
-      "tail_checked": true
+      "tail_checked": true,
+      "phased_with_counterexample_check": [
+        [
+          "m-5b2d1f0cebbabe5a",
+          "counterexample"
+        ],
+        [
+          "m-a24a561212f40bbe",
+          "usable"
+        ]
+      ]
     },
     "anonymous-questions/transfer": {
       "top8": [
@@ -507,7 +517,26 @@
           "usable"
         ]
       ],
-      "tail_checked": false
+      "tail_checked": false,
+      "phased_with_counterexample_check": [
+        [
+          "m-d7551fd95dfd5fea",
+          "usable"
+        ],
+        [
+          "m-d556c146c902f7e5",
+          "counterexample"
+        ]
+      ],
+      "supplement_evidence": {
+        "event_id": "m-d556c146c902f7e5",
+        "role": "counterexample",
+        "action_quote": "合唱团也试过让成员不署名写疑问，团长照纸上的问题念。但纸条由每排负责人分别收，还得按座位顺序递上去",
+        "outcome_quote": "那晚只收到两张空白纸。",
+        "anchor_fit_quote": "我请大家写不署名的纸条，投到门边同一个盒子里。我当场只念写的问题。平时不举手的人这次也交了纸条。",
+        "source_fit_quote": "但纸条由每排负责人分别收，还得按座位顺序递上去，一看笔迹和位置就能猜是谁。那晚只收到两张空白纸。",
+        "unapproved_reviewed": 13
+      }
     },
     "rehearse-the-join/transfer": {
       "top8": [
@@ -540,7 +569,17 @@
           "counterexample"
         ]
       ],
-      "tail_checked": false
+      "tail_checked": false,
+      "phased_with_counterexample_check": [
+        [
+          "m-d3c406517543096e",
+          "usable"
+        ],
+        [
+          "m-fde4ea8ca994c67b",
+          "counterexample"
+        ]
+      ]
     },
     "individual-readback/transfer": {
       "top8": [
@@ -569,7 +608,17 @@
           "counterexample"
         ]
       ],
-      "tail_checked": false
+      "tail_checked": false,
+      "phased_with_counterexample_check": [
+        [
+          "m-8024eebb7164efc7",
+          "usable"
+        ],
+        [
+          "m-96ce840456d5b120",
+          "counterexample"
+        ]
+      ]
     },
     "representative-small-trial/transfer": {
       "top8": [
@@ -594,7 +643,26 @@
           "usable"
         ]
       ],
-      "tail_checked": false
+      "tail_checked": false,
+      "phased_with_counterexample_check": [
+        [
+          "m-f255d18a6d274dad",
+          "usable"
+        ],
+        [
+          "m-7bb672212e655f58",
+          "counterexample"
+        ]
+      ],
+      "supplement_evidence": {
+        "event_id": "m-7bb672212e655f58",
+        "role": "counterexample",
+        "action_quote": "先用一只常温纸箱试了一张密封标签，揭开也没问题，便给整批货都贴上",
+        "outcome_quote": "实际运输用的是冷藏泡沫箱，在库里结露后有一批标签滑掉了",
+        "anchor_fit_quote": "我先拿最终尺寸和纸张印一张，挂到实际的入口，在大厅另一头看",
+        "source_fit_quote": "仓库先用一只常温纸箱试了一张密封标签，揭开也没问题，便给整批货都贴上。实际运输用的是冷藏泡沫箱",
+        "unapproved_reviewed": 14
+      }
     },
     "batch-interruptions-at-boundaries/transfer": {
       "top8": [
@@ -627,7 +695,332 @@
           "counterexample"
         ]
       ],
-      "tail_checked": false
+      "tail_checked": false,
+      "phased_with_counterexample_check": [
+        [
+          "m-5c21dab40a7979d9",
+          "usable"
+        ],
+        [
+          "m-f85ce2dc2e92bed3",
+          "counterexample"
+        ]
+      ]
+    }
+  },
+  "counterexample_recheck": {
+    "model": "deepseek-flash",
+    "paired_design": "Frozen prior approvals; identical ranked pools; live supplement only when missing a counterexample.",
+    "fresh_design": "Independent live evidence review over all 12 frozen candidate pools; unchanged case-specific requests replayed by exact prompt digest for the repair; new checks and replies from the same model.",
+    "new_archive_lookups_per_supplement": 0,
+    "ablation_withheld_correct_counterexample": {
+      "anonymous-questions/transfer": {
+        "approved": [
+          [
+            "m-d7551fd95dfd5fea",
+            "usable"
+          ]
+        ],
+        "added": [],
+        "nominated": [
+          "m-f85ce2dc2e92bed3"
+        ],
+        "fit": "separate",
+        "anchor_quote": "我请大家写不署名的纸条，投到门边同一个盒子里。我当场只念写的问题。",
+        "source_quote": "提醒也被留在表里，没有渠道马上打断。等这一段结束，观众已经看了几分钟空白。"
+      },
+      "representative-small-trial/transfer": {
+        "approved": [
+          [
+            "m-f255d18a6d274dad",
+            "usable"
+          ]
+        ],
+        "added": [],
+        "nominated": [
+          "m-25ccae1ad80e244c"
+        ],
+        "scope_qualifiers": [
+          {
+            "claim": "先以小样试做后再正式上场",
+            "anchor_evidence": "我先拿最终尺寸和纸张印一张，挂到实际的入口，在大厅另一头看",
+            "candidate_evidence": "我先拿边角料练了几次单独收尾的动作",
+            "verdict": "unproven"
+          }
+        ]
+      }
+    },
+    "independent_12": {
+      "anonymous-questions/recall": {
+        "initial_primary_and_tail": [
+          [
+            "m-d7551fd95dfd5fea",
+            "usable"
+          ]
+        ],
+        "approved": [
+          [
+            "m-d7551fd95dfd5fea",
+            "usable"
+          ]
+        ],
+        "reply_source_ids": [
+          "m-d7551fd95dfd5fea"
+        ],
+        "writer_attempts": 1,
+        "reply": "那次是仓库改了抢单分工，临时工担心说错了会被记名。带班的人让每人把卡住的环节打在匿名表单里，从大屏只读问题内容。结果之前不愿和领班直接说的人，也填了怎么区分两种标签。"
+      },
+      "anonymous-questions/transfer": {
+        "initial_primary_and_tail": [
+          [
+            "m-d7551fd95dfd5fea",
+            "usable"
+          ],
+          [
+            "m-d556c146c902f7e5",
+            "counterexample"
+          ]
+        ],
+        "approved": [
+          [
+            "m-d7551fd95dfd5fea",
+            "usable"
+          ],
+          [
+            "m-d556c146c902f7e5",
+            "counterexample"
+          ]
+        ],
+        "reply_source_ids": [
+          "m-d7551fd95dfd5fea",
+          "m-d556c146c902f7e5"
+        ],
+        "writer_attempts": 2,
+        "reply": "带班时让大家匿名填卡住的环节，大屏只读问题，原本不愿开口的人也问了怎么区分标签。合唱团匿名写疑问，但按座位收、笔迹能认人，那晚只收到两张空白纸。"
+      },
+      "batch-interruptions-at-boundaries/recall": {
+        "initial_primary_and_tail": [
+          [
+            "m-5c21dab40a7979d9",
+            "usable"
+          ]
+        ],
+        "approved": [
+          [
+            "m-5c21dab40a7979d9",
+            "usable"
+          ]
+        ],
+        "reply_source_ids": [
+          "m-5c21dab40a7979d9"
+        ],
+        "writer_attempts": 1,
+        "reply": "晚上点数仓库时，经常有人边走边问货号，点到一半就乱。后来普通问询先登记，数完这一排一次回答，叉车要过时仍马上停下让路。盘完才发现，少了很多从头数一排的情况。"
+      },
+      "batch-interruptions-at-boundaries/transfer": {
+        "initial_primary_and_tail": [
+          [
+            "m-5c21dab40a7979d9",
+            "usable"
+          ],
+          [
+            "m-f85ce2dc2e92bed3",
+            "counterexample"
+          ]
+        ],
+        "approved": [
+          [
+            "m-5c21dab40a7979d9",
+            "usable"
+          ],
+          [
+            "m-f85ce2dc2e92bed3",
+            "counterexample"
+          ]
+        ],
+        "reply_source_ids": [
+          "m-5c21dab40a7979d9",
+          "m-f85ce2dc2e92bed3"
+        ],
+        "writer_attempts": 1,
+        "reply": "录旁白时，可以借用“普通问询先登记，数完这一排一次回答，叉车要过时仍马上停下让路”这个办法：可等的小问题先记下来，做完一段再统一回复，紧急情况仍立即停下处理，这样少了从头重来的情况。反面的例子是直播字幕组：把提醒留在表里，没有渠道马上打断，等这一段结束，观众已经看了几分钟空白。所以关键要留一个紧急打断的渠道。"
+      },
+      "individual-readback/recall": {
+        "initial_primary_and_tail": [
+          [
+            "m-8024eebb7164efc7",
+            "usable"
+          ]
+        ],
+        "approved": [
+          [
+            "m-8024eebb7164efc7",
+            "usable"
+          ]
+        ],
+        "reply_source_ids": [
+          "m-8024eebb7164efc7"
+        ],
+        "writer_attempts": 1,
+        "reply": "书市关门交班时，摊主轮流用一句话说明接下来负责的动作。有人原话说：“要去收已经订走的那摞书。”另一个人听见，当场指出那摞要留，所以关门时没有把订书收走。"
+      },
+      "individual-readback/transfer": {
+        "initial_primary_and_tail": [
+          [
+            "m-96ce840456d5b120",
+            "counterexample"
+          ]
+        ],
+        "approved": [
+          [
+            "m-8024eebb7164efc7",
+            "usable"
+          ],
+          [
+            "m-96ce840456d5b120",
+            "counterexample"
+          ]
+        ],
+        "reply_source_ids": [
+          "m-8024eebb7164efc7",
+          "m-96ce840456d5b120"
+        ],
+        "writer_attempts": 2,
+        "reply": "可以借鉴书市交班：每人一句话说下一步动作，下一位接着，有人误说要收订走的那摞，旁人当场纠正，订书没被收走。收菜那次失败在说的人仍拿上午旧表，两人去了同一户，另一户漏了。这次是否先确认大家用同一版分工？"
+      },
+      "rehearse-the-join/recall": {
+        "initial_primary_and_tail": [
+          [
+            "m-d3c406517543096e",
+            "usable"
+          ]
+        ],
+        "approved": [
+          [
+            "m-d3c406517543096e",
+            "usable"
+          ]
+        ],
+        "reply_source_ids": [
+          "m-d3c406517543096e"
+        ],
+        "writer_attempts": 1,
+        "reply": "你记得的是接力队第三棒交给第四棒时老打掉棒，那段原话是：“接力队老是在第三棒接到第四棒时打掉棒。我们不跑全程，先只反复练交棒，接着让交棒的人提早十几米起跑，接棒的人也继续跑完后一个弯。恢复常速后，连续几轮交过去都没掉。”"
+      },
+      "rehearse-the-join/transfer": {
+        "initial_primary_and_tail": [
+          [
+            "m-d3c406517543096e",
+            "usable"
+          ]
+        ],
+        "approved": [
+          [
+            "m-d3c406517543096e",
+            "usable"
+          ],
+          [
+            "m-fde4ea8ca994c67b",
+            "counterexample"
+          ]
+        ],
+        "reply_source_ids": [
+          "m-d3c406517543096e",
+          "m-fde4ea8ca994c67b"
+        ],
+        "writer_attempts": 1,
+        "reply": "练琴时解决衔接卡顿的办法，跟以前田径交棒练接点的做法很像：都是先单独反复练接点，再连上前后段，最后恢复原速整体运行。那次交棒就是这样练的，恢复常速后连续几轮交过去都没掉。不过也有一段双人跳跃的旧事：同样挑衔接点单独练顺、再连上前后小节完整跳，但全程只放到半速，结果正式伴奏一到原速，两个人又在那个位置挤在一起。"
+      },
+      "representative-small-trial/recall": {
+        "initial_primary_and_tail": [
+          [
+            "m-f255d18a6d274dad",
+            "usable"
+          ]
+        ],
+        "approved": [
+          [
+            "m-f255d18a6d274dad",
+            "usable"
+          ]
+        ],
+        "reply_source_ids": [
+          "m-f255d18a6d274dad"
+        ],
+        "writer_attempts": 1,
+        "reply": "你记得领养点给狗屋试铺防滑贴这件事，原话是：“领养点想把同一款防滑贴铺进狗屋，先在和狗屋一样材质的一小块地面上试贴，弄湿后走了几次。”当时结果不太顺利：发现有一角翘起，换了处理方法才继续铺剩下的屋子。"
+      },
+      "representative-small-trial/transfer": {
+        "initial_primary_and_tail": [
+          [
+            "m-f255d18a6d274dad",
+            "usable"
+          ]
+        ],
+        "approved": [
+          [
+            "m-f255d18a6d274dad",
+            "usable"
+          ],
+          [
+            "m-7bb672212e655f58",
+            "counterexample"
+          ]
+        ],
+        "reply_source_ids": [
+          "m-f255d18a6d274dad",
+          "m-7bb672212e655f58"
+        ],
+        "writer_attempts": 2,
+        "reply": "狗屋铺贴前，先拿同材质小块地面弄湿试走，发现一角翘起，换了处理方法才铺剩下屋子。仓库先用常温纸箱试一张标签，揭开没问题便整批贴上；实际运输用冷藏泡沫箱，结露后有一批标签滑掉了。"
+      },
+      "visible-location/recall": {
+        "initial_primary_and_tail": [
+          [
+            "m-a24a561212f40bbe",
+            "usable"
+          ]
+        ],
+        "approved": [
+          [
+            "m-a24a561212f40bbe",
+            "usable"
+          ]
+        ],
+        "reply_source_ids": [
+          "m-a24a561212f40bbe"
+        ],
+        "writer_attempts": 1,
+        "reply": "街角民宿那次，原话是“店主在每个挂钩旁贴了那串钥匙挂件的照片，退房的人照着照片挂回去”。"
+      },
+      "visible-location/transfer": {
+        "initial_primary_and_tail": [
+          [
+            "m-a24a561212f40bbe",
+            "usable"
+          ],
+          [
+            "m-5b2d1f0cebbabe5a",
+            "counterexample"
+          ]
+        ],
+        "approved": [
+          [
+            "m-a24a561212f40bbe",
+            "usable"
+          ],
+          [
+            "m-5b2d1f0cebbabe5a",
+            "counterexample"
+          ]
+        ],
+        "reply_source_ids": [
+          "m-a24a561212f40bbe",
+          "m-5b2d1f0cebbabe5a"
+        ],
+        "writer_attempts": 2,
+        "reply": "道具归位可学店主：挂钩旁贴钥匙挂件照片，退房的人照着挂回去，前台离开时也能收对。但描外形不行：两个转接头外形一样、暗处读不清参数，实习生照轮廓还是放反，次日得逐一核对。"
+      }
     }
   }
 }

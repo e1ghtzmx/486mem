@@ -3,9 +3,12 @@ import unittest
 
 from examples.candidate_rerank import (
     grounding_messages,
+    needs_outcome_recheck,
+    outcome_recheck_messages,
     parse_grounding,
     parse_rerank,
     parse_scope,
+    reconcile_outcome,
     rerank_messages,
     scope_messages,
 )
@@ -184,6 +187,58 @@ class CandidateRerankTest(unittest.TestCase):
         for change in changes:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 parse_grounding({"checks": [self.grounding_check(**change)]}, result, "transfer")
+
+    def disputed_delivery(self):
+        action = "我们核对了送货地点。"
+        goal = "新单说今天应送北门。"
+        final = "当天货物送到了北门。"
+        row = {**self.parsed()["selections"][0], "quote": action + goal + final,
+               "anchor_quote": "我和对方核对了取物地点。", "shared_action": "核对交接地点"}
+        one = {"selections": [row]}
+        check = self.grounding_check(anchor_action_quote="核对了取物地点", candidate_action_quote=action,
+                                     outcome="failure", outcome_quote=final)
+        return one, parse_grounding({"checks": [check]}, one, "transfer"), goal, final
+
+    def test_disputed_outcome_reads_only_original_and_proceeds_to_scope(self):
+        one, base, goal, final = self.disputed_delivery()
+        row, = one["selections"]
+        self.assertTrue(needs_outcome_recheck(one, base))
+        self.assertEqual(json.loads(outcome_recheck_messages(one)[1]["content"]), {"candidate": row["quote"]})
+        fixed = reconcile_outcome({"final_quote": final, "goal_quote": goal, "verdict": "met"},
+                                  result=one, base_review=base)
+        self.assertEqual(fixed["selections"], [row])
+        self.assertEqual(fixed["checks"][0]["outcome"], "success")
+        self.assertEqual(fixed["checks"][0]["outcome_quote"], row["quote"])
+        self.assertEqual(base["checks"][0]["outcome"], "failure")
+        decision = {"requested_effect": "缩短运送耗时", "observed_effect": "货物送到指定地点", "match": "different"}
+        self.assertEqual(parse_scope(self.scope_input(goal_check=decision), one, "transfer", fixed)["selections"], [])
+
+    def test_missing_wrong_or_adverse_outcome_cannot_be_promoted(self):
+        one, base, goal, final = self.disputed_delivery()
+        for verdict, final_quote in (("unknown", ""), ("unmet", final)):
+            review = reconcile_outcome({"verdict": verdict, "goal_quote": goal, "final_quote": final_quote},
+                                       result=one, base_review=base)
+            self.assertIs(review, base)
+        proof = {"verdict": "met", "goal_quote": goal, "final_quote": final}
+        for change in ({"goal_quote": ""}, {"final_quote": ""}, {"final_quote": "从其他记录带来的证据"},
+                       {"goal_quote": one["selections"][0]["anchor_quote"]}, {"verdict": "success"},
+                       {"goal_quote": 1}, {"role": "usable"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                reconcile_outcome({**proof, **change}, result=one, base_review=base)
+
+    def test_only_an_outcome_dispute_on_a_proposed_success_is_eligible(self):
+        one, base, _, _ = self.disputed_delivery()
+        row, = one["selections"]
+        check, = base["checks"]
+        for row_changes, check_changes in (
+                ({"role": "counterexample"}, {}), ({"role": "uncertain"}, {}), ({}, {"outcome": "success"}),
+                ({}, {"outcome": "unknown"}), ({}, {"relation": "unsupported"}), ({}, {"id": "other"}),
+                ({}, {"anchor_action_quote": ""}), ({}, {"candidate_action_quote": ""})):
+            with self.subTest(row=row_changes, check=check_changes):
+                result = {"selections": [{**row, **row_changes}]}
+                reviewed = {**base, "checks": [{**check, **check_changes}]}
+                self.assertFalse(needs_outcome_recheck(result, reviewed))
+                self.assertIs(reconcile_outcome({}, result=result, base_review=reviewed), reviewed)
 
     def test_recall_can_retrieve_failure_without_using_background_as_evidence(self):
         result = self.parsed({**self.selected, "id": "b", "anchor_span_ids": [], "candidate_span_ids": [1, 2]}, task="recall")
