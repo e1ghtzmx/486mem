@@ -226,9 +226,12 @@ class MemoryStore:
                           "WHERE e.scope = ? AND m.restricted = 1 AND m.forgotten = 0", (scope,))
         return self._descendants(db, scope, [row[0] for row in rows])
 
-    def read_evidence(self, scope, ids, *, known_at=None, for_initiative=False):
+    def read_evidence(self, scope, ids, *, known_at=None, as_of=None, for_initiative=False):
         ids = _ids(ids, "ids")
         known_at = _time(known_at) if known_at is not None else None
+        if as_of is not None:
+            at = _time(as_of)
+            known_at = at if known_at is None else min(known_at, at)
         with closing(self._connect()) as db:
             db.execute("BEGIN")
             restricted = self._restricted_sources(db, scope.key) if for_initiative else set()
@@ -404,12 +407,33 @@ class MemoryStore:
             found.update(frontier)
         return found
 
+    def iter_recall_sources(self, scope, *, as_of=None, known_at=None, since=None, for_initiative=False,
+                            exclude_event_id=None, kinds=("user_message", "assistant_message")):
+        """Stream visible dialogue sources before ranking. Consume the snapshot before calling a provider."""
+        if not isinstance(kinds, (list, tuple)) or any(k not in ("user_message", "assistant_message") for k in kinds):
+            raise ValueError("Expected dialogue source kinds")
+        since = _time(since) if since is not None else None
+        now = datetime.now(timezone.utc).isoformat()
+        cutoff = min(_time(as_of if as_of is not None else now), _time(known_at if known_at is not None else now))
+        with closing(self._connect()) as db:
+            db.execute("BEGIN")
+            restricted = self._restricted_sources(db, scope.key) if for_initiative else set()
+            rows = self._source_rows(db, scope.key, since, cutoff)
+            for row in rows:
+                if row["kind"] in kinds and row["event_id"] != exclude_event_id and row["event_id"] not in restricted:
+                    if row["text"].strip():
+                        yield dict(row)
+
+    @staticmethod
+    def _source_rows(db, scope, since, as_of):
+        return db.execute("""SELECT event_id, kind, occurred_at, text FROM events
+            WHERE scope = ? AND redacted = 0 AND occurred_at <= ? AND occurred_at >= COALESCE(?, occurred_at)
+            ORDER BY occurred_at DESC, event_id""", (scope, as_of, since))
+
     def _search_events(self, db, scope, terms, since, as_of, anchors, neighbors, restricted, limit,
                        exclude_kinds, exclude_event_id, linked_only):
         ranked = []
-        rows = db.execute("""SELECT event_id, kind, text FROM events
-            WHERE scope = ? AND redacted = 0 AND occurred_at <= ? AND occurred_at >= COALESCE(?, occurred_at)
-            ORDER BY occurred_at DESC, event_id""", (scope, as_of, since))
+        rows = self._source_rows(db, scope, since, as_of)
         for row in rows:
             if row["event_id"] in restricted or row["event_id"] == exclude_event_id or row["kind"] in exclude_kinds:
                 continue

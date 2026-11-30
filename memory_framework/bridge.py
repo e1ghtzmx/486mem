@@ -3,6 +3,7 @@
 from copy import deepcopy
 from datetime import datetime, timezone
 from hashlib import blake2s
+import asyncio
 import json
 import re
 
@@ -504,6 +505,45 @@ class MemoryBridge:
         ):
             raise ValueError("experience_quote was not present in the text shown to the model")
         return {"seen_evidence_ids": list(seen), "used_evidence_ids": list(used)}
+
+    async def acall_tool(self, scope, event_id, name, arguments, *, retriever=None, task="recall",
+                         context="", kinds=None, index_wait=None, for_review=False, anchor_event_id=None,
+                         on_route=None):
+        """Async host entry. A configured retriever ranks open-ended dialogue evidence."""
+        hybrid_evidence = (retriever is not None and name == "memory_recall" and isinstance(arguments, dict)
+                           and arguments.get("intent") == "evidence"
+                           and (arguments.get("query") or anchor_event_id or task == "transfer")
+                           and not any(k in arguments for k in ("anchor_ids", "aliases", "linked_only")))
+        if not hybrid_evidence:
+            if anchor_event_id is not None:
+                raise ValueError("A method anchor requires a hybrid dialogue evidence search")
+            return await asyncio.to_thread(self.call_tool, scope, event_id, name, arguments)
+        _check_fields(arguments, _SCHEMAS[name], name)
+        query = arguments.get("query", "")
+        if not isinstance(query, str) or len(query) > MAX_QUERY_LENGTH:
+            raise ValueError("Invalid evidence query")
+        event = await asyncio.to_thread(self._event, scope, event_id)
+        if event["kind"] != "user_message":
+            if anchor_event_id is not None:
+                raise ValueError("A method anchor requires a user turn")
+            return await asyncio.to_thread(self.call_tool, scope, event_id, name, arguments)
+        at = event["occurred_at"]
+        as_of = min(_time(arguments.get("as_of", at), "as_of"), _time(at, "event time")).isoformat()
+        cutoff = at
+        result = await retriever.search(
+            self.store, scope, event["text"], task=task, context=context or event["text"], literal_query=query,
+            limit=arguments.get("limit", 8), as_of=as_of, known_at=cutoff, since=arguments.get("since"),
+            exclude_event_id=event_id, kinds=kinds, index_wait=index_wait, anchor_event_id=anchor_event_id,
+            on_route=on_route,
+        )
+        selected = result["review_candidates"] if for_review else result["ranked"]
+        ids = [r["id"] for r in selected[:arguments.get("limit", 8)]]
+        if not ids:
+            return []
+        # Rehydrate only live originals, preserving the ordinary tool's event shape.
+        sources = await asyncio.to_thread(self.store.read_evidence, scope, ids, known_at=as_of)
+        by_id = {row["event_id"]: row for row in sources}
+        return [by_id[key] for key in ids if key in by_id]
 
     def call_tool(self, scope: Scope, event_id: str, name: str, arguments: dict):
         """Execute a tool in the caller's fixed scope without write approval."""

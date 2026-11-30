@@ -8,6 +8,12 @@
 
 后续每次更新，在同一提交或合并请求中将日期、具体改动和验证结果写在本节顶部，保留以往条目。
 
+### 2026-11-30 · 0.4.0 做法向量与动态混合回查
+
+查旧经历时，正式接口现在可以同时按原话和做法找候选。两段经历即使没有共同关键词，也能通过各自的做法向量建立联系。模型看过两路实际候选后，为本题决定融合比例。`weight` 继续表示单条结构化记忆的重要性。小小昴沿用原话校验，先核对前八条，需要时再核对同次检索的剩余候选。
+
+沿用 48 条档案和 12 题，6 道查原话的目标全部排第一。6 道跨话题题，旧回查有 1 条进前三、2 条进前八，动态混合有 3 条进前三、5 条进前八。分批核对后 6 条成功经验全部找回，保留 4 条真实失败反例，失败或干扰项误作成功经验为 0。一次配权返回不合规，按实际回退策略计分。[逐题名次、反例与复现命令](examples/formal_recall_benchmark.md)
+
 ### 2026-11-29 · QQ 语音助手接入
 
 小小昴已在私聊和群聊的回复入口接入下方的证据核对。用户可以查一次旧事的经过、评估一个点名的旧办法，或比较两段经历的做法。评估旧办法时，若要声称原记录支持本轮所求的成效，宿主会再用结果原话单独核对。跨群只使用用户授权共享的文字。
@@ -88,6 +94,34 @@ turn = bridge.open_turn(scope, "user-message-1", persona="耐心的编程辅导�
 | `tools`、`decision_schema`、`instructions` | 可调用的工具、最终回答的结构，以及使用和解释结果的说明。 |
 
 ### 回查
+
+**按原话与做法找经历。** 异步宿主可为 `MemoryBridge.acall_tool` 配置 `HybridRecall`。普通的 `call_tool` 以及结构化事实、偏好、带图关系约束的回查继续使用原有路径。通用包保持纯标准库，嵌入模型和对话模型由宿主提供。
+
+```python
+from memory_framework import HybridRecall
+
+retriever = HybridRecall(provider)  # 在宿主的事件循环内复用
+events = await bridge.acall_tool(
+    scope, turn_id, "memory_recall", {"intent": "evidence", "query": "练衔接", "limit": 8},
+    retriever=retriever, task="transfer",
+)
+# 已知一段可见旧事时，直接复用它的做法向量寻找其他经历。
+neighbors = await bridge.acall_tool(
+    scope, turn_id, "memory_recall", {"intent": "evidence", "limit": 8},
+    retriever=retriever, task="transfer", anchor_event_id=old_event_id,
+)
+```
+
+提供方使用稳定的 `version` 标识描述规则和编码器版本，并实现四个异步方法：
+
+| 方法 | 返回值 |
+| --- | --- |
+| `describe(text)` | 对单条原话提炼 `{summary, quote}`，引文必须逐字出自原话。没有可描述做法时返回 `None`。 |
+| `embed(texts)` | 每段文字一个等维、有限、非零的向量，同一空间用于档案和查询。 |
+| `query(question, context, task, literal_query)` | 查原话时保留定位词；借做法时概括当前经历的具体动作与条件。 |
+| `weight(question, context, task, literal_query, semantic_query, lexical, semantic)` | 看过两路真实候选后返回本次关键词占比，范围 0–1，余量分给向量路。 |
+
+引擎在当前允许的会话和时间范围内检索用户及助手的对话事件。默认两路各取八条，按加权倒数排名融合。需要审核更宽的候选集时设置 `for_review=True, limit=16`；宿主仍需核对原文、结果与用途。`HybridRecall.search` 可查看两路排名、实际配比、索引覆盖数，并可传入 `anchor_event_id`。SQLite 在首次使用混合回查时创建缓存，只保存来源 ID、编码版本和向量或无做法标记。原文变更、抹除或删除时同步清除其派生向量。更换模型或描述规则时更新 `provider.version`。宿主可用 `index_wait` 限制冷索引等待，索引在后台继续；关闭宿主时调用 `await retriever.aclose()`。
 
 | 工具 | 模型提供什么 |
 | --- | --- |
@@ -219,4 +253,4 @@ turn = bridge.open_turn(scope, "user-message-1", persona="耐心的编程辅导�
 
 - **目标。** 同一握手、不同角色和用户。换模型后能回查同一段共同经历，继续遵守用户明确确认的偏好，并按适用场景延续接话习惯。
 - **可观察验收。** 用两个独立范围分别记录事件时，任一范围都查不到另一个范围的证据。显式修改可以变更当前值，历史查询仍能识别旧说法。未经确认的观察只能作为可能依据。有效主动机会可以返回合法发言，过期或缺证据的机会会被拦截。
-- **暂定。** V1 使用精确范围隔离和本地 SQLite。检索从文本和证据关联入手，允许宿主选择模型及决定机会频率。同一角色跨会话授权共享、向量检索、定时调度和实际发送可由宿主按具体需求接入。框架本身面向可信宿主进程，外部网络部署需要宿主建立完整的认证与授权边界。
+- **暂定。** V1 使用精确范围隔离和本地 SQLite。宿主可选择原有文本与证据关联回查，或为对话经历配置做法向量和混合回查。跨会话授权共享、定时调度和实际发送由宿主按具体需求接入。框架本身面向可信宿主进程，外部网络部署需要宿主建立完整的认证与授权边界。
