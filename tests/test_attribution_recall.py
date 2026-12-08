@@ -112,8 +112,9 @@ class AttributionAndRecallTests(unittest.TestCase):
             self.assertEqual(row["evidence_ids"], ["old-source"])
             return {"decision": decision}
 
-        with self.assertRaises(ValueError):
-            self.bridge.run_turn(self.scope, "question", only_sees_pointer, include_attribution=True)
+        for flag in (False, True):
+            with self.subTest(report=flag), self.assertRaisesRegex(ValueError, "not presented as source text"):
+                self.bridge.run_turn(self.scope, "question", only_sees_pointer, include_attribution=flag)
 
         def reads_source(_context, exchanges):
             if not exchanges:
@@ -126,6 +127,7 @@ class AttributionAndRecallTests(unittest.TestCase):
 
         confirmed = self.bridge.run_turn(self.scope, "question", reads_source, include_attribution=True)
         self.assertEqual(confirmed["attribution"]["used_evidence_ids"], ["old-source"])
+        self.assertEqual(self.bridge.run_turn(self.scope, "question", reads_source), confirmed["decision"])
 
     def test_viewing_an_event_does_not_use_it_when_model_omits_evidence_ids(self):
         self.record("event", "我们前阵聊过开场自我介绍。", "2020-06-01T13:00:00+00:00")
@@ -157,8 +159,9 @@ class AttributionAndRecallTests(unittest.TestCase):
             self.assertNotIn(quote, visible["text"])
             return {"decision": speech}
 
-        with self.assertRaisesRegex(ValueError, "not present in the text shown"):
-            self.bridge.run_turn(self.scope, "opportunity", guesses_quote, now=now, include_attribution=True)
+        for flag in (False, True):
+            with self.subTest(report=flag), self.assertRaisesRegex(ValueError, "not present in the text shown"):
+                self.bridge.run_turn(self.scope, "opportunity", guesses_quote, now=now, include_attribution=flag)
 
         def reads_quote(_context, exchanges):
             if not exchanges:
@@ -169,6 +172,27 @@ class AttributionAndRecallTests(unittest.TestCase):
 
         confirmed = self.bridge.run_turn(self.scope, "opportunity", reads_quote, now=now, include_attribution=True)
         self.assertEqual(confirmed["decision"]["experience_quote"], quote)
+        self.assertEqual(self.bridge.run_turn(self.scope, "opportunity", reads_quote, now=now), confirmed["decision"])
+
+        # A host may render additional rows itself. Only excerpts it actually included
+        # count, including for a reference selected from a host-rendered quote option.
+        context = self.bridge.open_turn(self.scope, "opportunity")
+        context["experience_hints"] = []
+        context["recent_events"] = []
+        def validate(decision, *rows):
+            return self.bridge.validate_decision(
+                self.scope, "opportunity", decision, now=now, context=context, extra_candidates=iter(rows),
+            )
+        with self.assertRaisesRegex(ValueError, "not presented as source text"):
+            validate(speech, {"event_id": "original"})
+        with self.assertRaisesRegex(ValueError, "not present in the text shown"):
+            validate(speech, {"event_id": "original", "text_excerpt": "这是我们关于主持的详细讨论。"})
+        self.assertEqual(validate(speech, {"event_id": "original", "text_excerpt": quote}), speech)
+        full = self.bridge.call_tool(self.scope, "opportunity", "memory_read_evidence", {"ids": ["original"]})[0]
+        option = full["quote_options"][-1]
+        by_ref = dict(speech, experience_ref=option["ref"])
+        del by_ref["experience_quote"]
+        self.assertEqual(validate(by_ref, full)["experience_quote"], option["text"])
 
 
 if __name__ == "__main__":

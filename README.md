@@ -8,6 +8,12 @@
 
 后续每次更新，在同一提交或合并请求中将日期、具体改动和验证结果写在本节顶部，保留以往条目。
 
+### 2026-12-08 · 引用可见性和结构化回查
+
+普通回复和主动搭话在 `run_turn` 出口都核对本轮展示过的证据。只展示编号的旧事须先补读，展示了部分原话时，引文必须落在实际展示的部分。开启归因报告可以查看这些编号。自行驱动模型的宿主可用 `validate_decision(..., context=..., exchanges=..., extra_candidates=...)` 提交真实展示过的上下文、工具结果及额外候选。
+
+结构化回查按批读取证据，只为排入前列的记忆计算关联数。100 条共用原话的习惯记忆取前 5 条，SQLite 读取语句从 201 条降到 7 条。216 组新旧回查的完整有序结果一致。
+
 ### 2026-11-30 · 0.4.2 跨轮指代与最终回复的动作核对
 
 前面已经选定一件事，再说“这次”就接着它聊。若有两件旧事都说得通，助手会用各自的原话列出选项，只问一句；用户选了“第二个”，便按提问时的顺序接回原请求。同一段消息里提过多件事时，可用所选的原话片段定位其中一件。普通续聊、复述这件事和去其他经历中借做法，分别按用户当下的意思处理。
@@ -72,7 +78,7 @@ python -m pip install .
 
 默认最多执行四轮工具调用。离线示例用一个简单回调演示回查、开场与反馈，接真实模型时替换该回调即可。
 
-需要审计时，传入 `include_attribution=True` 获取 `{decision, attribution: {seen_evidence_ids, used_evidence_ids}}`。默认仍直接返回决策。`seen_evidence_ids` 包括近期摘录、工具实际返回的证据，以及候选记忆带回的证据 ID。只有实际呈现了可访问的证据文本，模型才可以在决策的 `evidence_ids` 中声明使用。主动开场的 `experience_quote` 也要能在已呈现的证据文本中找到。宿主自行管理异步模型调用时，可以先执行 `validate_decision`，再把实际发送给模型的上下文与工具结果交给 `evidence_attribution`。
+需要审计时，传入 `include_attribution=True` 获取 `{decision, attribution: {seen_evidence_ids, used_evidence_ids}}`。默认直接返回校验通过的决策。`seen_evidence_ids` 包括近期摘录、工具实际返回的证据，以及候选记忆带回的证据 ID。模型声明使用的每条证据须有本轮可见的来源文本。主动开场的 `experience_quote` 须出现在所引用来源的可见文本中。宿主自行管理异步模型调用时，把实际发送给模型的上下文和工具结果交给 `validate_decision`；自行展示过的来源可在 `extra_candidates` 中传入 `event_id` 和展示的 `text` 或 `text_excerpt`。省略上下文时，低层接口只能核对库中证据及决策条件。
 
 宿主记录实际发出的回复时，可以把这两个列表写入 `metadata`。`seen_evidence_ids` 供审计，遗忘时按 `used_evidence_ids` 追踪这条回复的依赖。`used_evidence_ids` 反映模型声明使用的证据。
 

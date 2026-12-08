@@ -4,6 +4,7 @@ from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
+from heapq import nlargest
 import json
 from pathlib import Path
 import re
@@ -317,45 +318,69 @@ class MemoryStore:
                   AND v.recorded_at >= COALESCE(?, v.recorded_at)
                 ORDER BY v.recorded_at DESC, v.version DESC
             """, (known_at, as_of, known_at, known_at, scope.key, known_at, since))
-            ranked = []
-            for row in rows:
-                if confirmed_only and row["state"] != "confirmed":
-                    continue
-                if intent == "current" and row["version"] != row["active"]:
-                    continue
-                if intent == "habit" and (row["kind"] not in {"habit", "preference"}
-                        or row["state"] != "tentative" and row["version"] != row["active"]):
-                    continue
-                if for_initiative and row["restricted"]:
-                    continue
-                links = db.execute("SELECT e.event_id, s.redacted, s.occurred_at FROM evidence e JOIN events s "
-                                   "ON s.scope = e.scope AND s.event_id = e.event_id "
-                                   "WHERE e.memory_id = ? AND e.version = ? ORDER BY e.event_id",
-                                   (row["memory_id"], row["version"])).fetchall()
-                if any(link["redacted"] or link["event_id"] in restricted for link in links):
-                    continue
-                ids = [link["event_id"] for link in links if link["occurred_at"] <= known_at]
-                if not ids:
-                    continue
-                overlap = len(terms & _match_terms(f'{row["subject"]} {row["predicate"]} {row["value"]}')) if terms else 0
-                linked = row["memory_id"] in anchors or bool(neighbors.intersection(ids))
-                if linked_only and (not linked or (terms and not overlap)):
-                    continue
-                score = overlap + 20 * linked
-                if (terms or anchors) and not score:
-                    continue
+            def candidates():
+                # Each version needs two bind parameters. Read in bounded batches
+                # on the existing transaction, in the original tie-break order.
+                while batch := rows.fetchmany(128):
+                    matches = {}
+                    for row in batch:
+                        if confirmed_only and row["state"] != "confirmed":
+                            continue
+                        if intent == "current" and row["version"] != row["active"]:
+                            continue
+                        if intent == "habit" and (row["kind"] not in {"habit", "preference"}
+                                or row["state"] != "tentative" and row["version"] != row["active"]):
+                            continue
+                        if for_initiative and row["restricted"]:
+                            continue
+                        overlap = len(terms & _match_terms(f'{row["subject"]} {row["predicate"]} {row["value"]}')) if terms else 0
+                        if terms and not overlap and (not anchors or linked_only):
+                            continue
+                        matches[row["memory_id"], row["version"]] = (row, overlap)
+                    links = self._recall_links(db, matches)
+                    for key, (row, overlap) in matches.items():
+                        evidence = links.get(key, ())
+                        if any(e["redacted"] or e["event_id"] in restricted for e in evidence):
+                            continue
+                        ids = [e["event_id"] for e in evidence if e["occurred_at"] <= known_at]
+                        if not ids:
+                            continue
+                        linked = row["memory_id"] in anchors or bool(neighbors.intersection(ids))
+                        score = overlap + 20 * linked
+                        if (linked_only and not linked) or ((terms or anchors) and not score):
+                            continue
+                        rank = (intent == "habit" and row["state"] == "confirmed", score, row["weight"] or 0)
+                        yield rank, row, ids
+
+            result = []
+            for _, row, ids in nlargest(limit, candidates(), key=lambda item: item[0]):
                 related = self._count_connections(db, scope.key, row, known_at, for_initiative)
-                weight = row["weight"] or 0
                 record = {key: row[key] for key in (
                     "memory_id", "kind", "subject", "predicate", "version", "head_version", "state", "relation",
                     "recorded_at", "effective_at",
                 )}
-                record.update(value=json.loads(row["value"]), evidence_ids=ids, weight=weight,
+                record.update(value=json.loads(row["value"]), evidence_ids=ids, weight=row["weight"] or 0,
                               initial_weight=row["initial_weight"] or 0, related_memories=related,
                               pinned=bool(row["pinned"]))
-                ranked.append(((intent == "habit" and row["state"] == "confirmed", score, weight), record))
-            ranked.sort(key=lambda pair: pair[0], reverse=True)
-            return [record for _, record in ranked[:limit]]
+                result.append(record)
+            return result
+
+    @staticmethod
+    def _recall_links(db, keys):
+        links = {}
+        if not keys:
+            return links
+        values = ",".join("(?,?)" for _ in keys)
+        rows = db.execute(f"""
+            WITH wanted(memory_id, version) AS (VALUES {values})
+            SELECT e.memory_id, e.version, e.event_id, s.redacted, s.occurred_at
+            FROM wanted w JOIN evidence e ON e.memory_id = w.memory_id AND e.version = w.version
+            JOIN events s ON s.scope = e.scope AND s.event_id = e.event_id
+            ORDER BY e.memory_id, e.version, e.event_id
+        """, [part for key in keys for part in key])
+        for row in rows:
+            links.setdefault((row["memory_id"], row["version"]), []).append(row)
+        return links
 
     @staticmethod
     def _count_connections(db, scope, record, known_at, for_initiative):
