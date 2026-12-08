@@ -12,6 +12,8 @@ import sqlite3
 import unicodedata
 from uuid import uuid4
 
+from . import lexical_index
+
 
 EVENT_KINDS = {"user_message", "assistant_message", "feedback", "opportunity", "tool_result"}
 MEMORY_KINDS = {"fact", "preference", "habit", "commitment", "observation", "progress"}
@@ -144,6 +146,7 @@ class MemoryStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as db:
             db.executescript(SCHEMA)
+            lexical_index.install(db)
 
     def _connect(self):
         db = sqlite3.connect(self.path, timeout=5)
@@ -202,6 +205,7 @@ class MemoryStore:
             db.execute("INSERT INTO events(scope,event_id,kind,occurred_at,text,related_to,metadata) "
                        "VALUES(?,?,?,?,?,?,?)",
                        (scope.key, event_id, kind, event["occurred_at"], text, related_to, _json(metadata)))
+            lexical_index.index_event(db, scope.key, event_id, kind, event["occurred_at"], text)
             # Only declared use contributes to the graph. Seen candidates may be kept in metadata for audit.
             db.executemany("INSERT INTO event_sources VALUES(?,?,?)",
                            ((scope.key, event_id, source) for source in sources))
@@ -432,14 +436,31 @@ class MemoryStore:
             found.update(frontier)
         return found
 
-    def iter_recall_sources(self, scope, *, as_of=None, known_at=None, since=None, for_initiative=False,
-                            exclude_event_id=None, kinds=("user_message", "assistant_message")):
-        """Stream visible dialogue sources before ranking. Consume the snapshot before calling a provider."""
+    @staticmethod
+    def _dialogue_window(kinds, since, as_of, known_at):
         if not isinstance(kinds, (list, tuple)) or any(k not in ("user_message", "assistant_message") for k in kinds):
             raise ValueError("Expected dialogue source kinds")
         since = _time(since) if since is not None else None
         now = datetime.now(timezone.utc).isoformat()
         cutoff = min(_time(as_of if as_of is not None else now), _time(known_at if known_at is not None else now))
+        return since, cutoff
+
+    def hybrid_lexical_snapshot(self, scope, query, *, limit=8, as_of=None, known_at=None, since=None,
+                                for_initiative=False, exclude_event_id=None, kinds=("user_message", "assistant_message"),
+                                anchor_event_id=None):
+        since, cutoff = self._dialogue_window(kinds, since, as_of, known_at)
+        with closing(self._connect()) as db, db:
+            lexical_index.begin_snapshot(db, scope.key)
+            restricted = self._restricted_sources(db, scope.key) if for_initiative else set()
+            return lexical_index.ranked_snapshot(
+                db, scope.key, query, limit=limit, since=since, cutoff=cutoff, kinds=kinds,
+                exclude_event_id=exclude_event_id, restricted=restricted, anchor_event_id=anchor_event_id,
+            )
+
+    def iter_recall_sources(self, scope, *, as_of=None, known_at=None, since=None, for_initiative=False,
+                            exclude_event_id=None, kinds=("user_message", "assistant_message")):
+        """Stream visible dialogue sources before ranking. Consume the snapshot before calling a provider."""
+        since, cutoff = self._dialogue_window(kinds, since, as_of, known_at)
         with closing(self._connect()) as db:
             db.execute("BEGIN")
             restricted = self._restricted_sources(db, scope.key) if for_initiative else set()

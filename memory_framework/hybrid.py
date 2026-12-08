@@ -5,15 +5,15 @@ from datetime import datetime, timezone
 import logging
 import math
 
-from .hybrid_cache import live_batch, load_vectors, save_vectors
+from .hybrid_cache import live_batch, load_units, save_vectors
 from .hybrid_rank import (
-    abstraction_messages, lexical_rank, parse_abstraction, parse_weight, rank_neighbors,
+    _unit, abstraction_messages, parse_abstraction, parse_weight, rank_units,
     weight_messages, weighted_fusion,
 )
 
 
 class HybridRecall:
-    """Share one engine per provider/event loop. Only derived vectors are persisted."""
+    """Share one engine per provider/event loop."""
 
     def __init__(self, provider):
         if not isinstance(provider.version, str) or not provider.version.strip():
@@ -22,10 +22,11 @@ class HybridRecall:
         self._jobs = {}
         self._index_slots = asyncio.Semaphore(2)
 
-    async def _index(self, store, scope, missing):
+    async def _index(self, store, scope, missing, fingerprints, visibility):
         async with self._index_slots:
             for start in range(0, len(missing), 4):
-                batch = await asyncio.to_thread(live_batch, store, scope, missing[start:start + 4])
+                batch = await asyncio.to_thread(live_batch, store, scope, missing[start:start + 4],
+                                                fingerprints, visibility)
                 if not batch:
                     continue
                 descriptions = await asyncio.gather(*(self.provider.describe(r["text"]) for r in batch))
@@ -38,11 +39,11 @@ class HybridRecall:
                 items = [(row, None if desc is None else next(vectors)) for row, desc in zip(batch, descriptions)]
                 await asyncio.to_thread(save_vectors, store, scope, self.provider.version, items)
 
-    def _start_job(self, store, scope, missing):
+    def _start_job(self, store, scope, missing, fingerprints, visibility):
         key = (store.path.resolve(), scope.key)
         job = self._jobs.get(key)
         if job is None or job.done():
-            job = asyncio.create_task(self._index(store, scope, missing))
+            job = asyncio.create_task(self._index(store, scope, missing, fingerprints, visibility))
             self._jobs[key] = job
 
             def finished(task):
@@ -83,41 +84,38 @@ class HybridRecall:
         known_at = now if known_at is None else known_at
         if kinds is None:
             kinds = ("user_message",) if task == "transfer" else ("user_message", "assistant_message")
-        def visible():
-            return list(store.iter_recall_sources(scope, as_of=as_of, known_at=known_at, since=since, kinds=kinds,
-                                                  for_initiative=for_initiative, exclude_event_id=exclude_event_id))
+        visibility = dict(as_of=as_of, known_at=known_at, for_initiative=for_initiative)
 
-        rows = await asyncio.to_thread(visible)
-        anchor = None
+        def snapshot():
+            visible, lexical = store.hybrid_lexical_snapshot(
+                scope, literal_query, limit=route_limit, kinds=kinds, since=since, exclude_event_id=exclude_event_id,
+                anchor_event_id=anchor_event_id, **visibility)
+            units = load_units(store, scope, self.provider.version, list(visible))
+            return visible, lexical, units, [key for key in visible if key not in units]
+
+        visible, lexical, cached, missing = await asyncio.to_thread(snapshot)
         if anchor_event_id is not None:
-            anchor = next((row for row in rows if row["event_id"] == anchor_event_id), None)
-            if anchor is None:
+            if anchor_event_id not in visible:
                 raise ValueError("Method anchor is not available in this scope and time")
-            context = anchor["text"]
-        keys = [r["event_id"] for r in rows]
-        cached = await asyncio.to_thread(load_vectors, store, scope, self.provider.version, keys)
-        missing = [r for r in rows if r["event_id"] not in cached]
+            anchors = await asyncio.to_thread(live_batch, store, scope, [anchor_event_id], visible, visibility)
+            if not anchors:
+                raise ValueError("Method anchor is no longer available")
+            context = anchors[0]["text"]
         deadline = None if index_wait is None else asyncio.get_running_loop().time() + index_wait
         while missing:
-            job = self._start_job(store, scope, missing)
+            job = self._start_job(store, scope, missing, visible, visibility)
             timeout = None if deadline is None else max(0, deadline - asyncio.get_running_loop().time())
             completed, _ = await asyncio.wait([job], timeout=timeout)
             if completed:
                 job.result()
             # Another concurrent turn may have built only an earlier snapshot.
-            rows = await asyncio.to_thread(visible)
-            keys = [r["event_id"] for r in rows]
-            cached = await asyncio.to_thread(load_vectors, store, scope, self.provider.version, keys)
-            missing = [r for r in rows if r["event_id"] not in cached]
+            visible, lexical, cached, missing = await asyncio.to_thread(snapshot)
             if not completed or (deadline is not None and asyncio.get_running_loop().time() >= deadline):
                 break
 
-        records = [{"id": r["event_id"], "text": r["text"]} for r in rows if r["event_id"] != anchor_event_id]
-        lexical = await asyncio.to_thread(lexical_rank, literal_query, records, limit=route_limit)
-        sources = [r for r in records if cached.get(r["id"]) is not None]
         semantic = []
-        if sources:
-            if anchor is not None:
+        if any(v is not None and key != anchor_event_id for key, v in cached.items()):
+            if anchor_event_id is not None:
                 qvec = cached.get(anchor_event_id)
                 semantic_query = context
             else:
@@ -127,28 +125,28 @@ class HybridRecall:
                     raise ValueError("Expected a semantic query string")
                 qvec = None
                 if semantic_query.strip():
-                    qvec, = await self.provider.embed([semantic_query])
+                    raw, = await self.provider.embed([semantic_query])
+                    qvec = _unit(raw)
             if qvec is not None:
-                semantic = await asyncio.to_thread(rank_neighbors, qvec, sources, [cached[r["id"]] for r in sources],
-                                                   limit=route_limit)
+                semantic = await asyncio.to_thread(rank_units, qvec, cached, anchor_event_id, route_limit)
 
         async def refresh(*lanes):
             ids = list(dict.fromkeys(r["id"] for lane in lanes for r in lane))
-            if anchor is not None:
+            if anchor_event_id is not None:
                 ids.append(anchor_event_id)
 
             def read_selected():
                 current = {}
                 for offset in range(0, len(ids), 20):
-                    rows = store.read_evidence(scope, ids[offset:offset + 20], as_of=as_of, known_at=known_at,
-                                               for_initiative=for_initiative)
+                    page = ids[offset:offset + 20]
+                    rows = live_batch(store, scope, [key for key in page if key in visible], visible, visibility)
                     current.update((row["event_id"], row["text"]) for row in rows)
                 return current
 
             current = await asyncio.to_thread(read_selected)
-            if anchor is not None and current.get(anchor_event_id) != context:
+            if anchor_event_id is not None and current.get(anchor_event_id) != context:
                 raise ValueError("Method anchor is no longer available")
-            return tuple([r for r in lane if current.get(r["id"]) == r["text"]] for lane in lanes)
+            return tuple([dict(r, text=current[r["id"]]) for r in lane if r["id"] in current] for lane in lanes)
 
         lexical, semantic = await refresh(lexical, semantic)
         if lexical and semantic:
@@ -166,5 +164,5 @@ class HybridRecall:
             union.setdefault(row["id"], {"id": row["id"], "text": row["text"]})
         return {"ranked": fused[:limit], "review_candidates": list(union.values())[:16],
                 "lexical": lexical, "semantic": semantic, "lexical_weight": weight,
-                "semantic_query": semantic_query, "eligible": len(rows), "indexed": len(cached),
+                "semantic_query": semantic_query, "eligible": len(visible), "indexed": len(cached),
                 "complete": not missing}

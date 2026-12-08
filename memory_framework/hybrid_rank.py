@@ -1,8 +1,10 @@
 """Lexical and method-vector ranking for evidence retrieval."""
 
 from collections import Counter
+from heapq import nsmallest
 import json
 import math
+from operator import mul
 import re
 
 
@@ -155,6 +157,19 @@ def rank_neighbors(anchor_vector, records, vectors, *, limit=NEIGHBOR_LIMIT):
         similarity = math.fsum(a * b for a, b in zip(anchor, unit))
         neighbors.append({"id": record["id"], "text": record["text"], "similarity": similarity})
     return sorted(neighbors, key=lambda row: (-row["similarity"], row["id"]))[:limit]
+
+
+def rank_units(query_unit, units, omit, limit):
+    """Exact cosine over every eligible method, retaining just the best IDs."""
+    def scores():
+        for key, unit in units.items():
+            if unit is None or key == omit:
+                continue
+            if len(unit) != len(query_unit):
+                raise ValueError("Embeddings must share one dimension")
+            yield -math.fsum(map(mul, query_unit, unit)), key
+
+    return [{"id": key, "similarity": -score} for score, key in nsmallest(limit, scores())]
 
 
 WEIGHT_OPTIONS = (0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0)
