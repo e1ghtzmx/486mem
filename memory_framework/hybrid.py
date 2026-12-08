@@ -22,28 +22,38 @@ class HybridRecall:
         self._jobs = {}
         self._index_slots = asyncio.Semaphore(2)
 
-    async def _index(self, store, scope, missing, fingerprints, visibility):
-        async with self._index_slots:
-            for start in range(0, len(missing), 4):
-                batch = await asyncio.to_thread(live_batch, store, scope, missing[start:start + 4],
-                                                fingerprints, visibility)
-                if not batch:
-                    continue
-                descriptions = await asyncio.gather(*(self.provider.describe(r["text"]) for r in batch))
-                summaries = [parse_abstraction(d, r["text"])["summary"]
-                             for r, d in zip(batch, descriptions) if d is not None]
-                encoded = await self.provider.embed(summaries) if summaries else []
-                if len(encoded) != len(summaries):
-                    raise ValueError("Expected one embedding per supported method")
-                vectors = iter(encoded)
-                items = [(row, None if desc is None else next(vectors)) for row, desc in zip(batch, descriptions)]
-                await asyncio.to_thread(save_vectors, store, scope, self.provider.version, items)
+    async def _encode_batch(self, rows):
+        descriptions = await asyncio.gather(*(self.provider.describe(row["text"]) for row in rows))
+        summaries = [parse_abstraction(desc, row["text"])["summary"]
+                     for row, desc in zip(rows, descriptions) if desc is not None]
+        encoded = await self.provider.embed(summaries) if summaries else []
+        if len(encoded) != len(summaries):
+            raise ValueError("Expected one embedding per supported method")
+        vectors = iter(encoded)
+        return [(row, None if desc is None else next(vectors)) for row, desc in zip(rows, descriptions)]
 
-    def _start_job(self, store, scope, missing, fingerprints, visibility):
+    async def _index(self, store, scope, missing, fingerprints, visibility, write_batch):
+        async with self._index_slots:
+            # Keep provider batches unchanged. Amortize durable commits during a
+            # full build; a time-budgeted build publishes every completed batch.
+            for start in range(0, len(missing), write_batch):
+                page = missing[start:start + write_batch]
+                items = []
+                try:
+                    for offset in range(0, len(page), 4):
+                        batch = await asyncio.to_thread(live_batch, store, scope, page[offset:offset + 4],
+                                                        fingerprints, visibility)
+                        if batch:
+                            items.extend(await self._encode_batch(batch))
+                finally:
+                    if items:
+                        await asyncio.to_thread(save_vectors, store, scope, self.provider.version, items)
+
+    def _start_job(self, store, scope, missing, fingerprints, visibility, write_batch):
         key = (store.path.resolve(), scope.key)
         job = self._jobs.get(key)
         if job is None or job.done():
-            job = asyncio.create_task(self._index(store, scope, missing, fingerprints, visibility))
+            job = asyncio.create_task(self._index(store, scope, missing, fingerprints, visibility, write_batch))
             self._jobs[key] = job
 
             def finished(task):
@@ -103,7 +113,7 @@ class HybridRecall:
             context = anchors[0]["text"]
         deadline = None if index_wait is None else asyncio.get_running_loop().time() + index_wait
         while missing:
-            job = self._start_job(store, scope, missing, visible, visibility)
+            job = self._start_job(store, scope, missing, visible, visibility, 32 if deadline is None else 4)
             timeout = None if deadline is None else max(0, deadline - asyncio.get_running_loop().time())
             completed, _ = await asyncio.wait([job], timeout=timeout)
             if completed:

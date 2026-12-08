@@ -2,9 +2,11 @@
 
 Use the same --framework-root, --db, --vectors and --out for a variant:
 build creates an empty DB, ingests the archive and times its first lookup;
+bulk repeats that cold build with up to 64 original events per transaction;
 restart opens the completed DB and measures a process-cold lookup and warm turns;
 live opens it again and times real query embeddings and the remote text model.
 upgrade opens a separate copy of the baseline DB and times the first upgraded lookup.
+vacuum measures optional VACUUM INTO a new file after the timed queries and upgrades.
 Give the next variant a separate, nonexistent --db and a separate --out.
 
 The source records, method descriptions and archived vectors come from the original
@@ -16,6 +18,7 @@ evidence rows, before chat reply generation.
 """
 import argparse
 import asyncio
+from contextlib import closing
 from collections import Counter
 from datetime import date, timedelta
 from functools import partial
@@ -29,7 +32,7 @@ import platform
 import sqlite3
 from statistics import median
 import sys
-from time import perf_counter
+from time import perf_counter, process_time
 
 
 SITES = ["关山", "南洲", "铜桥", "枫园", "镜湖", "石塘", "花街", "江岸"]
@@ -45,6 +48,30 @@ def stats(samples):
     ordered = sorted(samples)
     return {"n": len(samples), "p50_ms": round(median(samples), 2),
             "p95_ms": round(ordered[math.ceil(len(ordered) * .95) - 1], 2)}
+
+
+def disk_usage(path):
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        page_size = db.execute("PRAGMA page_size").fetchone()[0]
+        pages = db.execute("PRAGMA page_count").fetchone()[0]
+        free = db.execute("PRAGMA freelist_count").fetchone()[0]
+    return {"file_bytes": path.stat().st_size, "page_size": page_size, "freelist_count": free,
+            "occupied_bytes": (pages - free) * page_size, "reusable_bytes": free * page_size}
+
+
+def measure_vacuum(args):
+    if not args.upgrade_label or not args.vacuum_into or args.vacuum_into.exists():
+        raise ValueError("Supply --upgrade-label and a new destination for --vacuum-into")
+    report = json.loads(args.out.read_text(encoding="utf-8"))
+    phase = report[args.upgrade_label]
+    if disk_usage(args.db) != phase["disk"]:
+        raise ValueError("The source file differs from the recorded upgrade")
+    start = perf_counter()
+    with closing(sqlite3.connect(args.db.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        db.execute("VACUUM INTO ?", (str(args.vacuum_into.resolve()),))
+    elapsed = milliseconds(start)
+    phase["vacuum_into"] = {"elapsed_ms": round(elapsed, 2), "disk": disk_usage(args.vacuum_into)}
+    args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def archives(records, blocks):
@@ -165,6 +192,9 @@ class Live:
 
 
 async def run(args):
+    if args.phase == "vacuum":
+        measure_vacuum(args)
+        return
     sys.path.insert(0, str(args.framework_root.resolve()))
     from examples.formal_recall_benchmark import encode_inputs, fixture, load_json
     from memory_framework import MemoryBridge, MemoryStore, HybridRecall, Scope
@@ -179,16 +209,17 @@ async def run(args):
         vectors = encode_inputs(args.model_dir, reference, records)
         args.vectors.parent.mkdir(parents=True, exist_ok=True)
         args.vectors.write_text(json.dumps(vectors), encoding="utf-8")
-    if args.phase == "build" and args.db.exists():
+    is_build = args.phase in {"build", "bulk"}
+    if is_build and args.db.exists():
         raise ValueError("Use a new database for a cold build")
     if args.phase == "upgrade":
         if not args.upgrade_from or not args.upgrade_from.is_file() or args.db.exists():
             raise ValueError("Supply --upgrade-from and a new --db path for its copy")
-        with sqlite3.connect(args.upgrade_from) as src, sqlite3.connect(args.db) as dst:
+        source_uri = args.upgrade_from.resolve().as_uri() + "?mode=ro"
+        with (closing(sqlite3.connect(source_uri, uri=True)) as src,
+              closing(sqlite3.connect(args.db)) as dst):
             src.backup(dst)
-        src.close()
-        dst.close()
-    if args.phase != "build" and not args.db.is_file():
+    if not is_build and not args.db.is_file():
         raise ValueError("Run build in a separate process first")
     provider = Replay(reference, records, cases, vectors)
     report = (load_json(args.out) if args.out.exists() and args.phase != "build" else {})
@@ -216,6 +247,17 @@ async def run(args):
             store.record_event(scope, event_id="q-" + case["id"], kind="user_message",
                                occurred_at=f"2026-01-01T00:{i:02}:00+00:00", text=case["question"])
         phase["archive_ingest_ms"] = round(milliseconds(start), 2)
+    if args.phase == "bulk":
+        start = perf_counter()
+        rows = [dict(event_id=eid, kind="user_message", occurred_at=when, text=text)
+                for eid, when, text in corpus]
+        rows.extend(dict(event_id="q-" + case["id"], kind="user_message",
+                         occurred_at=f"2026-01-01T00:{i:02}:00+00:00", text=case["question"])
+                    for i, case in enumerate(cases))
+        for i in range(0, len(rows), 64):
+            store.record_events(scope, rows[i:i + 64])
+        phase["archive_ingest_ms"] = round(milliseconds(start), 2)
+        phase["ingest_batch"] = 64
 
     client = None
     if args.phase == "live":
@@ -228,6 +270,7 @@ async def run(args):
         provider = Live(provider.version, client, args.model_dir, reference["embedding_model"])
     engine = HybridRecall(provider)
     async def sample(case):
+        cpu = process_time()
         start = perf_counter()
         output = await bridge.acall_tool(scope, "q-" + case["id"], "memory_recall", {
             "intent": "evidence", "as_of": CUTOFF, "query": reference["queries"][case["id"]]["literal_query"],
@@ -235,25 +278,41 @@ async def run(args):
         duration = milliseconds(start)
         if len(output) != 8:
             raise ValueError("Unexpected result count")
-        return duration, [row["event_id"] for row in output]
+        return duration, [row["event_id"] for row in output], (process_time() - cpu) * 1000
 
     try:
-        elapsed, _ = await sample(cases[0])
+        elapsed, _, cpu_ms = await sample(cases[0])
         phase["first_query_ms"] = round(elapsed, 2)
+        phase["first_query_cpu_ms"] = round(cpu_ms, 2)
         phase["store_open_plus_first_query_ms"] = round(store_ms + elapsed, 2)
         phase["first_calls"] = dict(provider.calls)
         provider.calls.clear()
         if isinstance(provider, Live):
             provider.timings.clear()
+        if args.phase == "paired_worker":
+            print(json.dumps({"ready": True}), flush=True)
+            for line in sys.stdin:
+                elapsed, ids, cpu_ms = await sample(cases[int(line)])
+                # A fixed amount of unrelated CPU work, outside retrieval timing.
+                probe_start = perf_counter()
+                sum(range(200_000))
+                print(json.dumps([elapsed, ids, cpu_ms, milliseconds(probe_start)]), flush=True)
+            return
+        if args.phase == "bulk":
+            # Verify an entire cycle outside the timed import and first lookup.
+            orders = [(await sample(case))[1] for case in cases]
+            phase["ordered_ids_one_cycle_sha256"] = hashlib.sha256(json.dumps(orders).encode()).hexdigest()
+            phase["ordered_ids_repeated_four_cycles_sha256"] = hashlib.sha256(json.dumps(orders * 4).encode()).hexdigest()
         if args.phase in {"restart", "live"}:
-            samples, ids, measured = [], [], {}
+            samples, cpu_samples, ids, measured = [], [], [], {}
             for i in range(args.samples):
                 case = cases[i % len(cases)]
-                elapsed, order = await sample(case)
+                elapsed, order, cpu_ms = await sample(case)
                 samples.append(elapsed)
+                cpu_samples.append(cpu_ms)
                 ids.append(order)
                 measured.setdefault(case["task"], []).append(elapsed)
-            phase.update(warm=stats(samples), samples_ms=[round(v, 2) for v in samples],
+            phase.update(warm=stats(samples), samples_ms=[round(v, 2) for v in samples], cpu=stats(cpu_samples),
                          by_task={k: stats(v) for k, v in measured.items()}, warm_calls=dict(provider.calls),
                          ordered_ids_sha256=hashlib.sha256(json.dumps(ids).encode()).hexdigest())
             if isinstance(provider, Live):
@@ -265,7 +324,11 @@ async def run(args):
         if client:
             await client.aclose()
     phase["database_bytes"] = args.db.stat().st_size
-    report[args.phase] = phase
+    phase["disk"] = disk_usage(args.db)
+    if args.phase == "upgrade":
+        phase["source_disk"] = disk_usage(args.upgrade_from)
+    label = args.upgrade_label if args.phase == "upgrade" and args.upgrade_label else args.phase
+    report[label] = phase
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(args.phase, phase.get("warm", {}), phase["first_query_ms"], flush=True)
@@ -274,9 +337,12 @@ async def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--framework-root", type=Path, required=True)
-    parser.add_argument("--phase", choices=("build", "restart", "live", "upgrade"), required=True)
+    parser.add_argument("--phase", choices=("build", "bulk", "restart", "live", "upgrade", "vacuum", "paired_worker"), required=True)
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--upgrade-from", type=Path, help="Baseline DB to copy before measuring its upgrade")
+    parser.add_argument("--upgrade-label", choices=("upgrade_baseline", "upgrade_indexed"),
+                        help="Keep both older schema upgrades in a single report")
+    parser.add_argument("--vacuum-into", type=Path, help="New file to measure post-upgrade compaction")
     parser.add_argument("--vectors", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--blocks", type=int, default=64)

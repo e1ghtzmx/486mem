@@ -1,0 +1,46 @@
+{
+  "rows": 576,
+  "sqlite": "3.53.1",
+  "trials": {
+    "normal": {
+      "tokenizer_ms": 51.96,
+      "posting_write_ms": 2749.7,
+      "transaction_exit_ms": 8083.19,
+      "total_ms": 14775.64,
+      "other_ms": 3890.79,
+      "postings": 32714,
+      "secondary": "lexical_by_event",
+      "occupied_bytes": 5005312,
+      "file_bytes": 5005312
+    },
+    "without_postings_secondary": {
+      "tokenizer_ms": 78.87,
+      "posting_write_ms": 3865.92,
+      "transaction_exit_ms": 11129.91,
+      "total_ms": 20991.52,
+      "other_ms": 5916.82,
+      "postings": 32714,
+      "secondary": null,
+      "occupied_bytes": 2801664,
+      "file_bytes": 2801664
+    }
+  },
+  "index_only_cpu": {
+    "normal": {
+      "samples_ms": [
+        109.38,
+        109.38,
+        125.0
+      ],
+      "median_ms": 109.38
+    },
+    "without_postings_secondary": {
+      "samples_ms": [
+        93.75,
+        78.12,
+        78.12
+      ],
+      "median_ms": 78.12
+    }
+  }
+}

@@ -1,6 +1,7 @@
 """Persistent, scoped events and versioned memory for host applications."""
 
 from contextlib import closing, contextmanager
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
@@ -174,6 +175,27 @@ class MemoryStore:
             return self._event(db, scope.key, event_id)
 
     def record_event(self, scope, *, event_id, kind, occurred_at, text="", related_to=None, metadata=None):
+        event = self._prepare_event(event_id=event_id, kind=kind, occurred_at=occurred_at,
+                                    text=text, related_to=related_to, metadata=metadata)
+        with self._write() as db:
+            return self._insert_event(db, scope.key, *event)
+
+    def record_events(self, scope, events):
+        """Import one ordered batch atomically. Referenced events must precede their users."""
+        prepared = []
+        for raw in events:
+            event, sources, anchor = self._prepare_event(**raw)
+            # A streaming importer can mutate and reuse its metadata for the next event.
+            event['metadata'] = deepcopy(event['metadata'])
+            prepared.append((event, sources, anchor))
+        if not prepared:
+            return []
+        scope_key = scope.key
+        with self._write() as db:
+            return [self._insert_event(db, scope_key, *event) for event in prepared]
+
+    @staticmethod
+    def _prepare_event(*, event_id, kind, occurred_at, text="", related_to=None, metadata=None):
         event_id = _text(event_id, "event_id", 160)
         _enum(kind, EVENT_KINDS, "event kind")
         if not isinstance(text, str) or len(text) > 32768:
@@ -192,23 +214,25 @@ class MemoryStore:
                 raise ValueError("topic_anchor_id cannot have surrounding whitespace")
         event = dict(event_id=event_id, kind=kind, occurred_at=_time(occurred_at), text=text,
                      related_to=related_to, metadata=metadata)
-        with self._write() as db:
-            existing = db.execute("SELECT redacted FROM events WHERE scope = ? AND event_id = ?",
-                                  (scope.key, event_id)).fetchone()
-            if existing:
-                if not existing["redacted"] and self._event(db, scope.key, event_id) == event:
-                    return event
-                raise ValueError("event_id has already been used")
-            for source in (*sources, *(ref for ref in (related_to, topic_anchor) if ref is not None)):
-                if self._event(db, scope.key, source, event["occurred_at"]) is None:
-                    raise ValueError("Event reference is unavailable in this scope")
-            db.execute("INSERT INTO events(scope,event_id,kind,occurred_at,text,related_to,metadata) "
-                       "VALUES(?,?,?,?,?,?,?)",
-                       (scope.key, event_id, kind, event["occurred_at"], text, related_to, _json(metadata)))
-            lexical_index.index_event(db, scope.key, event_id, kind, event["occurred_at"], text)
-            # Only declared use contributes to the graph. Seen candidates may be kept in metadata for audit.
-            db.executemany("INSERT INTO event_sources VALUES(?,?,?)",
-                           ((scope.key, event_id, source) for source in sources))
+        return event, sources, topic_anchor
+
+    def _insert_event(self, db, scope_key, event, sources, topic_anchor):
+        event_id, occurred_at = event['event_id'], event['occurred_at']
+        kind, text, related_to = event['kind'], event['text'], event['related_to']
+        existing = db.execute("SELECT redacted FROM events WHERE scope = ? AND event_id = ?",
+                              (scope_key, event_id)).fetchone()
+        if existing:
+            if not existing["redacted"] and self._event(db, scope_key, event_id) == event:
+                return event
+            raise ValueError("event_id has already been used")
+        for source in (*sources, *(ref for ref in (related_to, topic_anchor) if ref is not None)):
+            if self._event(db, scope_key, source, occurred_at) is None:
+                raise ValueError("Event reference is unavailable in this scope")
+        db.execute("INSERT INTO events(scope,event_id,kind,occurred_at,text,related_to,metadata) "
+                   "VALUES(?,?,?,?,?,?,?)", (scope_key, event_id, kind, occurred_at, text, related_to, _json(event['metadata'])))
+        lexical_index.index_event(db, scope_key, event_id, kind, occurred_at, text)
+        # Only declared use contributes to the graph. Seen candidates may be kept in metadata for audit.
+        db.executemany("INSERT INTO event_sources VALUES(?,?,?)", ((scope_key, event_id, source) for source in sources))
         return event
 
     @staticmethod

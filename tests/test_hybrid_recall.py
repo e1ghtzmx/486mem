@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from memory_framework import HybridRecall, MemoryBridge, MemoryStore, Scope
+from memory_framework.hybrid_cache import load_units
 
 
 RELAY = "We rehearsed the baton handoff before running the full relay."
@@ -91,7 +92,7 @@ class HybridRecallTests(unittest.IsolatedAsyncioTestCase):
         self.record("greeting", "hello")
         await self.search()
         with closing(sqlite3.connect(self.path)) as db:
-            blobs = dict(db.execute("SELECT event_id,vector FROM method_vectors"))
+            blobs = dict(db.execute("SELECT event_id,unit FROM method_units_f64"))
             self.assertEqual(set(blobs), {"relay", "greeting"})
             self.assertIsInstance(blobs["relay"], bytes)
             self.assertIsNone(blobs["greeting"])
@@ -162,7 +163,7 @@ class HybridRecallTests(unittest.IsolatedAsyncioTestCase):
         retrieved = await asyncio.wait_for(pending, 5)
         self.assertEqual(retrieved["ranked"], [])
         with closing(sqlite3.connect(self.path)) as db:
-            self.assertEqual(db.execute("SELECT count(*) FROM method_vectors").fetchone()[0], 0)
+            self.assertEqual(db.execute("SELECT count(*) FROM method_units_f64").fetchone()[0], 0)
 
     async def test_bridge_only_ranks_originals_visible_to_the_turn(self):
         self.record("source", RELAY)
@@ -190,7 +191,7 @@ class HybridRecallTests(unittest.IsolatedAsyncioTestCase):
         async def weight(question, context, task, literal_query, semantic_query, lexical, semantic):
             self.assertEqual([row["id"] for row in semantic], ["relay"])
             with closing(sqlite3.connect(self.path)) as db:
-                self.assertIsNotNone(db.execute("SELECT vector FROM method_vectors WHERE event_id='relay'").fetchone())
+                self.assertIsNotNone(db.execute("SELECT unit FROM method_units_f64 WHERE event_id='relay'").fetchone())
             result = self.store.propose(self.room, {
                 "operation": "forget", "proposal_id": "forget", "base_version": saved["version"],
                 "memory_id": saved["memory_id"], "evidence_ids": ["command"],
@@ -203,7 +204,7 @@ class HybridRecallTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("relay", [row["id"] for row in result["ranked"]])
         self.assertEqual(result["semantic"], [])
         with closing(sqlite3.connect(self.path)) as db:
-            self.assertIsNone(db.execute("SELECT vector FROM method_vectors WHERE event_id='relay'").fetchone())
+            self.assertIsNone(db.execute("SELECT unit FROM method_units_f64 WHERE event_id='relay'").fetchone())
 
     async def test_cold_budget_returns_lexical_then_finishes_the_same_background_index(self):
         self.record("relay", RELAY)
@@ -221,6 +222,54 @@ class HybridRecallTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([r["id"] for r in warm["ranked"]], ["relay"])
         self.assertCountEqual(self.provider.described, [KEYBOARD, RELAY])
 
+    async def test_partial_cold_build_retries_only_the_unfinished_batch(self):
+        for i in range(8):
+            self.record(f"r{i}", RELAY)
+        embed = self.provider.embed
+        batch_sizes = []
+
+        async def fail_second_batch(texts):
+            batch_sizes.append(len(texts))
+            if len(batch_sizes) == 2:
+                raise RuntimeError("interrupted second batch")
+            return await embed(texts)
+
+        self.provider.embed = fail_second_batch
+        with self.assertRaisesRegex(RuntimeError, "interrupted second batch"):
+            await self.search()
+        self.assertEqual(batch_sizes, [4, 4])
+        self.provider.embed = embed
+        self.provider.described.clear()
+        result = await self.search()
+        self.assertEqual(result["indexed"], 8)
+        self.assertEqual(self.provider.described, [RELAY] * 4)
+
+    async def test_forget_between_provider_batches_wins_at_commit(self):
+        for i in range(8):
+            self.record(f"r{i}", RELAY)
+        self.record("command", "forget it", kind="tool_result")
+        memory = self.store.propose(self.room, {
+            "operation": "add", "kind": "fact", "subject": "relay", "predicate": "rehearsed",
+            "value": "handoff", "proposal_id": "save", "evidence_ids": ["r0"],
+        }, event_id="r0", approved=True)
+        embed = self.provider.embed
+        calls = 0
+
+        async def forget_on_second_batch(texts):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                self.store.propose(self.room, {
+                    "operation": "forget", "proposal_id": "delete", "memory_id": memory["memory_id"],
+                    "base_version": memory["version"], "evidence_ids": ["command"],
+                }, event_id="command", approved=True)
+            return await embed(texts)
+
+        self.provider.embed = forget_on_second_batch
+        result = await self.search()
+        self.assertEqual(result["indexed"], 7)
+        self.assertEqual(load_units(self.store, self.room, self.provider.version, ["r0"]), {})
+
     async def test_provider_failure_is_visible_and_does_not_store_a_negative_cache_entry(self):
         self.record("relay", RELAY)
 
@@ -231,4 +280,4 @@ class HybridRecallTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(RuntimeError, "encoder transport unavailable"):
             await self.search()
         with closing(sqlite3.connect(self.path)) as db:
-            self.assertEqual(db.execute("SELECT count(*) FROM method_vectors").fetchone()[0], 0)
+            self.assertEqual(db.execute("SELECT count(*) FROM method_units_f64").fetchone()[0], 0)
