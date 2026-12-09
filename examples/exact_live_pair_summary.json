@@ -1,0 +1,1228 @@
+{
+  "method": "Pair=case and round. Deltas=compact minus indexed, median P50, nearest-rank P95. Marginal percentiles and percentiles of paired differences are distinct.",
+  "marginal_by_variant": {
+    "indexed": {
+      "total": {
+        "n": 24,
+        "mean_ms": 7738.083,
+        "p50_ms": 7265.664,
+        "p95_ms": 11181.129,
+        "p95_observation": {
+          "case_id": "anonymous-questions/transfer",
+          "task": "transfer",
+          "round": 2,
+          "position": 1,
+          "variant": "indexed",
+          "total_ms": 11181.129,
+          "components_ms": {
+            "rewrite_request": 2015.936,
+            "query_encoding": 1657.74,
+            "weight_request": 5584.718,
+            "local_remainder": 1922.735
+          },
+          "local_detail_ms": {
+            "provider_prompt_validation_overhead": 0.984,
+            "bridge_and_retrieval": 1921.75
+          },
+          "cpu_ms": 4656.25,
+          "attempts": [
+            {
+              "stage": "live_query",
+              "valid": true,
+              "elapsed_ms": 2015.936,
+              "input_tokens": 436,
+              "output_tokens": 83,
+              "model": "deepseek-flash",
+              "messages_sha256": "c09c56b3a2baf0e769bd71f69a92852fe40c0f1e0fdee113377f3a3dc97bb09e"
+            },
+            {
+              "stage": "live_weight",
+              "valid": true,
+              "elapsed_ms": 5584.718,
+              "input_tokens": 1597,
+              "output_tokens": 171,
+              "model": "deepseek-flash",
+              "messages_sha256": "919eb9b79b8422c20bb213c9909ac499ce33ecc6687ca094289d3813652fd2ec"
+            }
+          ],
+          "fallback": null
+        }
+      },
+      "rewrite_request": {
+        "n": 24,
+        "mean_ms": 1061.369,
+        "p50_ms": 617.442,
+        "p95_ms": 2505.019,
+        "p95_observation": {
+          "case_id": "representative-small-trial/transfer",
+          "task": "transfer",
+          "round": 1,
+          "position": 2,
+          "variant": "indexed"
+        }
+      },
+      "query_encoding": {
+        "n": 24,
+        "mean_ms": 1384.796,
+        "p50_ms": 1351.605,
+        "p95_ms": 1718.032,
+        "p95_observation": {
+          "case_id": "representative-small-trial/transfer",
+          "task": "transfer",
+          "round": 2,
+          "position": 1,
+          "variant": "indexed"
+        }
+      },
+      "weight_request": {
+        "n": 24,
+        "mean_ms": 3404.199,
+        "p50_ms": 2750.212,
+        "p95_ms": 8024.742,
+        "p95_observation": {
+          "case_id": "anonymous-questions/recall",
+          "task": "recall",
+          "round": 2,
+          "position": 2,
+          "variant": "indexed"
+        }
+      },
+      "local_remainder": {
+        "n": 24,
+        "mean_ms": 1887.718,
+        "p50_ms": 1887.327,
+        "p95_ms": 2018.157,
+        "p95_observation": {
+          "case_id": "batch-interruptions-at-boundaries/recall",
+          "task": "recall",
+          "round": 1,
+          "position": 1,
+          "variant": "indexed"
+        }
+      },
+      "rewrite_request_when_called": {
+        "n": 12,
+        "mean_ms": 2122.738,
+        "p50_ms": 2097.898,
+        "p95_ms": 2817.451,
+        "p95_observation": {
+          "case_id": "individual-readback/transfer",
+          "task": "transfer",
+          "round": 1,
+          "position": 2,
+          "variant": "indexed"
+        }
+      }
+    },
+    "compact": {
+      "total": {
+        "n": 24,
+        "mean_ms": 6926.223,
+        "p50_ms": 5875.149,
+        "p95_ms": 10395.959,
+        "p95_observation": {
+          "case_id": "individual-readback/transfer",
+          "task": "transfer",
+          "round": 1,
+          "position": 1,
+          "variant": "compact",
+          "total_ms": 10395.959,
+          "components_ms": {
+            "rewrite_request": 3591.652,
+            "query_encoding": 1462.192,
+            "weight_request": 3415.938,
+            "local_remainder": 1926.178
+          },
+          "local_detail_ms": {
+            "provider_prompt_validation_overhead": 1.165,
+            "bridge_and_retrieval": 1925.012
+          },
+          "cpu_ms": 4671.875,
+          "attempts": [
+            {
+              "stage": "live_query",
+              "valid": true,
+              "elapsed_ms": 3591.652,
+              "input_tokens": 432,
+              "output_tokens": 76,
+              "model": "deepseek-flash",
+              "messages_sha256": "624f3960423c5e3d04318a4267c8e5dc4775dac7d779ac103dc490557b883b39"
+            },
+            {
+              "stage": "live_weight",
+              "valid": true,
+              "elapsed_ms": 3415.938,
+              "input_tokens": 2297,
+              "output_tokens": 215,
+              "model": "deepseek-flash",
+              "messages_sha256": "9617d92b3fb053517b63d9879e28ffd50469dd68892ed618da1ca72704ac0437"
+            }
+          ],
+          "fallback": null
+        }
+      },
+      "rewrite_request": {
+        "n": 24,
+        "mean_ms": 1052.158,
+        "p50_ms": 490.68,
+        "p95_ms": 2835.489,
+        "p95_observation": {
+          "case_id": "batch-interruptions-at-boundaries/transfer",
+          "task": "transfer",
+          "round": 1,
+          "position": 1,
+          "variant": "compact"
+        }
+      },
+      "query_encoding": {
+        "n": 24,
+        "mean_ms": 1379.056,
+        "p50_ms": 1375.515,
+        "p95_ms": 1661.483,
+        "p95_observation": {
+          "case_id": "visible-location/transfer",
+          "task": "transfer",
+          "round": 2,
+          "position": 2,
+          "variant": "compact"
+        }
+      },
+      "weight_request": {
+        "n": 24,
+        "mean_ms": 2572.828,
+        "p50_ms": 2456.276,
+        "p95_ms": 4219.118,
+        "p95_observation": {
+          "case_id": "anonymous-questions/transfer",
+          "task": "transfer",
+          "round": 1,
+          "position": 1,
+          "variant": "compact"
+        }
+      },
+      "local_remainder": {
+        "n": 24,
+        "mean_ms": 1922.18,
+        "p50_ms": 1935.378,
+        "p95_ms": 2042.376,
+        "p95_observation": {
+          "case_id": "anonymous-questions/transfer",
+          "task": "transfer",
+          "round": 1,
+          "position": 1,
+          "variant": "compact"
+        }
+      },
+      "rewrite_request_when_called": {
+        "n": 12,
+        "mean_ms": 2104.316,
+        "p50_ms": 2110.932,
+        "p95_ms": 3591.652,
+        "p95_observation": {
+          "case_id": "individual-readback/transfer",
+          "task": "transfer",
+          "round": 1,
+          "position": 1,
+          "variant": "compact"
+        }
+      }
+    }
+  },
+  "total_p95_pair_by_variant": {
+    "indexed": [
+      {
+        "case_id": "anonymous-questions/transfer",
+        "task": "transfer",
+        "round": 2,
+        "position": 1,
+        "variant": "indexed",
+        "total_ms": 11181.129,
+        "components_ms": {
+          "rewrite_request": 2015.936,
+          "query_encoding": 1657.74,
+          "weight_request": 5584.718,
+          "local_remainder": 1922.735
+        },
+        "local_detail_ms": {
+          "provider_prompt_validation_overhead": 0.984,
+          "bridge_and_retrieval": 1921.75
+        },
+        "cpu_ms": 4656.25,
+        "attempts": [
+          {
+            "stage": "live_query",
+            "valid": true,
+            "elapsed_ms": 2015.936,
+            "input_tokens": 436,
+            "output_tokens": 83,
+            "model": "deepseek-flash",
+            "messages_sha256": "c09c56b3a2baf0e769bd71f69a92852fe40c0f1e0fdee113377f3a3dc97bb09e"
+          },
+          {
+            "stage": "live_weight",
+            "valid": true,
+            "elapsed_ms": 5584.718,
+            "input_tokens": 1597,
+            "output_tokens": 171,
+            "model": "deepseek-flash",
+            "messages_sha256": "919eb9b79b8422c20bb213c9909ac499ce33ecc6687ca094289d3813652fd2ec"
+          }
+        ],
+        "fallback": null
+      },
+      {
+        "case_id": "anonymous-questions/transfer",
+        "task": "transfer",
+        "round": 2,
+        "position": 2,
+        "variant": "compact",
+        "total_ms": 8061.412,
+        "components_ms": {
+          "rewrite_request": 2216.904,
+          "query_encoding": 1531.634,
+          "weight_request": 2338.742,
+          "local_remainder": 1974.131
+        },
+        "local_detail_ms": {
+          "provider_prompt_validation_overhead": 1.099,
+          "bridge_and_retrieval": 1973.033
+        },
+        "cpu_ms": 4406.25,
+        "attempts": [
+          {
+            "stage": "live_query",
+            "valid": true,
+            "elapsed_ms": 2216.904,
+            "input_tokens": 436,
+            "output_tokens": 75,
+            "model": "deepseek-flash",
+            "messages_sha256": "c09c56b3a2baf0e769bd71f69a92852fe40c0f1e0fdee113377f3a3dc97bb09e"
+          },
+          {
+            "stage": "live_weight",
+            "valid": true,
+            "elapsed_ms": 2338.742,
+            "input_tokens": 2333,
+            "output_tokens": 190,
+            "model": "deepseek-flash",
+            "messages_sha256": "9efd78805a37d2c80ea4311ef87889987cb18ed6312fa4cf207e9ecdbd992c88"
+          }
+        ],
+        "fallback": null
+      }
+    ],
+    "compact": [
+      {
+        "case_id": "individual-readback/transfer",
+        "task": "transfer",
+        "round": 1,
+        "position": 2,
+        "variant": "indexed",
+        "total_ms": 8623.408,
+        "components_ms": {
+          "rewrite_request": 2817.451,
+          "query_encoding": 1266.389,
+          "weight_request": 2763.376,
+          "local_remainder": 1776.192
+        },
+        "local_detail_ms": {
+          "provider_prompt_validation_overhead": 1.116,
+          "bridge_and_retrieval": 1775.077
+        },
+        "cpu_ms": 3953.125,
+        "attempts": [
+          {
+            "stage": "live_query",
+            "valid": true,
+            "elapsed_ms": 2817.451,
+            "input_tokens": 432,
+            "output_tokens": 74,
+            "model": "deepseek-flash",
+            "messages_sha256": "624f3960423c5e3d04318a4267c8e5dc4775dac7d779ac103dc490557b883b39"
+          },
+          {
+            "stage": "live_weight",
+            "valid": true,
+            "elapsed_ms": 2763.376,
+            "input_tokens": 2293,
+            "output_tokens": 223,
+            "model": "deepseek-flash",
+            "messages_sha256": "b4d380b2a219efae6af217f9e3c19cba67fdda9e27c9489933803af1c106ac8a"
+          }
+        ],
+        "fallback": null
+      },
+      {
+        "case_id": "individual-readback/transfer",
+        "task": "transfer",
+        "round": 1,
+        "position": 1,
+        "variant": "compact",
+        "total_ms": 10395.959,
+        "components_ms": {
+          "rewrite_request": 3591.652,
+          "query_encoding": 1462.192,
+          "weight_request": 3415.938,
+          "local_remainder": 1926.178
+        },
+        "local_detail_ms": {
+          "provider_prompt_validation_overhead": 1.165,
+          "bridge_and_retrieval": 1925.012
+        },
+        "cpu_ms": 4671.875,
+        "attempts": [
+          {
+            "stage": "live_query",
+            "valid": true,
+            "elapsed_ms": 3591.652,
+            "input_tokens": 432,
+            "output_tokens": 76,
+            "model": "deepseek-flash",
+            "messages_sha256": "624f3960423c5e3d04318a4267c8e5dc4775dac7d779ac103dc490557b883b39"
+          },
+          {
+            "stage": "live_weight",
+            "valid": true,
+            "elapsed_ms": 3415.938,
+            "input_tokens": 2297,
+            "output_tokens": 215,
+            "model": "deepseek-flash",
+            "messages_sha256": "9617d92b3fb053517b63d9879e28ffd50469dd68892ed618da1ca72704ac0437"
+          }
+        ],
+        "fallback": null
+      }
+    ]
+  },
+  "groups": {
+    "all": {
+      "n": 24,
+      "tasks": {
+        "recall": 12,
+        "transfer": 12
+      },
+      "compact_first": 12,
+      "compact_second": 12,
+      "cases_with_both_orders": 12,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 24,
+          "mean_ms": -811.86,
+          "p50_ms": -648.608,
+          "p95_ms": 1500.699
+        },
+        "rewrite_request": {
+          "n": 24,
+          "mean_ms": -9.211,
+          "p50_ms": 0.0,
+          "p95_ms": 621.104
+        },
+        "query_encoding": {
+          "n": 24,
+          "mean_ms": -5.74,
+          "p50_ms": 4.955,
+          "p95_ms": 168.115
+        },
+        "weight_request": {
+          "n": 24,
+          "mean_ms": -831.371,
+          "p50_ms": -370.263,
+          "p95_ms": 811.395
+        },
+        "local_remainder": {
+          "n": 24,
+          "mean_ms": 34.462,
+          "p50_ms": 58.669,
+          "p95_ms": 177.988
+        }
+      }
+    },
+    "task_recall": {
+      "n": 12,
+      "tasks": {
+        "recall": 12
+      },
+      "compact_first": 6,
+      "compact_second": 6,
+      "cases_with_both_orders": 6,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 12,
+          "mean_ms": -1022.202,
+          "p50_ms": -692.39,
+          "p95_ms": 212.897
+        },
+        "rewrite_request": {
+          "n": 12,
+          "mean_ms": 0,
+          "p50_ms": 0.0,
+          "p95_ms": 0
+        },
+        "query_encoding": {
+          "n": 12,
+          "mean_ms": 19.398,
+          "p50_ms": 69.245,
+          "p95_ms": 129.671
+        },
+        "weight_request": {
+          "n": 12,
+          "mean_ms": -1011.717,
+          "p50_ms": -664.514,
+          "p95_ms": 227.816
+        },
+        "local_remainder": {
+          "n": 12,
+          "mean_ms": -29.883,
+          "p50_ms": 37.422,
+          "p95_ms": 140.94
+        }
+      }
+    },
+    "task_transfer": {
+      "n": 12,
+      "tasks": {
+        "transfer": 12
+      },
+      "compact_first": 6,
+      "compact_second": 6,
+      "cases_with_both_orders": 6,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 12,
+          "mean_ms": -601.519,
+          "p50_ms": -62.587,
+          "p95_ms": 1772.551
+        },
+        "rewrite_request": {
+          "n": 12,
+          "mean_ms": -18.422,
+          "p50_ms": 127.572,
+          "p95_ms": 774.201
+        },
+        "query_encoding": {
+          "n": 12,
+          "mean_ms": -30.878,
+          "p50_ms": -66.029,
+          "p95_ms": 195.803
+        },
+        "weight_request": {
+          "n": 12,
+          "mean_ms": -651.025,
+          "p50_ms": 164.771,
+          "p95_ms": 1912.621
+        },
+        "local_remainder": {
+          "n": 12,
+          "mean_ms": 98.807,
+          "p50_ms": 119.403,
+          "p95_ms": 193.894
+        }
+      }
+    },
+    "compact_position_1": {
+      "n": 12,
+      "tasks": {
+        "transfer": 6,
+        "recall": 6
+      },
+      "compact_first": 12,
+      "compact_second": 0,
+      "cases_with_both_orders": 0,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 12,
+          "mean_ms": -289.477,
+          "p50_ms": -54.408,
+          "p95_ms": 1772.551
+        },
+        "rewrite_request": {
+          "n": 12,
+          "mean_ms": 20.531,
+          "p50_ms": 0.0,
+          "p95_ms": 774.201
+        },
+        "query_encoding": {
+          "n": 12,
+          "mean_ms": 40.134,
+          "p50_ms": 77.301,
+          "p95_ms": 195.803
+        },
+        "weight_request": {
+          "n": 12,
+          "mean_ms": -439.957,
+          "p50_ms": 170.885,
+          "p95_ms": 1912.621
+        },
+        "local_remainder": {
+          "n": 12,
+          "mean_ms": 89.815,
+          "p50_ms": 88.355,
+          "p95_ms": 193.894
+        }
+      }
+    },
+    "compact_position_2": {
+      "n": 12,
+      "tasks": {
+        "recall": 6,
+        "transfer": 6
+      },
+      "compact_first": 0,
+      "compact_second": 12,
+      "cases_with_both_orders": 0,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 12,
+          "mean_ms": -1334.244,
+          "p50_ms": -739.028,
+          "p95_ms": 212.897
+        },
+        "rewrite_request": {
+          "n": 12,
+          "mean_ms": -38.952,
+          "p50_ms": 0.0,
+          "p95_ms": 382.748
+        },
+        "query_encoding": {
+          "n": 12,
+          "mean_ms": -51.614,
+          "p50_ms": -44.707,
+          "p95_ms": 119.375
+        },
+        "weight_request": {
+          "n": 12,
+          "mean_ms": -1222.785,
+          "p50_ms": -583.072,
+          "p95_ms": 227.816
+        },
+        "local_remainder": {
+          "n": 12,
+          "mean_ms": -20.892,
+          "p50_ms": 44.049,
+          "p95_ms": 177.988
+        }
+      }
+    },
+    "no_retry": {
+      "n": 23,
+      "tasks": {
+        "recall": 12,
+        "transfer": 11
+      },
+      "compact_first": 12,
+      "compact_second": 11,
+      "cases_with_both_orders": 11,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 23,
+          "mean_ms": -525.875,
+          "p50_ms": -642.441,
+          "p95_ms": 1500.699
+        },
+        "rewrite_request": {
+          "n": 23,
+          "mean_ms": -26.253,
+          "p50_ms": 0,
+          "p95_ms": 621.104
+        },
+        "query_encoding": {
+          "n": 23,
+          "mean_ms": -2.49,
+          "p50_ms": 21.315,
+          "p95_ms": 168.115
+        },
+        "weight_request": {
+          "n": 23,
+          "mean_ms": -531.497,
+          "p50_ms": -179.688,
+          "p95_ms": 811.395
+        },
+        "local_remainder": {
+          "n": 23,
+          "mean_ms": 34.364,
+          "p50_ms": 62.666,
+          "p95_ms": 177.988
+        }
+      }
+    },
+    "only_indexed_retried": {
+      "n": 0,
+      "tasks": {},
+      "compact_first": 0,
+      "compact_second": 0,
+      "cases_with_both_orders": 0,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 0
+        },
+        "rewrite_request": {
+          "n": 0
+        },
+        "query_encoding": {
+          "n": 0
+        },
+        "weight_request": {
+          "n": 0
+        },
+        "local_remainder": {
+          "n": 0
+        }
+      }
+    },
+    "only_compact_retried": {
+      "n": 1,
+      "tasks": {
+        "transfer": 1
+      },
+      "compact_first": 0,
+      "compact_second": 1,
+      "cases_with_both_orders": 0,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 1,
+          "mean_ms": -7389.516,
+          "p50_ms": -7389.516,
+          "p95_ms": -7389.516
+        },
+        "rewrite_request": {
+          "n": 1,
+          "mean_ms": 382.748,
+          "p50_ms": 382.748,
+          "p95_ms": 382.748
+        },
+        "query_encoding": {
+          "n": 1,
+          "mean_ms": -80.491,
+          "p50_ms": -80.491,
+          "p95_ms": -80.491
+        },
+        "weight_request": {
+          "n": 1,
+          "mean_ms": -7728.474,
+          "p50_ms": -7728.474,
+          "p95_ms": -7728.474
+        },
+        "local_remainder": {
+          "n": 1,
+          "mean_ms": 36.702,
+          "p50_ms": 36.702,
+          "p95_ms": 36.702
+        }
+      }
+    },
+    "both_retried": {
+      "n": 0,
+      "tasks": {},
+      "compact_first": 0,
+      "compact_second": 0,
+      "cases_with_both_orders": 0,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 0
+        },
+        "rewrite_request": {
+          "n": 0
+        },
+        "query_encoding": {
+          "n": 0
+        },
+        "weight_request": {
+          "n": 0
+        },
+        "local_remainder": {
+          "n": 0
+        }
+      }
+    },
+    "same_query": {
+      "n": 12,
+      "tasks": {
+        "recall": 12
+      },
+      "compact_first": 6,
+      "compact_second": 6,
+      "cases_with_both_orders": 6,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 12,
+          "mean_ms": -1022.202,
+          "p50_ms": -692.39,
+          "p95_ms": 212.897
+        },
+        "rewrite_request": {
+          "n": 12,
+          "mean_ms": 0,
+          "p50_ms": 0.0,
+          "p95_ms": 0
+        },
+        "query_encoding": {
+          "n": 12,
+          "mean_ms": 19.398,
+          "p50_ms": 69.245,
+          "p95_ms": 129.671
+        },
+        "weight_request": {
+          "n": 12,
+          "mean_ms": -1011.717,
+          "p50_ms": -664.514,
+          "p95_ms": 227.816
+        },
+        "local_remainder": {
+          "n": 12,
+          "mean_ms": -29.883,
+          "p50_ms": 37.422,
+          "p95_ms": 140.94
+        }
+      }
+    },
+    "same_candidate_ids": {
+      "n": 17,
+      "tasks": {
+        "recall": 12,
+        "transfer": 5
+      },
+      "compact_first": 10,
+      "compact_second": 7,
+      "cases_with_both_orders": 7,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 17,
+          "mean_ms": -524.764,
+          "p50_ms": -642.441,
+          "p95_ms": 1772.551
+        },
+        "rewrite_request": {
+          "n": 17,
+          "mean_ms": 73.187,
+          "p50_ms": 0,
+          "p95_ms": 774.201
+        },
+        "query_encoding": {
+          "n": 17,
+          "mean_ms": 10.907,
+          "p50_ms": 68.419,
+          "p95_ms": 195.803
+        },
+        "weight_request": {
+          "n": 17,
+          "mean_ms": -625.077,
+          "p50_ms": -560.838,
+          "p95_ms": 811.395
+        },
+        "local_remainder": {
+          "n": 17,
+          "mean_ms": 16.22,
+          "p50_ms": 54.672,
+          "p95_ms": 193.894
+        }
+      }
+    },
+    "same_query_and_candidate_ids": {
+      "n": 12,
+      "tasks": {
+        "recall": 12
+      },
+      "compact_first": 6,
+      "compact_second": 6,
+      "cases_with_both_orders": 6,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 12,
+          "mean_ms": -1022.202,
+          "p50_ms": -692.39,
+          "p95_ms": 212.897
+        },
+        "rewrite_request": {
+          "n": 12,
+          "mean_ms": 0,
+          "p50_ms": 0.0,
+          "p95_ms": 0
+        },
+        "query_encoding": {
+          "n": 12,
+          "mean_ms": 19.398,
+          "p50_ms": 69.245,
+          "p95_ms": 129.671
+        },
+        "weight_request": {
+          "n": 12,
+          "mean_ms": -1011.717,
+          "p50_ms": -664.514,
+          "p95_ms": 227.816
+        },
+        "local_remainder": {
+          "n": 12,
+          "mean_ms": -29.883,
+          "p50_ms": 37.422,
+          "p95_ms": 140.94
+        }
+      }
+    },
+    "same_query_and_scored_candidates": {
+      "n": 12,
+      "tasks": {
+        "recall": 12
+      },
+      "compact_first": 6,
+      "compact_second": 6,
+      "cases_with_both_orders": 6,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 12,
+          "mean_ms": -1022.202,
+          "p50_ms": -692.39,
+          "p95_ms": 212.897
+        },
+        "rewrite_request": {
+          "n": 12,
+          "mean_ms": 0,
+          "p50_ms": 0.0,
+          "p95_ms": 0
+        },
+        "query_encoding": {
+          "n": 12,
+          "mean_ms": 19.398,
+          "p50_ms": 69.245,
+          "p95_ms": 129.671
+        },
+        "weight_request": {
+          "n": 12,
+          "mean_ms": -1011.717,
+          "p50_ms": -664.514,
+          "p95_ms": 227.816
+        },
+        "local_remainder": {
+          "n": 12,
+          "mean_ms": -29.883,
+          "p50_ms": 37.422,
+          "p95_ms": 140.94
+        }
+      }
+    },
+    "same_returned_ids": {
+      "n": 17,
+      "tasks": {
+        "recall": 12,
+        "transfer": 5
+      },
+      "compact_first": 10,
+      "compact_second": 7,
+      "cases_with_both_orders": 7,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 17,
+          "mean_ms": -524.764,
+          "p50_ms": -642.441,
+          "p95_ms": 1772.551
+        },
+        "rewrite_request": {
+          "n": 17,
+          "mean_ms": 73.187,
+          "p50_ms": 0,
+          "p95_ms": 774.201
+        },
+        "query_encoding": {
+          "n": 17,
+          "mean_ms": 10.907,
+          "p50_ms": 68.419,
+          "p95_ms": 195.803
+        },
+        "weight_request": {
+          "n": 17,
+          "mean_ms": -625.077,
+          "p50_ms": -560.838,
+          "p95_ms": 811.395
+        },
+        "local_remainder": {
+          "n": 17,
+          "mean_ms": 16.22,
+          "p50_ms": 54.672,
+          "p95_ms": 193.894
+        }
+      }
+    },
+    "same_query_and_scored_candidates_no_retry": {
+      "n": 12,
+      "tasks": {
+        "recall": 12
+      },
+      "compact_first": 6,
+      "compact_second": 6,
+      "cases_with_both_orders": 6,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 12,
+          "mean_ms": -1022.202,
+          "p50_ms": -692.39,
+          "p95_ms": 212.897
+        },
+        "rewrite_request": {
+          "n": 12,
+          "mean_ms": 0,
+          "p50_ms": 0.0,
+          "p95_ms": 0
+        },
+        "query_encoding": {
+          "n": 12,
+          "mean_ms": 19.398,
+          "p50_ms": 69.245,
+          "p95_ms": 129.671
+        },
+        "weight_request": {
+          "n": 12,
+          "mean_ms": -1011.717,
+          "p50_ms": -664.514,
+          "p95_ms": 227.816
+        },
+        "local_remainder": {
+          "n": 12,
+          "mean_ms": -29.883,
+          "p50_ms": 37.422,
+          "p95_ms": 140.94
+        }
+      }
+    },
+    "same_query_scored_candidates_and_first_model_inputs_no_retry": {
+      "n": 12,
+      "tasks": {
+        "recall": 12
+      },
+      "compact_first": 6,
+      "compact_second": 6,
+      "cases_with_both_orders": 6,
+      "compact_minus_indexed": {
+        "total": {
+          "n": 12,
+          "mean_ms": -1022.202,
+          "p50_ms": -692.39,
+          "p95_ms": 212.897
+        },
+        "rewrite_request": {
+          "n": 12,
+          "mean_ms": 0,
+          "p50_ms": 0.0,
+          "p95_ms": 0
+        },
+        "query_encoding": {
+          "n": 12,
+          "mean_ms": 19.398,
+          "p50_ms": 69.245,
+          "p95_ms": 129.671
+        },
+        "weight_request": {
+          "n": 12,
+          "mean_ms": -1011.717,
+          "p50_ms": -664.514,
+          "p95_ms": 227.816
+        },
+        "local_remainder": {
+          "n": 12,
+          "mean_ms": -29.883,
+          "p50_ms": 37.422,
+          "p95_ms": 140.94
+        }
+      }
+    }
+  },
+  "paired_when_both_called": {
+    "rewrite_request": {
+      "n": 12,
+      "mean_ms": -18.422,
+      "p50_ms": 127.572,
+      "p95_ms": 774.201
+    }
+  },
+  "whole_request_retries": {
+    "failed_whole_requests": 0,
+    "slots_with_whole_request_retry": 0,
+    "all_observed_traces_excluding_warmups": {
+      "indexed": {
+        "worker_requests": 24,
+        "model_requests": 36,
+        "stages": {
+          "live_weight": 24,
+          "live_query": 12
+        },
+        "invalid_model_responses": 0,
+        "worker_fallbacks": 0,
+        "input_tokens": 50779,
+        "output_tokens": 5714
+      },
+      "compact": {
+        "worker_requests": 24,
+        "model_requests": 37,
+        "stages": {
+          "live_weight": 25,
+          "live_query": 12
+        },
+        "invalid_model_responses": 1,
+        "worker_fallbacks": 0,
+        "input_tokens": 53042,
+        "output_tokens": 6225
+      }
+    }
+  },
+  "max_abs_component_sum_residual_ms": 0.001,
+  "case_snapshots": [
+    {
+      "case_id": "anonymous-questions/transfer",
+      "task": "transfer",
+      "round": 1,
+      "position": 1,
+      "variant": "compact",
+      "total_ms": 9575.08,
+      "components_ms": {
+        "rewrite_request": 1773.055,
+        "query_encoding": 1540.532,
+        "weight_request": 4219.118,
+        "local_remainder": 2042.376
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.913,
+        "bridge_and_retrieval": 2041.463
+      },
+      "cpu_ms": 4421.875,
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 1773.055,
+          "input_tokens": 436,
+          "output_tokens": 93,
+          "model": "deepseek-flash",
+          "messages_sha256": "c09c56b3a2baf0e769bd71f69a92852fe40c0f1e0fdee113377f3a3dc97bb09e"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 4219.118,
+          "input_tokens": 1607,
+          "output_tokens": 307,
+          "model": "deepseek-flash",
+          "messages_sha256": "c483c5f50dbac88698302a1edef52f32dc9ae228aeb19c192806f57f6113e821"
+        }
+      ],
+      "fallback": null
+    },
+    {
+      "case_id": "anonymous-questions/transfer",
+      "task": "transfer",
+      "round": 1,
+      "position": 2,
+      "variant": "indexed",
+      "total_ms": 8089.748,
+      "components_ms": {
+        "rewrite_request": 2504.021,
+        "query_encoding": 1373.274,
+        "weight_request": 2306.497,
+        "local_remainder": 1905.956
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.151,
+        "bridge_and_retrieval": 1904.805
+      },
+      "cpu_ms": 4234.375,
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2504.021,
+          "input_tokens": 436,
+          "output_tokens": 72,
+          "model": "deepseek-flash",
+          "messages_sha256": "c09c56b3a2baf0e769bd71f69a92852fe40c0f1e0fdee113377f3a3dc97bb09e"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2306.497,
+          "input_tokens": 2330,
+          "output_tokens": 225,
+          "model": "deepseek-flash",
+          "messages_sha256": "f744b41f2b522bda1d74932b3a3d52b74249a671dc45484e7f330da000965f74"
+        }
+      ],
+      "fallback": null
+    },
+    {
+      "case_id": "anonymous-questions/transfer",
+      "task": "transfer",
+      "round": 2,
+      "position": 1,
+      "variant": "indexed",
+      "total_ms": 11181.129,
+      "components_ms": {
+        "rewrite_request": 2015.936,
+        "query_encoding": 1657.74,
+        "weight_request": 5584.718,
+        "local_remainder": 1922.735
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.984,
+        "bridge_and_retrieval": 1921.75
+      },
+      "cpu_ms": 4656.25,
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2015.936,
+          "input_tokens": 436,
+          "output_tokens": 83,
+          "model": "deepseek-flash",
+          "messages_sha256": "c09c56b3a2baf0e769bd71f69a92852fe40c0f1e0fdee113377f3a3dc97bb09e"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 5584.718,
+          "input_tokens": 1597,
+          "output_tokens": 171,
+          "model": "deepseek-flash",
+          "messages_sha256": "919eb9b79b8422c20bb213c9909ac499ce33ecc6687ca094289d3813652fd2ec"
+        }
+      ],
+      "fallback": null
+    },
+    {
+      "case_id": "anonymous-questions/transfer",
+      "task": "transfer",
+      "round": 2,
+      "position": 2,
+      "variant": "compact",
+      "total_ms": 8061.412,
+      "components_ms": {
+        "rewrite_request": 2216.904,
+        "query_encoding": 1531.634,
+        "weight_request": 2338.742,
+        "local_remainder": 1974.131
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.099,
+        "bridge_and_retrieval": 1973.033
+      },
+      "cpu_ms": 4406.25,
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2216.904,
+          "input_tokens": 436,
+          "output_tokens": 75,
+          "model": "deepseek-flash",
+          "messages_sha256": "c09c56b3a2baf0e769bd71f69a92852fe40c0f1e0fdee113377f3a3dc97bb09e"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2338.742,
+          "input_tokens": 2333,
+          "output_tokens": 190,
+          "model": "deepseek-flash",
+          "messages_sha256": "9efd78805a37d2c80ea4311ef87889987cb18ed6312fa4cf207e9ecdbd992c88"
+        }
+      ],
+      "fallback": null
+    }
+  ]
+}
