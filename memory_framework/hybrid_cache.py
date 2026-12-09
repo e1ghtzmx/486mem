@@ -76,6 +76,10 @@ def _adopt_legacy(db, scope_key):
 
 def load_units(store, scope, version, ids):
     with closing(store._connect()) as db, db:
+        # Large BLOBs live on overflow pages. SQLite can read those pages
+        # directly without a process cache or retaining vectors between turns.
+        if len(ids) >= 128:
+            db.execute("PRAGMA mmap_size=67108864")
         db.execute("BEGIN")
         if not _has_table(db, "method_units_f64") or _has_legacy(db, scope.key):
             # Release the read snapshot before competing for the write lock.

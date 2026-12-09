@@ -2,6 +2,7 @@
 
 from collections import Counter
 from heapq import nsmallest
+from itertools import islice
 import json
 import math
 from operator import mul
@@ -159,17 +160,47 @@ def rank_neighbors(anchor_vector, records, vectors, *, limit=NEIGHBOR_LIMIT):
     return sorted(neighbors, key=lambda row: (-row["similarity"], row["id"]))[:limit]
 
 
+def _matrix_candidates(np, query_unit, items, limit):
+    query = np.asarray(query_unit, dtype=np.float64)
+    # Keep the temporary matrix around 2 MiB even for a large archive.
+    block_rows = max(1, 262144 // len(query))
+    # For unit inputs sum(abs(q_i * u_i)) <= 1 up to normalization rounding.
+    # Allow for both approximate dot products at the boundary and the final
+    # rounded fsum reference. Candidates outside this band cannot enter top-k.
+    margin = 16 * len(query) * math.ulp(1.0)
+    while batch := list(islice(items, block_rows)):
+        if len(batch) <= limit:
+            yield from batch
+            continue
+        matrix = np.asarray([unit for _, unit in batch], dtype=np.float64)
+        # A row-wise contraction avoids starting a BLAS thread pool per block.
+        scores = np.einsum("ij,j->i", matrix, query, optimize=False)
+        threshold = np.partition(scores, len(scores) - limit)[-limit]
+        for index in np.flatnonzero(scores >= threshold - margin):
+            yield batch[index]
+
+
 def rank_units(query_unit, units, omit, limit):
-    """Exact cosine over every eligible method, retaining just the best IDs."""
-    def scores():
+    """Rank unit vectors using the original fsum score and event-ID tie break."""
+    def eligible():
         for key, unit in units.items():
             if unit is None or key == omit:
                 continue
             if len(unit) != len(query_unit):
                 raise ValueError("Embeddings must share one dimension")
-            yield -math.fsum(map(mul, query_unit, unit)), key
+            yield key, unit
 
-    return [{"id": key, "similarity": -score} for score, key in nsmallest(limit, scores())]
+    items = eligible()
+    if 0 < limit < len(units) and len(units) * len(query_unit) >= 65536:
+        try:
+            import numpy as np
+        except ModuleNotFoundError as exc:
+            if exc.name != "numpy":
+                raise
+        else:
+            items = _matrix_candidates(np, query_unit, items, limit)
+    scores = ((-math.fsum(map(mul, query_unit, unit)), key) for key, unit in items)
+    return [{"id": key, "similarity": -score} for score, key in nsmallest(limit, scores)]
 
 
 WEIGHT_OPTIONS = (0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0)
