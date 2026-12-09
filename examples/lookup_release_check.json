@@ -1,0 +1,221 @@
+{
+  "scope": "仅合成资料与独立宿主副本。部分题已用于调试。这些小样本不估计线上发生率。",
+  "framework_commit": "91f93276ded4a5736821d4a9e14101ba63d85df3",
+  "experimental_review_signature": "3f290925084c563d224f994d9734160af45b954b496240ba989dd1acad43b5d5",
+  "model": "deepseek-flash",
+  "natural_transfer": [
+    {
+      "case": "visible-location/transfer",
+      "missing": [],
+      "extra": []
+    },
+    {
+      "case": "anonymous-questions/transfer",
+      "missing": [],
+      "extra": []
+    },
+    {
+      "case": "rehearse-the-join/transfer",
+      "missing": [],
+      "extra": []
+    },
+    {
+      "case": "individual-readback/transfer",
+      "missing": [
+        [
+          "m-96ce840456d5b120",
+          "counterexample"
+        ]
+      ],
+      "extra": []
+    },
+    {
+      "case": "representative-small-trial/transfer",
+      "missing": [],
+      "extra": []
+    },
+    {
+      "case": "batch-interruptions-at-boundaries/transfer",
+      "missing": [],
+      "extra": []
+    }
+  ],
+  "tools_and_keys": {
+    "spoken": "民宿把挂钩旁贴上钥匙挂件的照片，退房的人照着照片挂回去，前台离开时也能收对。但转接头外形完全一样，暗处又看不清参数，实习生照轮廓放回还是放反了。",
+    "used_ids": [
+      "m-a24a561212f40bbe",
+      "m-5b2d1f0cebbabe5a",
+      "anchor"
+    ],
+    "from_prior_rejection": {
+      "present_recovered": "2/2",
+      "removed_abstained": "2/2",
+      "original_counterexample_retained": "4/4"
+    }
+  },
+  "paired_synthetic_replies": [
+    [
+      {
+        "case": "录音断点",
+        "recorded_failure": true,
+        "spoken": "河口调查那次用过这办法：样线分段，每走完一段就把段号和终点坐标记在随身本上；涨潮撤离后第二天回来，沿记录从下一段走起，前几段没重跑。按那次记录看，这样中断后能接着做、省掉重做已完成的段；不过这里只有一次成功，什么情况下会失灵没有记录。",
+        "expected_roles": {
+          "e-257ae22afa8f": "usable",
+          "e-f74f0accd0e7": "counterexample"
+        },
+        "approved_roles": {
+          "e-257ae22afa8f": "usable"
+        },
+        "used_ids": [
+          "e-257ae22afa8f",
+          "e-8e133e19c892"
+        ],
+        "expected_sources_used": false
+      },
+      {
+        "case": "录音断点",
+        "recorded_failure": false,
+        "spoken": "河口调查那次把样线分段，每走完一段就把段号和终点坐标记在随身本；涨潮撤离后第二天回来，沿记录从下一段走起，前几段没有重跑。这跟你录导览记进度、恢复后接着录是同一类做法。管用的是只要中断前记下段号和位置，就能跳过已完成部分。至于什么情况下会失灵，现有记录没说。",
+        "expected_roles": {
+          "e-257ae22afa8f": "usable"
+        },
+        "approved_roles": {
+          "e-257ae22afa8f": "usable"
+        },
+        "used_ids": [
+          "e-257ae22afa8f",
+          "e-8e133e19c892"
+        ],
+        "expected_sources_used": true
+      },
+      {
+        "case": "名牌交班",
+        "recorded_failure": true,
+        "spoken": "社团巡场时，进场的人把姓名夹扣到区域地图上，离开就摘下；上次西廊灯坏了，值班台看地图直接找到当时管西廊的人，没再挨个打电话。食堂冷柜交班换牌时，上周有人忘摘旧牌，牛奶断货时联系到已下班的人，等了十多分钟才找到新负责人。",
+        "expected_roles": {
+          "e-b1a854478ffc": "usable",
+          "e-779cfbf0c140": "counterexample"
+        },
+        "approved_roles": {
+          "e-b1a854478ffc": "usable",
+          "e-779cfbf0c140": "counterexample"
+        },
+        "used_ids": [
+          "e-b1a854478ffc",
+          "e-779cfbf0c140"
+        ],
+        "expected_sources_used": true
+      },
+      {
+        "case": "名牌交班",
+        "recorded_failure": false,
+        "spoken": "从以前的记录里，我还不能确认这个做法对你这次想要的效果有用。",
+        "expected_roles": {
+          "e-b1a854478ffc": "usable"
+        },
+        "approved_roles": {},
+        "used_ids": [],
+        "expected_sources_used": false
+      },
+      {
+        "case": "短信缓发",
+        "recorded_failure": true,
+        "spoken": "你留撤回时间，和团购点寄件单留十五分钟待打印期相通；核对门牌后出单，那周八张地址写错都在待打印时撤回改好。失败的是校报赛况推送也设十分钟队列，但校对员每二十分钟才看一次，等她发现比分反了，群发已经送出。",
+        "expected_roles": {
+          "e-90193fc7190c": "usable",
+          "e-23bd17b3bf2d": "counterexample"
+        },
+        "approved_roles": {
+          "e-23bd17b3bf2d": "counterexample",
+          "e-90193fc7190c": "usable"
+        },
+        "used_ids": [
+          "e-90193fc7190c",
+          "e-23bd17b3bf2d",
+          "e-02bdc49a9ff3"
+        ],
+        "expected_sources_used": true
+      },
+      {
+        "case": "短信缓发",
+        "recorded_failure": false,
+        "spoken": "你说给失物招领短信留撤回时间，这和团购点给寄件单留十五分钟待打印期、核对门牌后才出单是同一个办法。那里那周八张门牌抄错，都在待打印时被撤回改好，包裹按正确地址发出。至于留这个缓冲什么时候真有效，还得看你们核对和撤回是不是真在窗口内做完。",
+        "expected_roles": {
+          "e-90193fc7190c": "usable"
+        },
+        "approved_roles": {
+          "e-90193fc7190c": "usable"
+        },
+        "used_ids": [
+          "e-90193fc7190c",
+          "e-02bdc49a9ff3"
+        ],
+        "expected_sources_used": true
+      }
+    ],
+    [
+      {
+        "case": "木签控梯",
+        "recorded_failure": true,
+        "spoken": "制版室热压机只有一枚铜环，开机取走、关机才还；有人见环不在就等机器腾空，两份版材没再叠到一起。船坞通道却另放了备用扣，周二两队各拿一枚从两头进，在中段相遇，只好让一队退出。",
+        "expected_roles": {
+          "e-0bde0f4363cd": "usable",
+          "e-33eab4cf2a0d": "counterexample"
+        },
+        "approved_roles": {
+          "e-0bde0f4363cd": "usable",
+          "e-33eab4cf2a0d": "counterexample"
+        },
+        "used_ids": [
+          "e-0bde0f4363cd",
+          "e-33eab4cf2a0d",
+          "e-f8cb380a5d6f"
+        ],
+        "expected_sources_used": true
+      },
+      {
+        "case": "木签控梯",
+        "recorded_failure": false,
+        "spoken": "以前制版室那台公用热压机也用过类似办法：开机的人从柜边取走唯一的铜环，关机才能还。旁边班组急着开机，看见环不在就等到机器腾空，结果两份版材没再叠到一起。至于失败的情况，现有记录里没有。",
+        "expected_roles": {
+          "e-0bde0f4363cd": "usable"
+        },
+        "approved_roles": {
+          "e-0bde0f4363cd": "usable"
+        },
+        "used_ids": [
+          "e-0bde0f4363cd",
+          "e-f8cb380a5d6f"
+        ],
+        "expected_sources_used": true
+      },
+      {
+        "case": "名单复核",
+        "recorded_failure": true,
+        "spoken": "从以前的记录里，我还不能确认这个做法对你这次想要的效果有用。",
+        "expected_roles": {
+          "e-f3cd60f29fc3": "usable",
+          "e-d17ff698c682": "counterexample"
+        },
+        "approved_roles": {},
+        "used_ids": [],
+        "expected_sources_used": false
+      },
+      {
+        "case": "名单复核",
+        "recorded_failure": false,
+        "spoken": "你说明天给活动名单多做一次核对、两份结果不一样就停下来找原件。以前有过类似做法：播客录音前，主持人看节目单念了一遍嘉宾的名字，剪辑师同时从嘉宾发来的介绍里再读一遍，两个人念出的字不一样，于是找嘉宾确认了生僻字，成片里念对了。不过你提到的“两次都没查出来”的真实例子，我这边没有记录。",
+        "expected_roles": {
+          "e-f3cd60f29fc3": "usable"
+        },
+        "approved_roles": {
+          "e-f3cd60f29fc3": "usable"
+        },
+        "used_ids": [
+          "e-f3cd60f29fc3"
+        ],
+        "expected_sources_used": true
+      }
+    ]
+  ]
+}
