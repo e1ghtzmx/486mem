@@ -508,7 +508,9 @@ class MemoryBridge:
     async def acall_tool(self, scope, event_id, name, arguments, *, retriever=None, task="recall",
                          context="", kinds=None, index_wait=None, for_review=False, anchor_event_id=None,
                          on_route=None):
-        """Async host entry. A configured retriever ranks open-ended dialogue evidence."""
+        """Async host entry. for_review='direct' supplies scoped lanes to a host's evidence judge."""
+        if type(for_review) is not bool and for_review != "direct":
+            raise ValueError("for_review must be a boolean or 'direct'")
         hybrid_evidence = (retriever is not None and name == "memory_recall" and isinstance(arguments, dict)
                            and arguments.get("intent") == "evidence"
                            and (arguments.get("query") or anchor_event_id or task == "transfer")
@@ -533,7 +535,7 @@ class MemoryBridge:
             self.store, scope, event["text"], task=task, context=context or event["text"], literal_query=query,
             limit=arguments.get("limit", 8), as_of=as_of, known_at=cutoff, since=arguments.get("since"),
             exclude_event_id=event_id, kinds=kinds, index_wait=index_wait, anchor_event_id=anchor_event_id,
-            on_route=on_route,
+            on_route=on_route, **({"candidates_only": True} if for_review == "direct" else {}),
         )
         selected = result["review_candidates"] if for_review else result["ranked"]
         ids = [r["id"] for r in selected[:arguments.get("limit", 8)]]

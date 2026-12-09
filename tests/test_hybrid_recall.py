@@ -87,6 +87,25 @@ class HybridRecallTests(unittest.IsolatedAsyncioTestCase):
         words = await self.search()
         self.assertEqual([r["id"] for r in words["ranked"]], ["keyboard"])
 
+    async def test_direct_review_returns_independent_candidates_without_marking_them_seen(self):
+        self.record("relay", RELAY)
+        self.record("keyboard", KEYBOARD)
+        self.record("other", KEYBOARD, scope=Scope("test", "guide", "unrelated", "room"))
+        self.record("future", RELAY, at="2020-05-01T12:00:00Z")
+        self.record("question", "Have we tried this keyboard change?", at=NOW)
+        routed = []
+        bridge = MemoryBridge(self.store)
+        sources = await bridge.acall_tool(self.room, "question", "memory_recall", {
+            "intent": "evidence", "query": "keyboard", "limit": 16}, retriever=self.engine,
+            for_review="direct", task="transfer", on_route=routed.append)
+        self.assertEqual([row["event_id"] for row in sources], ["keyboard", "relay"])
+        self.assertEqual(routed, [])
+        self.assertEqual(self.provider.routes, [])
+        result = await self.search(candidates_only=True, as_of=NOW, exclude_event_id="question")
+        self.assertNotIn("lexical_weight", result)
+        self.assertNotIn("ranked", result)
+        self.assertEqual([row["id"] for row in result["review_candidates"]], ["keyboard", "relay"])
+
     async def test_reopening_reuses_vectors_and_negative_cache_without_saving_model_text(self):
         self.record("relay", RELAY)
         self.record("greeting", "hello")

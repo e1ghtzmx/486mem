@@ -2,6 +2,7 @@
 
 import asyncio
 from datetime import datetime, timezone
+from itertools import zip_longest
 import logging
 import math
 
@@ -74,11 +75,13 @@ class HybridRecall:
     async def search(self, store, scope, question, *, task, literal_query, context="", semantic_query=None,
                      limit=8, route_limit=8, as_of=None, known_at=None, exclude_event_id=None,
                      kinds=None, since=None, for_initiative=False, index_wait=None, anchor_event_id=None,
-                     on_route=None):
+                     on_route=None, candidates_only=False):
         """Rank originals; result roles and evidence must still be checked before use.
 
         index_wait is an optional host latency budget in seconds for cold indexing.
         In that case coverage is explicit and the scoped background build may continue.
+        candidates_only returns the two recall lanes and a bounded review pool.
+        No weighting model sees the originals in this mode.
         """
         if task not in ("recall", "transfer") or not isinstance(question, str) or not question.strip():
             raise ValueError("Expected a question and a recall or transfer task")
@@ -159,6 +162,16 @@ class HybridRecall:
             return tuple([dict(r, text=current[r["id"]]) for r in lane if r["id"] in current] for lane in lanes)
 
         lexical, semantic = await refresh(lexical, semantic)
+        coverage = {"semantic_query": semantic_query, "eligible": len(visible), "indexed": len(cached),
+                    "complete": not missing}
+        if candidates_only:
+            pool = {}
+            for pair in zip_longest(lexical, semantic):
+                for row in pair:
+                    if row is not None:
+                        pool.setdefault(row["id"], {"id": row["id"], "text": row["text"]})
+            return {**coverage, "lexical": lexical, "semantic": semantic,
+                    "review_candidates": list(pool.values())[:16]}
         if lexical and semantic:
             if on_route is not None:
                 on_route(list(dict.fromkeys(r["id"] for r in [*lexical, *semantic])))
@@ -172,7 +185,5 @@ class HybridRecall:
         union = {}
         for row in [*fused, *lexical, *semantic]:
             union.setdefault(row["id"], {"id": row["id"], "text": row["text"]})
-        return {"ranked": fused[:limit], "review_candidates": list(union.values())[:16],
-                "lexical": lexical, "semantic": semantic, "lexical_weight": weight,
-                "semantic_query": semantic_query, "eligible": len(visible), "indexed": len(cached),
-                "complete": not missing}
+        return {**coverage, "ranked": fused[:limit], "review_candidates": list(union.values())[:16],
+                "lexical": lexical, "semantic": semantic, "lexical_weight": weight}
