@@ -1,0 +1,2422 @@
+{
+  "metadata": {
+    "indexed": {
+      "variant": "indexed",
+      "revision": "f5ee0db",
+      "archive_rows": 3072,
+      "stored_events": 3084,
+      "fixture_digest": "10efd688395f38affaaacda4f7d598f162db83f8623833c6d1031c3c22562e19",
+      "text_model": "deepseek-flash",
+      "embedding_model": "jinaai/jina-embeddings-v5-text-nano-retrieval@ac5d898c8d382b17167c33e5c8af644a3519b47d (int8 ONNX)"
+    },
+    "compact": {
+      "variant": "compact",
+      "revision": "fd860ff",
+      "archive_rows": 3072,
+      "stored_events": 3084,
+      "fixture_digest": "10efd688395f38affaaacda4f7d598f162db83f8623833c6d1031c3c22562e19",
+      "text_model": "deepseek-flash",
+      "embedding_model": "jinaai/jina-embeddings-v5-text-nano-retrieval@ac5d898c8d382b17167c33e5c8af644a3519b47d (int8 ONNX)"
+    }
+  },
+  "warmups": [
+    {
+      "total_ms": 7094.586,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1308.18,
+        "weight_request": 3770.911,
+        "local_remainder": 2015.496
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 4.281,
+        "bridge_and_retrieval": 2011.215
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 3770.911,
+          "input_tokens": 1438,
+          "output_tokens": 128,
+          "model": "deepseek-flash",
+          "messages_sha256": "23107e8db8d7b9ac565f6cb94a02318ed94785a8be2967a300b0bb3120c2e6b1"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "6432576f5b21d6db406557feec3fa3a7b76641c700ae76852457eb0686268fc6",
+      "semantic_query_sha256": "6432576f5b21d6db406557feec3fa3a7b76641c700ae76852457eb0686268fc6",
+      "lexical_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "lexical_candidates_sha256": "00b5e96588c7b1d1396e106d5665d7337dcda2d56519fa36e44d2898ef22b8c1",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "semantic_candidates_sha256": "0dea51588d64e88c55dcf42d82ab1c5047b2cf6eee1d8a7ea07f0705ddf5f2d7",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "visible-location/recall",
+      "task": "recall",
+      "cpu_ms": 5015.625,
+      "error": null,
+      "returned_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "round": 0,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 7572.449,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1303.141,
+        "weight_request": 4250.071,
+        "local_remainder": 2019.237
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 3.998,
+        "bridge_and_retrieval": 2015.239
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 4250.071,
+          "input_tokens": 1438,
+          "output_tokens": 304,
+          "model": "deepseek-flash",
+          "messages_sha256": "23107e8db8d7b9ac565f6cb94a02318ed94785a8be2967a300b0bb3120c2e6b1"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "6432576f5b21d6db406557feec3fa3a7b76641c700ae76852457eb0686268fc6",
+      "semantic_query_sha256": "6432576f5b21d6db406557feec3fa3a7b76641c700ae76852457eb0686268fc6",
+      "lexical_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "lexical_candidates_sha256": "00b5e96588c7b1d1396e106d5665d7337dcda2d56519fa36e44d2898ef22b8c1",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "semantic_candidates_sha256": "0dea51588d64e88c55dcf42d82ab1c5047b2cf6eee1d8a7ea07f0705ddf5f2d7",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "visible-location/recall",
+      "task": "recall",
+      "cpu_ms": 5312.5,
+      "error": null,
+      "returned_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "round": 0,
+      "position": 2,
+      "request_attempt": 1
+    }
+  ],
+  "failed_requests": [],
+  "samples": [
+    {
+      "total_ms": 6061.612,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1366.722,
+        "weight_request": 2774.236,
+        "local_remainder": 1920.655
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.899,
+        "bridge_and_retrieval": 1919.756
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2774.236,
+          "input_tokens": 1438,
+          "output_tokens": 129,
+          "model": "deepseek-flash",
+          "messages_sha256": "23107e8db8d7b9ac565f6cb94a02318ed94785a8be2967a300b0bb3120c2e6b1"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "6432576f5b21d6db406557feec3fa3a7b76641c700ae76852457eb0686268fc6",
+      "semantic_query_sha256": "6432576f5b21d6db406557feec3fa3a7b76641c700ae76852457eb0686268fc6",
+      "lexical_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "lexical_candidates_sha256": "00b5e96588c7b1d1396e106d5665d7337dcda2d56519fa36e44d2898ef22b8c1",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "semantic_candidates_sha256": "0dea51588d64e88c55dcf42d82ab1c5047b2cf6eee1d8a7ea07f0705ddf5f2d7",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "visible-location/recall",
+      "task": "recall",
+      "cpu_ms": 3921.875,
+      "error": null,
+      "returned_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "round": 1,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5476.49,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1288.712,
+        "weight_request": 2213.398,
+        "local_remainder": 1974.38
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.93,
+        "bridge_and_retrieval": 1973.451
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2213.398,
+          "input_tokens": 1438,
+          "output_tokens": 129,
+          "model": "deepseek-flash",
+          "messages_sha256": "23107e8db8d7b9ac565f6cb94a02318ed94785a8be2967a300b0bb3120c2e6b1"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "6432576f5b21d6db406557feec3fa3a7b76641c700ae76852457eb0686268fc6",
+      "semantic_query_sha256": "6432576f5b21d6db406557feec3fa3a7b76641c700ae76852457eb0686268fc6",
+      "lexical_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "lexical_candidates_sha256": "00b5e96588c7b1d1396e106d5665d7337dcda2d56519fa36e44d2898ef22b8c1",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "semantic_candidates_sha256": "0dea51588d64e88c55dcf42d82ab1c5047b2cf6eee1d8a7ea07f0705ddf5f2d7",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "visible-location/recall",
+      "task": "recall",
+      "cpu_ms": 3984.375,
+      "error": null,
+      "returned_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "round": 1,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 8472.325,
+      "components_ms": {
+        "rewrite_request": 1944.059,
+        "query_encoding": 1448.112,
+        "weight_request": 3080.235,
+        "local_remainder": 1999.919
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.107,
+        "bridge_and_retrieval": 1998.812
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 1944.059,
+          "input_tokens": 440,
+          "output_tokens": 74,
+          "model": "deepseek-flash",
+          "messages_sha256": "5aedd6299cec2733d7af74e0845607e12d2a1463f57756d954cb9080fb3015b4"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 3080.235,
+          "input_tokens": 2136,
+          "output_tokens": 226,
+          "model": "deepseek-flash",
+          "messages_sha256": "0f850f3fff3287b7ac62c011e32df16e2cdd809a1d083eafcc55e9e0a4d3643e"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "ea43f6445ca13fcb85059beb67b8e64d9f73a0089c8b7370d82d3eed34220749",
+      "semantic_query_sha256": "32df1e5f53c1fd6d91278ace2d09ff9a1ba9821ff06aa27a3ebfc1a25f467a56",
+      "lexical_ids_sha256": "bad89fb0cef9f692c4312c096754a42e2a84dfa0a62975f2cf3339e8e0a7aa7d",
+      "lexical_candidates_sha256": "74ae9ce1a66c1e36a8ad2f9298092fa5ab74fd0ecc2f0e0280a37a0820036ee0",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "ebed0c899dd6fd4398804b68d0ba7fdfec285295ce7e26f3c5a34c1a6c4d0689",
+      "semantic_candidates_sha256": "246065d09a341e4f8fb177d5f1d2811f0c64da6f989c2b8b1bef57e8bbc892dd",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "visible-location/transfer",
+      "task": "transfer",
+      "cpu_ms": 4515.625,
+      "error": null,
+      "returned_ids_sha256": "d7f28b73b479b0686f32f3382693ddb6c37fe2b8c9d77815ae2d3f546aceaf6d",
+      "round": 1,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 7906.296,
+      "components_ms": {
+        "rewrite_request": 2156.733,
+        "query_encoding": 1514.575,
+        "weight_request": 2348.697,
+        "local_remainder": 1886.291
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.108,
+        "bridge_and_retrieval": 1885.183
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2156.733,
+          "input_tokens": 440,
+          "output_tokens": 80,
+          "model": "deepseek-flash",
+          "messages_sha256": "5aedd6299cec2733d7af74e0845607e12d2a1463f57756d954cb9080fb3015b4"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2348.697,
+          "input_tokens": 2311,
+          "output_tokens": 209,
+          "model": "deepseek-flash",
+          "messages_sha256": "d866c918bfa6b8b03342bce715eff4bd3f38bae8fdc3941d19ce0d22f4d5aba0"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "ea43f6445ca13fcb85059beb67b8e64d9f73a0089c8b7370d82d3eed34220749",
+      "semantic_query_sha256": "6a223f28a88759f9441a2e6a02bc5a2f19dca41ae230be00a348c677ecb403f6",
+      "lexical_ids_sha256": "bad89fb0cef9f692c4312c096754a42e2a84dfa0a62975f2cf3339e8e0a7aa7d",
+      "lexical_candidates_sha256": "74ae9ce1a66c1e36a8ad2f9298092fa5ab74fd0ecc2f0e0280a37a0820036ee0",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "semantic_candidates_sha256": "784d206a17c3b80ee824233d41a175497abcb9f6fc3f27d064ca74ca8c6a0746",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "visible-location/transfer",
+      "task": "transfer",
+      "cpu_ms": 4609.375,
+      "error": null,
+      "returned_ids_sha256": "48df0532ae1277c467c1fdf4c3a173363283bd6dc4394d7dd1238d50c90faec7",
+      "round": 1,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5830.669,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1091.652,
+        "weight_request": 2864.326,
+        "local_remainder": 1874.692
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.824,
+        "bridge_and_retrieval": 1873.868
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2864.326,
+          "input_tokens": 2301,
+          "output_tokens": 242,
+          "model": "deepseek-flash",
+          "messages_sha256": "0ab5691477adc76c6921fdfd14231e7d1f60ea653128e5e04a0bb375eb3d3c39"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 1.0,
+      "literal_sha256": "28dc839a5153c42272a4da025fd8c8147a8113c1ee4f0e0320b354ee5e2d0b42",
+      "semantic_query_sha256": "28dc839a5153c42272a4da025fd8c8147a8113c1ee4f0e0320b354ee5e2d0b42",
+      "lexical_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "lexical_candidates_sha256": "26241326ec513eca3140ffc356b2b24371b011ac2fd1f32884eece72df7fa3bf",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "semantic_candidates_sha256": "e3c640aef29f52bd222142634b15db17432bce40984049a2b190e85a7e4bdbb6",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "anonymous-questions/recall",
+      "task": "recall",
+      "cpu_ms": 3812.5,
+      "error": null,
+      "returned_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "round": 1,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5111.997,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 876.712,
+        "weight_request": 2921.866,
+        "local_remainder": 1313.419
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.603,
+        "bridge_and_retrieval": 1312.816
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2921.866,
+          "input_tokens": 2301,
+          "output_tokens": 220,
+          "model": "deepseek-flash",
+          "messages_sha256": "0ab5691477adc76c6921fdfd14231e7d1f60ea653128e5e04a0bb375eb3d3c39"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.75,
+      "literal_sha256": "28dc839a5153c42272a4da025fd8c8147a8113c1ee4f0e0320b354ee5e2d0b42",
+      "semantic_query_sha256": "28dc839a5153c42272a4da025fd8c8147a8113c1ee4f0e0320b354ee5e2d0b42",
+      "lexical_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "lexical_candidates_sha256": "26241326ec513eca3140ffc356b2b24371b011ac2fd1f32884eece72df7fa3bf",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "semantic_candidates_sha256": "e3c640aef29f52bd222142634b15db17432bce40984049a2b190e85a7e4bdbb6",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "anonymous-questions/recall",
+      "task": "recall",
+      "cpu_ms": 2953.125,
+      "error": null,
+      "returned_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "round": 1,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 9575.08,
+      "components_ms": {
+        "rewrite_request": 1773.055,
+        "query_encoding": 1540.532,
+        "weight_request": 4219.118,
+        "local_remainder": 2042.376
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.913,
+        "bridge_and_retrieval": 2041.463
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 1773.055,
+          "input_tokens": 436,
+          "output_tokens": 93,
+          "model": "deepseek-flash",
+          "messages_sha256": "c09c56b3a2baf0e769bd71f69a92852fe40c0f1e0fdee113377f3a3dc97bb09e"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 4219.118,
+          "input_tokens": 1607,
+          "output_tokens": 307,
+          "model": "deepseek-flash",
+          "messages_sha256": "c483c5f50dbac88698302a1edef52f32dc9ae228aeb19c192806f57f6113e821"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "8ed0c3e4503c6f79c1ac236a6d94e7b11e810a7b0c91581636aee64884361a98",
+      "semantic_query_sha256": "323f54ecc9590b7d9e4f470dc8b6ecf575368b0c65485cec1680b5414fa34bc3",
+      "lexical_ids_sha256": "da74c6efb4f8125d419e7ef65be8187d25dc27b94ce148abef2dd17e996e7352",
+      "lexical_candidates_sha256": "3a6d9e429ba3bedc5cfe45a801ae8296c93dd55f22da4bfacd029a4372c189ae",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "da74c6efb4f8125d419e7ef65be8187d25dc27b94ce148abef2dd17e996e7352",
+      "semantic_candidates_sha256": "a463c6e40acc6ca6b373f451c42b17d98f701e50a2eec75de4f1c87c21668243",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "anonymous-questions/transfer",
+      "task": "transfer",
+      "cpu_ms": 4421.875,
+      "error": null,
+      "returned_ids_sha256": "da74c6efb4f8125d419e7ef65be8187d25dc27b94ce148abef2dd17e996e7352",
+      "round": 1,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 8089.748,
+      "components_ms": {
+        "rewrite_request": 2504.021,
+        "query_encoding": 1373.274,
+        "weight_request": 2306.497,
+        "local_remainder": 1905.956
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.151,
+        "bridge_and_retrieval": 1904.805
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2504.021,
+          "input_tokens": 436,
+          "output_tokens": 72,
+          "model": "deepseek-flash",
+          "messages_sha256": "c09c56b3a2baf0e769bd71f69a92852fe40c0f1e0fdee113377f3a3dc97bb09e"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2306.497,
+          "input_tokens": 2330,
+          "output_tokens": 225,
+          "model": "deepseek-flash",
+          "messages_sha256": "f744b41f2b522bda1d74932b3a3d52b74249a671dc45484e7f330da000965f74"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.0,
+      "literal_sha256": "8ed0c3e4503c6f79c1ac236a6d94e7b11e810a7b0c91581636aee64884361a98",
+      "semantic_query_sha256": "33ace2ad9b566b2557f4520a6f9f48d56afa91b6fe72bee7fee3640d8d11cefc",
+      "lexical_ids_sha256": "da74c6efb4f8125d419e7ef65be8187d25dc27b94ce148abef2dd17e996e7352",
+      "lexical_candidates_sha256": "3a6d9e429ba3bedc5cfe45a801ae8296c93dd55f22da4bfacd029a4372c189ae",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "semantic_candidates_sha256": "01e272af6a35a96e7172cf34fb325a83da6d056e7fcbba9cc8c0ff948b8d2275",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "anonymous-questions/transfer",
+      "task": "transfer",
+      "cpu_ms": 4234.375,
+      "error": null,
+      "returned_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "round": 1,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 6238.346,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1170.559,
+        "weight_request": 3085.082,
+        "local_remainder": 1982.705
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.795,
+        "bridge_and_retrieval": 1981.91
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 3085.082,
+          "input_tokens": 1618,
+          "output_tokens": 306,
+          "model": "deepseek-flash",
+          "messages_sha256": "ca5db9c9ee46bcc252646749928cea80af488b32a0774c89464ea466fd3289f7"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "195ba5616184773c3090960fd24fce7498ca73150657b220ac7d599dfd873793",
+      "semantic_query_sha256": "195ba5616184773c3090960fd24fce7498ca73150657b220ac7d599dfd873793",
+      "lexical_ids_sha256": "251777a8c52210995b6d96bc5b146fc4b886073756100e14a12a8d5fc5333f11",
+      "lexical_candidates_sha256": "ba11344bb060ffaf2bc99de533be223745a8c17d9116ba23b71b4c9db460cd49",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "251777a8c52210995b6d96bc5b146fc4b886073756100e14a12a8d5fc5333f11",
+      "semantic_candidates_sha256": "ee517e12b46014f1a211530398bcb6c6852baed0e967179c49c62a64593d3641",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "rehearse-the-join/recall",
+      "task": "recall",
+      "cpu_ms": 3953.125,
+      "error": null,
+      "returned_ids_sha256": "251777a8c52210995b6d96bc5b146fc4b886073756100e14a12a8d5fc5333f11",
+      "round": 1,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5478.962,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1191.874,
+        "weight_request": 2419.929,
+        "local_remainder": 1867.158
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.823,
+        "bridge_and_retrieval": 1866.335
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2419.929,
+          "input_tokens": 1618,
+          "output_tokens": 320,
+          "model": "deepseek-flash",
+          "messages_sha256": "ca5db9c9ee46bcc252646749928cea80af488b32a0774c89464ea466fd3289f7"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "195ba5616184773c3090960fd24fce7498ca73150657b220ac7d599dfd873793",
+      "semantic_query_sha256": "195ba5616184773c3090960fd24fce7498ca73150657b220ac7d599dfd873793",
+      "lexical_ids_sha256": "251777a8c52210995b6d96bc5b146fc4b886073756100e14a12a8d5fc5333f11",
+      "lexical_candidates_sha256": "ba11344bb060ffaf2bc99de533be223745a8c17d9116ba23b71b4c9db460cd49",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "251777a8c52210995b6d96bc5b146fc4b886073756100e14a12a8d5fc5333f11",
+      "semantic_candidates_sha256": "ee517e12b46014f1a211530398bcb6c6852baed0e967179c49c62a64593d3641",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "rehearse-the-join/recall",
+      "task": "recall",
+      "cpu_ms": 3968.75,
+      "error": null,
+      "returned_ids_sha256": "251777a8c52210995b6d96bc5b146fc4b886073756100e14a12a8d5fc5333f11",
+      "round": 1,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 8805.495,
+      "components_ms": {
+        "rewrite_request": 2253.848,
+        "query_encoding": 1504.603,
+        "weight_request": 3111.109,
+        "local_remainder": 1935.936
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.411,
+        "bridge_and_retrieval": 1934.525
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2253.848,
+          "input_tokens": 440,
+          "output_tokens": 86,
+          "model": "deepseek-flash",
+          "messages_sha256": "4ef8e359ee50a2929e988c544aed1048c41eae092c78f041eb2919c2fbaf4d74"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 3111.109,
+          "input_tokens": 2115,
+          "output_tokens": 245,
+          "model": "deepseek-flash",
+          "messages_sha256": "5832af983e7e91e5deb1a9e1453e80aa57e56073871a28461aef4bbf89e71682"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.0,
+      "literal_sha256": "1a880f4384dc40d1988886d0f0274f000d647dde40497a7f634b9afa3d1ed22f",
+      "semantic_query_sha256": "e2e89fdd1c76bf6a736c45634ca8c748e771d94eea38535df8477ecce0af5ca7",
+      "lexical_ids_sha256": "15e87b12be622c427c1b222fa3b791551af23418d715aa1afc15e23235550a3a",
+      "lexical_candidates_sha256": "b264408877327607f29ba623e3d86babb56cfacb1379ac196d485874649139cc",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "5cf8a8f4ab7716273f39a0ec3596e54d2a0bd4f9b3b44e3305e5a963d7232056",
+      "semantic_candidates_sha256": "1cce93756ecfb72a8184a0cdcb0aa417ee5131c178b02d788068607d7956e83a",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "rehearse-the-join/transfer",
+      "task": "transfer",
+      "cpu_ms": 4468.75,
+      "error": null,
+      "returned_ids_sha256": "5cf8a8f4ab7716273f39a0ec3596e54d2a0bd4f9b3b44e3305e5a963d7232056",
+      "round": 1,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 7774.662,
+      "components_ms": {
+        "rewrite_request": 1959.084,
+        "query_encoding": 1336.488,
+        "weight_request": 2737.047,
+        "local_remainder": 1742.042
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.063,
+        "bridge_and_retrieval": 1740.98
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 1959.084,
+          "input_tokens": 440,
+          "output_tokens": 80,
+          "model": "deepseek-flash",
+          "messages_sha256": "4ef8e359ee50a2929e988c544aed1048c41eae092c78f041eb2919c2fbaf4d74"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2737.047,
+          "input_tokens": 2109,
+          "output_tokens": 180,
+          "model": "deepseek-flash",
+          "messages_sha256": "3f4eb1ad5dd3f6a6d02b4dfe67d51c4387dab14fe989e659367a3047f347b7a5"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.1,
+      "literal_sha256": "1a880f4384dc40d1988886d0f0274f000d647dde40497a7f634b9afa3d1ed22f",
+      "semantic_query_sha256": "98fff692632f05dc7e006b27d08ccd4337fa3da4cd4090086f79f2a0cdcf7c11",
+      "lexical_ids_sha256": "15e87b12be622c427c1b222fa3b791551af23418d715aa1afc15e23235550a3a",
+      "lexical_candidates_sha256": "b264408877327607f29ba623e3d86babb56cfacb1379ac196d485874649139cc",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "5cf8a8f4ab7716273f39a0ec3596e54d2a0bd4f9b3b44e3305e5a963d7232056",
+      "semantic_candidates_sha256": "df50968ed098ed6cad27872c607e92e63e6717ac35090ffd8a0ac88ec4dc2e0a",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "rehearse-the-join/transfer",
+      "task": "transfer",
+      "cpu_ms": 4078.125,
+      "error": null,
+      "returned_ids_sha256": "5cf8a8f4ab7716273f39a0ec3596e54d2a0bd4f9b3b44e3305e5a963d7232056",
+      "round": 1,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 6395.318,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1139.694,
+        "weight_request": 3391.291,
+        "local_remainder": 1864.333
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.852,
+        "bridge_and_retrieval": 1863.48
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 3391.291,
+          "input_tokens": 2140,
+          "output_tokens": 287,
+          "model": "deepseek-flash",
+          "messages_sha256": "2af38db8e9d31b5bc4a9e36058f48fc6e2ceb559511defc63773aedd693aca6c"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.75,
+      "literal_sha256": "154ca7a5c2c5064b84891a601710029e58da2c330870a50dd4b80391b97df3c0",
+      "semantic_query_sha256": "154ca7a5c2c5064b84891a601710029e58da2c330870a50dd4b80391b97df3c0",
+      "lexical_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "lexical_candidates_sha256": "65ab1ba8b09c6c245ad47184f2c4c925f0ebb0db96688f2dc13e07cc0ac21b0a",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "09b4e93d535774f50dc1e5f5cdf631db6f35d61b84406e104aad8c886e66a48c",
+      "semantic_candidates_sha256": "24cf11208fad3e4ab7374874ab30b4a01d4ab34871fe53c8d75480f8b5281f5d",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "individual-readback/recall",
+      "task": "recall",
+      "cpu_ms": 3828.125,
+      "error": null,
+      "returned_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "round": 1,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5431.289,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1213.018,
+        "weight_request": 2414.246,
+        "local_remainder": 1804.025
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.931,
+        "bridge_and_retrieval": 1803.094
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2414.246,
+          "input_tokens": 2140,
+          "output_tokens": 285,
+          "model": "deepseek-flash",
+          "messages_sha256": "2af38db8e9d31b5bc4a9e36058f48fc6e2ceb559511defc63773aedd693aca6c"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.75,
+      "literal_sha256": "154ca7a5c2c5064b84891a601710029e58da2c330870a50dd4b80391b97df3c0",
+      "semantic_query_sha256": "154ca7a5c2c5064b84891a601710029e58da2c330870a50dd4b80391b97df3c0",
+      "lexical_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "lexical_candidates_sha256": "65ab1ba8b09c6c245ad47184f2c4c925f0ebb0db96688f2dc13e07cc0ac21b0a",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "09b4e93d535774f50dc1e5f5cdf631db6f35d61b84406e104aad8c886e66a48c",
+      "semantic_candidates_sha256": "24cf11208fad3e4ab7374874ab30b4a01d4ab34871fe53c8d75480f8b5281f5d",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "individual-readback/recall",
+      "task": "recall",
+      "cpu_ms": 3593.75,
+      "error": null,
+      "returned_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "round": 1,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 10395.959,
+      "components_ms": {
+        "rewrite_request": 3591.652,
+        "query_encoding": 1462.192,
+        "weight_request": 3415.938,
+        "local_remainder": 1926.178
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.165,
+        "bridge_and_retrieval": 1925.012
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 3591.652,
+          "input_tokens": 432,
+          "output_tokens": 76,
+          "model": "deepseek-flash",
+          "messages_sha256": "624f3960423c5e3d04318a4267c8e5dc4775dac7d779ac103dc490557b883b39"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 3415.938,
+          "input_tokens": 2297,
+          "output_tokens": 215,
+          "model": "deepseek-flash",
+          "messages_sha256": "9617d92b3fb053517b63d9879e28ffd50469dd68892ed618da1ca72704ac0437"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "1a15107adee1a00d08a6c9fa6ab25a27e8044753a0429cbf42cf7bdd35ff8811",
+      "semantic_query_sha256": "1065a2173165b4532879fbe851c52c0aa7402d686fc931e95a9909492b117cda",
+      "lexical_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "lexical_candidates_sha256": "3e88c31c6cba0f0f36811f9992a67d4fb8b9493340c7c341d8b1ae186b261a22",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "0ba55ab5b931d04c13c4ad3cdb6d103d14f6b8e97b64bc8521e1c0095f95dc4a",
+      "semantic_candidates_sha256": "3696e5cec2252efb336345d195b68a3eecdcfb27e1dc9c02e5468339185f9ab0",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "individual-readback/transfer",
+      "task": "transfer",
+      "cpu_ms": 4671.875,
+      "error": null,
+      "returned_ids_sha256": "100bd185c591c102c7bb24aea254ce23b7e73d2d8406eb769804e38e78e75d1c",
+      "round": 1,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 8623.408,
+      "components_ms": {
+        "rewrite_request": 2817.451,
+        "query_encoding": 1266.389,
+        "weight_request": 2763.376,
+        "local_remainder": 1776.192
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.116,
+        "bridge_and_retrieval": 1775.077
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2817.451,
+          "input_tokens": 432,
+          "output_tokens": 74,
+          "model": "deepseek-flash",
+          "messages_sha256": "624f3960423c5e3d04318a4267c8e5dc4775dac7d779ac103dc490557b883b39"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2763.376,
+          "input_tokens": 2293,
+          "output_tokens": 223,
+          "model": "deepseek-flash",
+          "messages_sha256": "b4d380b2a219efae6af217f9e3c19cba67fdda9e27c9489933803af1c106ac8a"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "1a15107adee1a00d08a6c9fa6ab25a27e8044753a0429cbf42cf7bdd35ff8811",
+      "semantic_query_sha256": "e8701c0b11b02d3992543ca084258e1a7bb31e41c14c6fee777512e59b61295a",
+      "lexical_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "lexical_candidates_sha256": "3e88c31c6cba0f0f36811f9992a67d4fb8b9493340c7c341d8b1ae186b261a22",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "0ba55ab5b931d04c13c4ad3cdb6d103d14f6b8e97b64bc8521e1c0095f95dc4a",
+      "semantic_candidates_sha256": "670d663bcb71287e456d640b84ace105b441300a96fee812dd84469ee3c4f30e",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "individual-readback/transfer",
+      "task": "transfer",
+      "cpu_ms": 3953.125,
+      "error": null,
+      "returned_ids_sha256": "100bd185c591c102c7bb24aea254ce23b7e73d2d8406eb769804e38e78e75d1c",
+      "round": 1,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5720.646,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1159.973,
+        "weight_request": 2672.311,
+        "local_remainder": 1888.362
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.878,
+        "bridge_and_retrieval": 1887.484
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2672.311,
+          "input_tokens": 1525,
+          "output_tokens": 153,
+          "model": "deepseek-flash",
+          "messages_sha256": "d2dc7d924de755938e85de535306856015a2f807f5a4a30c27d43200872cbbe0"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "caac70eb9677cd36716d2d373956a30187dbadd5de34a9e839349e204f9ac501",
+      "semantic_query_sha256": "caac70eb9677cd36716d2d373956a30187dbadd5de34a9e839349e204f9ac501",
+      "lexical_ids_sha256": "1fe5bd83dfd43e11a10953c313338f6101a11a7cf743f79c79050a444fc9da4b",
+      "lexical_candidates_sha256": "6c015187d152ef0f1d2d7f8e2213a4aba2756de23bddfcd91988fc51369a2ba8",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "1fe5bd83dfd43e11a10953c313338f6101a11a7cf743f79c79050a444fc9da4b",
+      "semantic_candidates_sha256": "2973cbe71139b7e0ddf84ba95e5b34e0ee9a0c6cc69c96a782fc95e05b75445d",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "representative-small-trial/recall",
+      "task": "recall",
+      "cpu_ms": 3937.5,
+      "error": null,
+      "returned_ids_sha256": "1fe5bd83dfd43e11a10953c313338f6101a11a7cf743f79c79050a444fc9da4b",
+      "round": 1,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5781.497,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1279.348,
+        "weight_request": 2492.623,
+        "local_remainder": 2009.526
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.043,
+        "bridge_and_retrieval": 2008.482
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2492.623,
+          "input_tokens": 1525,
+          "output_tokens": 165,
+          "model": "deepseek-flash",
+          "messages_sha256": "d2dc7d924de755938e85de535306856015a2f807f5a4a30c27d43200872cbbe0"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "caac70eb9677cd36716d2d373956a30187dbadd5de34a9e839349e204f9ac501",
+      "semantic_query_sha256": "caac70eb9677cd36716d2d373956a30187dbadd5de34a9e839349e204f9ac501",
+      "lexical_ids_sha256": "1fe5bd83dfd43e11a10953c313338f6101a11a7cf743f79c79050a444fc9da4b",
+      "lexical_candidates_sha256": "6c015187d152ef0f1d2d7f8e2213a4aba2756de23bddfcd91988fc51369a2ba8",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "1fe5bd83dfd43e11a10953c313338f6101a11a7cf743f79c79050a444fc9da4b",
+      "semantic_candidates_sha256": "2973cbe71139b7e0ddf84ba95e5b34e0ee9a0c6cc69c96a782fc95e05b75445d",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "representative-small-trial/recall",
+      "task": "recall",
+      "cpu_ms": 3843.75,
+      "error": null,
+      "returned_ids_sha256": "1fe5bd83dfd43e11a10953c313338f6101a11a7cf743f79c79050a444fc9da4b",
+      "round": 1,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 7886.198,
+      "components_ms": {
+        "rewrite_request": 2004.959,
+        "query_encoding": 1411.26,
+        "weight_request": 2542.496,
+        "local_remainder": 1927.482
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.928,
+        "bridge_and_retrieval": 1926.554
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2004.959,
+          "input_tokens": 455,
+          "output_tokens": 76,
+          "model": "deepseek-flash",
+          "messages_sha256": "4e4ce95bf4eaf7e90b405c054ae7bad672eb91d744f29f0dadf184b436d50979"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2542.496,
+          "input_tokens": 1560,
+          "output_tokens": 148,
+          "model": "deepseek-flash",
+          "messages_sha256": "25f1581a2dc0f06e57e6456b09bdfcd0fa8d2632e93986a9422ee3af20746af3"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "ee839b5c29a72094ed29aa9963c22cec7c5830ce13c76026bd5bc355fbe78fa2",
+      "semantic_query_sha256": "2cb9f5de5964f8930dd47d148ce007becec5763b815ccfd1cb3b16c4e948745f",
+      "lexical_ids_sha256": "3f671b6b4061309d3f7b02d075cbdb2b513a86ec2ba4c82b4ba4a7f53feede81",
+      "lexical_candidates_sha256": "df9850bfffd13f03fa1d751f6c355577e2afc12f5fc39920235affa320ae697e",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "3f671b6b4061309d3f7b02d075cbdb2b513a86ec2ba4c82b4ba4a7f53feede81",
+      "semantic_candidates_sha256": "421bbb1da7e1a6eb326b271197d086fb21eba377badfaf48e89e2dc3a9d74897",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "representative-small-trial/transfer",
+      "task": "transfer",
+      "cpu_ms": 4390.625,
+      "error": null,
+      "returned_ids_sha256": "3f671b6b4061309d3f7b02d075cbdb2b513a86ec2ba4c82b4ba4a7f53feede81",
+      "round": 1,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 8202.403,
+      "components_ms": {
+        "rewrite_request": 2505.019,
+        "query_encoding": 1572.063,
+        "weight_request": 2260.92,
+        "local_remainder": 1864.401
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.1,
+        "bridge_and_retrieval": 1863.301
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2505.019,
+          "input_tokens": 455,
+          "output_tokens": 80,
+          "model": "deepseek-flash",
+          "messages_sha256": "4e4ce95bf4eaf7e90b405c054ae7bad672eb91d744f29f0dadf184b436d50979"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2260.92,
+          "input_tokens": 1564,
+          "output_tokens": 141,
+          "model": "deepseek-flash",
+          "messages_sha256": "6901a6a0b6b3cd10ec3cbca5c6f613e15e47beed3ae78c3dca08da7ff352674b"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "ee839b5c29a72094ed29aa9963c22cec7c5830ce13c76026bd5bc355fbe78fa2",
+      "semantic_query_sha256": "8ad1a8d0b160045b546411679fb6799ba94ec7994319260bc86c0954dde6947d",
+      "lexical_ids_sha256": "3f671b6b4061309d3f7b02d075cbdb2b513a86ec2ba4c82b4ba4a7f53feede81",
+      "lexical_candidates_sha256": "df9850bfffd13f03fa1d751f6c355577e2afc12f5fc39920235affa320ae697e",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "3f671b6b4061309d3f7b02d075cbdb2b513a86ec2ba4c82b4ba4a7f53feede81",
+      "semantic_candidates_sha256": "ab78a58057e939599000e336dc77d0e30b504e9073ab588f017c6aff2729c5aa",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "representative-small-trial/transfer",
+      "task": "transfer",
+      "cpu_ms": 4296.875,
+      "error": null,
+      "returned_ids_sha256": "3f671b6b4061309d3f7b02d075cbdb2b513a86ec2ba4c82b4ba4a7f53feede81",
+      "round": 1,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5756.042,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1263.83,
+        "weight_request": 2474.055,
+        "local_remainder": 2018.157
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.829,
+        "bridge_and_retrieval": 2017.328
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2474.055,
+          "input_tokens": 1605,
+          "output_tokens": 288,
+          "model": "deepseek-flash",
+          "messages_sha256": "550642b71007938263826c72272b8d4d999c9b21eed45d21cd7c5d9e4ff41a33"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "71aa4b1e2a1fa0e4dd67c3b96bcaf06a1309dcdf7679d375c6677e2f176ee5a1",
+      "semantic_query_sha256": "71aa4b1e2a1fa0e4dd67c3b96bcaf06a1309dcdf7679d375c6677e2f176ee5a1",
+      "lexical_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "lexical_candidates_sha256": "99ab30bb38966d01db0b72d8fa82a1e0c83b5668cdeb44be9793233f3cd5d748",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "semantic_candidates_sha256": "8a9dcf1e931634545b1bc418ba40341f18598d522d8a2f4faf6896e5ad524ac4",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "batch-interruptions-at-boundaries/recall",
+      "task": "recall",
+      "cpu_ms": 4125.0,
+      "error": null,
+      "returned_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "round": 1,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5968.939,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1332.249,
+        "weight_request": 2701.871,
+        "local_remainder": 1934.819
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.742,
+        "bridge_and_retrieval": 1934.077
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2701.871,
+          "input_tokens": 1605,
+          "output_tokens": 208,
+          "model": "deepseek-flash",
+          "messages_sha256": "550642b71007938263826c72272b8d4d999c9b21eed45d21cd7c5d9e4ff41a33"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "71aa4b1e2a1fa0e4dd67c3b96bcaf06a1309dcdf7679d375c6677e2f176ee5a1",
+      "semantic_query_sha256": "71aa4b1e2a1fa0e4dd67c3b96bcaf06a1309dcdf7679d375c6677e2f176ee5a1",
+      "lexical_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "lexical_candidates_sha256": "99ab30bb38966d01db0b72d8fa82a1e0c83b5668cdeb44be9793233f3cd5d748",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "semantic_candidates_sha256": "8a9dcf1e931634545b1bc418ba40341f18598d522d8a2f4faf6896e5ad524ac4",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "batch-interruptions-at-boundaries/recall",
+      "task": "recall",
+      "cpu_ms": 3984.375,
+      "error": null,
+      "returned_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "round": 1,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 9506.253,
+      "components_ms": {
+        "rewrite_request": 2835.489,
+        "query_encoding": 1665.224,
+        "weight_request": 2987.67,
+        "local_remainder": 2017.87
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.957,
+        "bridge_and_retrieval": 2016.913
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2835.489,
+          "input_tokens": 457,
+          "output_tokens": 101,
+          "model": "deepseek-flash",
+          "messages_sha256": "02574fb529c6113b4ddd427ca456da6cbb3ff4abcea7b3c225109857d4a32958"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2987.67,
+          "input_tokens": 1595,
+          "output_tokens": 282,
+          "model": "deepseek-flash",
+          "messages_sha256": "a736f667d5a9646b867e0e633dd7cae1ffb45e536eb0e19b478f1e7b18ce2cf0"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "e5b30e4b6a98c6bc9adff05e6d3b3dc92d462058563ef4ef235aecea16df20de",
+      "semantic_query_sha256": "2633b770fd4f6eb959b7835855405e8a78c70da9a237a9f929bcd4e0525042e5",
+      "lexical_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "lexical_candidates_sha256": "45a04a98ca63d4135e59eb273df48c95d6beb3cf6b19c24665c938ce899db920",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "semantic_candidates_sha256": "ee6bb7238eb6f546070c68ca6abfe91770404af839bf36efee0b207ecf7961ac",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "batch-interruptions-at-boundaries/transfer",
+      "task": "transfer",
+      "cpu_ms": 4875.0,
+      "error": null,
+      "returned_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "round": 1,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 8005.554,
+      "components_ms": {
+        "rewrite_request": 2214.385,
+        "query_encoding": 1730.818,
+        "weight_request": 2176.275,
+        "local_remainder": 1884.075
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.021,
+        "bridge_and_retrieval": 1883.054
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2214.385,
+          "input_tokens": 457,
+          "output_tokens": 82,
+          "model": "deepseek-flash",
+          "messages_sha256": "02574fb529c6113b4ddd427ca456da6cbb3ff4abcea7b3c225109857d4a32958"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2176.275,
+          "input_tokens": 1592,
+          "output_tokens": 136,
+          "model": "deepseek-flash",
+          "messages_sha256": "cf41ad4c78e08895acfa8e058af00528d70ae91806b1033267c162d6f71e8145"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "e5b30e4b6a98c6bc9adff05e6d3b3dc92d462058563ef4ef235aecea16df20de",
+      "semantic_query_sha256": "7c4d6b632aeb15409fd45f5a027eec60fd749853c1bd49a9f4fd6f6422a88a9c",
+      "lexical_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "lexical_candidates_sha256": "45a04a98ca63d4135e59eb273df48c95d6beb3cf6b19c24665c938ce899db920",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "semantic_candidates_sha256": "3ac1c817073eb05907d01e0e3a415684d3d733638b517f705153f9af48b9e7d6",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "batch-interruptions-at-boundaries/transfer",
+      "task": "transfer",
+      "cpu_ms": 4796.875,
+      "error": null,
+      "returned_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "round": 1,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5151.018,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1286.487,
+        "weight_request": 1843.36,
+        "local_remainder": 2021.172
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.806,
+        "bridge_and_retrieval": 2020.366
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 1843.36,
+          "input_tokens": 1438,
+          "output_tokens": 117,
+          "model": "deepseek-flash",
+          "messages_sha256": "23107e8db8d7b9ac565f6cb94a02318ed94785a8be2967a300b0bb3120c2e6b1"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "6432576f5b21d6db406557feec3fa3a7b76641c700ae76852457eb0686268fc6",
+      "semantic_query_sha256": "6432576f5b21d6db406557feec3fa3a7b76641c700ae76852457eb0686268fc6",
+      "lexical_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "lexical_candidates_sha256": "00b5e96588c7b1d1396e106d5665d7337dcda2d56519fa36e44d2898ef22b8c1",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "semantic_candidates_sha256": "0dea51588d64e88c55dcf42d82ab1c5047b2cf6eee1d8a7ea07f0705ddf5f2d7",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "visible-location/recall",
+      "task": "recall",
+      "cpu_ms": 3984.375,
+      "error": null,
+      "returned_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "round": 2,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 6152.148,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1377.454,
+        "weight_request": 2894.462,
+        "local_remainder": 1880.232
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.756,
+        "bridge_and_retrieval": 1879.476
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2894.462,
+          "input_tokens": 1438,
+          "output_tokens": 137,
+          "model": "deepseek-flash",
+          "messages_sha256": "23107e8db8d7b9ac565f6cb94a02318ed94785a8be2967a300b0bb3120c2e6b1"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "6432576f5b21d6db406557feec3fa3a7b76641c700ae76852457eb0686268fc6",
+      "semantic_query_sha256": "6432576f5b21d6db406557feec3fa3a7b76641c700ae76852457eb0686268fc6",
+      "lexical_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "lexical_candidates_sha256": "00b5e96588c7b1d1396e106d5665d7337dcda2d56519fa36e44d2898ef22b8c1",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "semantic_candidates_sha256": "0dea51588d64e88c55dcf42d82ab1c5047b2cf6eee1d8a7ea07f0705ddf5f2d7",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "visible-location/recall",
+      "task": "recall",
+      "cpu_ms": 3687.5,
+      "error": null,
+      "returned_ids_sha256": "a3212910c79257ea806151b2e163bae551374ed7a95299eee9c4f14d06ce2d5a",
+      "round": 2,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 8450.229,
+      "components_ms": {
+        "rewrite_request": 2171.763,
+        "query_encoding": 1672.888,
+        "weight_request": 2584.459,
+        "local_remainder": 2021.12
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.063,
+        "bridge_and_retrieval": 2020.056
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2171.763,
+          "input_tokens": 440,
+          "output_tokens": 70,
+          "model": "deepseek-flash",
+          "messages_sha256": "5aedd6299cec2733d7af74e0845607e12d2a1463f57756d954cb9080fb3015b4"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2584.459,
+          "input_tokens": 2299,
+          "output_tokens": 203,
+          "model": "deepseek-flash",
+          "messages_sha256": "cd45c47305067d2f9df447b921d1c4c1f0f318489c423b140ebd50e2231f5b50"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "ea43f6445ca13fcb85059beb67b8e64d9f73a0089c8b7370d82d3eed34220749",
+      "semantic_query_sha256": "8738fafd33473802d04357380fc881e6d69d79a662935dc914e12772db24fb57",
+      "lexical_ids_sha256": "bad89fb0cef9f692c4312c096754a42e2a84dfa0a62975f2cf3339e8e0a7aa7d",
+      "lexical_candidates_sha256": "74ae9ce1a66c1e36a8ad2f9298092fa5ab74fd0ecc2f0e0280a37a0820036ee0",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "semantic_candidates_sha256": "50628ad9cc688bd15cff08504b8bd5ea815bf6d7401e595289184b594e67b597",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "visible-location/transfer",
+      "task": "transfer",
+      "cpu_ms": 4453.125,
+      "error": null,
+      "returned_ids_sha256": "48df0532ae1277c467c1fdf4c3a173363283bd6dc4394d7dd1238d50c90faec7",
+      "round": 2,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 8641.259,
+      "components_ms": {
+        "rewrite_request": 2416.196,
+        "query_encoding": 1661.483,
+        "weight_request": 2632.424,
+        "local_remainder": 1931.156
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.117,
+        "bridge_and_retrieval": 1930.039
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2416.196,
+          "input_tokens": 440,
+          "output_tokens": 75,
+          "model": "deepseek-flash",
+          "messages_sha256": "5aedd6299cec2733d7af74e0845607e12d2a1463f57756d954cb9080fb3015b4"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2632.424,
+          "input_tokens": 2145,
+          "output_tokens": 215,
+          "model": "deepseek-flash",
+          "messages_sha256": "f45e4594d55347741eff422ca52680655127000a76ea5f0e898eebb2b52c3528"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "ea43f6445ca13fcb85059beb67b8e64d9f73a0089c8b7370d82d3eed34220749",
+      "semantic_query_sha256": "7c422629b89c6c3f57f103c85be89c803c8c2a242a1e8b8963c03275945249aa",
+      "lexical_ids_sha256": "bad89fb0cef9f692c4312c096754a42e2a84dfa0a62975f2cf3339e8e0a7aa7d",
+      "lexical_candidates_sha256": "74ae9ce1a66c1e36a8ad2f9298092fa5ab74fd0ecc2f0e0280a37a0820036ee0",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "9f323f2e88982e9fecfac92f4ad96a0ff7cc5cc3a60aa63cf99e2831a43e8ce9",
+      "semantic_candidates_sha256": "4a6afea00813cc00a72ca7923542922071e5832dfb345b6a77d42e0c68b58bab",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "visible-location/transfer",
+      "task": "transfer",
+      "cpu_ms": 4406.25,
+      "error": null,
+      "returned_ids_sha256": "0c07528eec31d376ce9954c1807da9eb3812738f282200197e8b3313626c5055",
+      "round": 2,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5728.652,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1191.729,
+        "weight_request": 2608.793,
+        "local_remainder": 1928.13
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.056,
+        "bridge_and_retrieval": 1927.073
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2608.793,
+          "input_tokens": 2301,
+          "output_tokens": 266,
+          "model": "deepseek-flash",
+          "messages_sha256": "0ab5691477adc76c6921fdfd14231e7d1f60ea653128e5e04a0bb375eb3d3c39"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.75,
+      "literal_sha256": "28dc839a5153c42272a4da025fd8c8147a8113c1ee4f0e0320b354ee5e2d0b42",
+      "semantic_query_sha256": "28dc839a5153c42272a4da025fd8c8147a8113c1ee4f0e0320b354ee5e2d0b42",
+      "lexical_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "lexical_candidates_sha256": "26241326ec513eca3140ffc356b2b24371b011ac2fd1f32884eece72df7fa3bf",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "semantic_candidates_sha256": "e3c640aef29f52bd222142634b15db17432bce40984049a2b190e85a7e4bdbb6",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "anonymous-questions/recall",
+      "task": "recall",
+      "cpu_ms": 3921.875,
+      "error": null,
+      "returned_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "round": 2,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 11037.547,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1121.658,
+        "weight_request": 8024.742,
+        "local_remainder": 1891.147
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.93,
+        "bridge_and_retrieval": 1890.217
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 8024.742,
+          "input_tokens": 2301,
+          "output_tokens": 232,
+          "model": "deepseek-flash",
+          "messages_sha256": "0ab5691477adc76c6921fdfd14231e7d1f60ea653128e5e04a0bb375eb3d3c39"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.75,
+      "literal_sha256": "28dc839a5153c42272a4da025fd8c8147a8113c1ee4f0e0320b354ee5e2d0b42",
+      "semantic_query_sha256": "28dc839a5153c42272a4da025fd8c8147a8113c1ee4f0e0320b354ee5e2d0b42",
+      "lexical_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "lexical_candidates_sha256": "26241326ec513eca3140ffc356b2b24371b011ac2fd1f32884eece72df7fa3bf",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "semantic_candidates_sha256": "e3c640aef29f52bd222142634b15db17432bce40984049a2b190e85a7e4bdbb6",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "anonymous-questions/recall",
+      "task": "recall",
+      "cpu_ms": 3781.25,
+      "error": null,
+      "returned_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "round": 2,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 11181.129,
+      "components_ms": {
+        "rewrite_request": 2015.936,
+        "query_encoding": 1657.74,
+        "weight_request": 5584.718,
+        "local_remainder": 1922.735
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.984,
+        "bridge_and_retrieval": 1921.75
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2015.936,
+          "input_tokens": 436,
+          "output_tokens": 83,
+          "model": "deepseek-flash",
+          "messages_sha256": "c09c56b3a2baf0e769bd71f69a92852fe40c0f1e0fdee113377f3a3dc97bb09e"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 5584.718,
+          "input_tokens": 1597,
+          "output_tokens": 171,
+          "model": "deepseek-flash",
+          "messages_sha256": "919eb9b79b8422c20bb213c9909ac499ce33ecc6687ca094289d3813652fd2ec"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "8ed0c3e4503c6f79c1ac236a6d94e7b11e810a7b0c91581636aee64884361a98",
+      "semantic_query_sha256": "806fb690ba7835d73ac169a7da5bda41f62e33045722355ef6c93bc7bb25d4b8",
+      "lexical_ids_sha256": "da74c6efb4f8125d419e7ef65be8187d25dc27b94ce148abef2dd17e996e7352",
+      "lexical_candidates_sha256": "3a6d9e429ba3bedc5cfe45a801ae8296c93dd55f22da4bfacd029a4372c189ae",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "da74c6efb4f8125d419e7ef65be8187d25dc27b94ce148abef2dd17e996e7352",
+      "semantic_candidates_sha256": "0e0fc2c7b34979be530086aba8da5a9503df3d59713dfc6964e7a83e2610e2d5",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "anonymous-questions/transfer",
+      "task": "transfer",
+      "cpu_ms": 4656.25,
+      "error": null,
+      "returned_ids_sha256": "da74c6efb4f8125d419e7ef65be8187d25dc27b94ce148abef2dd17e996e7352",
+      "round": 2,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 8061.412,
+      "components_ms": {
+        "rewrite_request": 2216.904,
+        "query_encoding": 1531.634,
+        "weight_request": 2338.742,
+        "local_remainder": 1974.131
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.099,
+        "bridge_and_retrieval": 1973.033
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2216.904,
+          "input_tokens": 436,
+          "output_tokens": 75,
+          "model": "deepseek-flash",
+          "messages_sha256": "c09c56b3a2baf0e769bd71f69a92852fe40c0f1e0fdee113377f3a3dc97bb09e"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2338.742,
+          "input_tokens": 2333,
+          "output_tokens": 190,
+          "model": "deepseek-flash",
+          "messages_sha256": "9efd78805a37d2c80ea4311ef87889987cb18ed6312fa4cf207e9ecdbd992c88"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "8ed0c3e4503c6f79c1ac236a6d94e7b11e810a7b0c91581636aee64884361a98",
+      "semantic_query_sha256": "3923f017c468cacf576b2c4c7dbdfe954d1e551aed1010fb9ce92f60c8c80480",
+      "lexical_ids_sha256": "da74c6efb4f8125d419e7ef65be8187d25dc27b94ce148abef2dd17e996e7352",
+      "lexical_candidates_sha256": "3a6d9e429ba3bedc5cfe45a801ae8296c93dd55f22da4bfacd029a4372c189ae",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "dfaf2ff2f51b179b4bfd8b8aee9934924b7b82bea84254a8578f48e4adb83070",
+      "semantic_candidates_sha256": "d62be02153199aadef87077eea6bd7fe6c37897c07ed481c50f74f7981c49677",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "anonymous-questions/transfer",
+      "task": "transfer",
+      "cpu_ms": 4406.25,
+      "error": null,
+      "returned_ids_sha256": "3bf92204d21b17f6ca0a8a495005e7491c3dc840b7b2de365049f21daf3384cf",
+      "round": 2,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5271.295,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1287.403,
+        "weight_request": 2042.828,
+        "local_remainder": 1941.064
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.774,
+        "bridge_and_retrieval": 1940.29
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2042.828,
+          "input_tokens": 1618,
+          "output_tokens": 156,
+          "model": "deepseek-flash",
+          "messages_sha256": "ca5db9c9ee46bcc252646749928cea80af488b32a0774c89464ea466fd3289f7"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "195ba5616184773c3090960fd24fce7498ca73150657b220ac7d599dfd873793",
+      "semantic_query_sha256": "195ba5616184773c3090960fd24fce7498ca73150657b220ac7d599dfd873793",
+      "lexical_ids_sha256": "251777a8c52210995b6d96bc5b146fc4b886073756100e14a12a8d5fc5333f11",
+      "lexical_candidates_sha256": "ba11344bb060ffaf2bc99de533be223745a8c17d9116ba23b71b4c9db460cd49",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "251777a8c52210995b6d96bc5b146fc4b886073756100e14a12a8d5fc5333f11",
+      "semantic_candidates_sha256": "ee517e12b46014f1a211530398bcb6c6852baed0e967179c49c62a64593d3641",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "rehearse-the-join/recall",
+      "task": "recall",
+      "cpu_ms": 3750.0,
+      "error": null,
+      "returned_ids_sha256": "251777a8c52210995b6d96bc5b146fc4b886073756100e14a12a8d5fc5333f11",
+      "round": 2,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 7360.738,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1180.506,
+        "weight_request": 4193.026,
+        "local_remainder": 1987.206
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.018,
+        "bridge_and_retrieval": 1986.188
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 4193.026,
+          "input_tokens": 1618,
+          "output_tokens": 169,
+          "model": "deepseek-flash",
+          "messages_sha256": "ca5db9c9ee46bcc252646749928cea80af488b32a0774c89464ea466fd3289f7"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "195ba5616184773c3090960fd24fce7498ca73150657b220ac7d599dfd873793",
+      "semantic_query_sha256": "195ba5616184773c3090960fd24fce7498ca73150657b220ac7d599dfd873793",
+      "lexical_ids_sha256": "251777a8c52210995b6d96bc5b146fc4b886073756100e14a12a8d5fc5333f11",
+      "lexical_candidates_sha256": "ba11344bb060ffaf2bc99de533be223745a8c17d9116ba23b71b4c9db460cd49",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "251777a8c52210995b6d96bc5b146fc4b886073756100e14a12a8d5fc5333f11",
+      "semantic_candidates_sha256": "ee517e12b46014f1a211530398bcb6c6852baed0e967179c49c62a64593d3641",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "rehearse-the-join/recall",
+      "task": "recall",
+      "cpu_ms": 3781.25,
+      "error": null,
+      "returned_ids_sha256": "251777a8c52210995b6d96bc5b146fc4b886073756100e14a12a8d5fc5333f11",
+      "round": 2,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 19293.423,
+      "components_ms": {
+        "rewrite_request": 2039.062,
+        "query_encoding": 1632.566,
+        "weight_request": 13730.367,
+        "local_remainder": 1891.427
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.055,
+        "bridge_and_retrieval": 1890.372
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2039.062,
+          "input_tokens": 440,
+          "output_tokens": 68,
+          "model": "deepseek-flash",
+          "messages_sha256": "4ef8e359ee50a2929e988c544aed1048c41eae092c78f041eb2919c2fbaf4d74"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 13730.367,
+          "input_tokens": 2114,
+          "output_tokens": 191,
+          "model": "deepseek-flash",
+          "messages_sha256": "87d27ddfd3a7ac70f95a12aa8516776236084f75070e0984bc710df61f73ff68"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.1,
+      "literal_sha256": "1a880f4384dc40d1988886d0f0274f000d647dde40497a7f634b9afa3d1ed22f",
+      "semantic_query_sha256": "1c9b334a6a53deec069d3f1fca0afccee1e9409b33b4dd8ca72123624898cd4a",
+      "lexical_ids_sha256": "15e87b12be622c427c1b222fa3b791551af23418d715aa1afc15e23235550a3a",
+      "lexical_candidates_sha256": "b264408877327607f29ba623e3d86babb56cfacb1379ac196d485874649139cc",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "5cf8a8f4ab7716273f39a0ec3596e54d2a0bd4f9b3b44e3305e5a963d7232056",
+      "semantic_candidates_sha256": "c0428ef891788d3ac7bee956960b3965422cfc34d13e028c7e0061ba962b02c1",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "rehearse-the-join/transfer",
+      "task": "transfer",
+      "cpu_ms": 4328.125,
+      "error": null,
+      "returned_ids_sha256": "5cf8a8f4ab7716273f39a0ec3596e54d2a0bd4f9b3b44e3305e5a963d7232056",
+      "round": 2,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 11903.907,
+      "components_ms": {
+        "rewrite_request": 2421.81,
+        "query_encoding": 1552.075,
+        "weight_request": 6001.893,
+        "local_remainder": 1928.129
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.058,
+        "bridge_and_retrieval": 1927.071
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2421.81,
+          "input_tokens": 440,
+          "output_tokens": 81,
+          "model": "deepseek-flash",
+          "messages_sha256": "4ef8e359ee50a2929e988c544aed1048c41eae092c78f041eb2919c2fbaf4d74"
+        },
+        {
+          "stage": "live_weight",
+          "valid": false,
+          "elapsed_ms": 3250.39,
+          "input_tokens": 2158,
+          "output_tokens": 259,
+          "model": "deepseek-flash",
+          "messages_sha256": "5b8c5db66c4ae3de85ec7b95c9aa0c03a0b4be380c9c083ed37083c63ab3fe8a"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2751.503,
+          "input_tokens": 2453,
+          "output_tokens": 162,
+          "model": "deepseek-flash",
+          "messages_sha256": "65bd0ed8bd5ed856b71f71e9491e7349a4bef005abe2bda5c68bc2f72d8d35a7"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.1,
+      "literal_sha256": "1a880f4384dc40d1988886d0f0274f000d647dde40497a7f634b9afa3d1ed22f",
+      "semantic_query_sha256": "afdaf457ac4eed2231210ea806ae56d48edfc33bffebc230b5051b3186c14dc7",
+      "lexical_ids_sha256": "15e87b12be622c427c1b222fa3b791551af23418d715aa1afc15e23235550a3a",
+      "lexical_candidates_sha256": "b264408877327607f29ba623e3d86babb56cfacb1379ac196d485874649139cc",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "semantic_candidates_sha256": "d207dd95a00bda5442fa5e99471302aa1c5d0ab63540c192a678b246c139d435",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "rehearse-the-join/transfer",
+      "task": "transfer",
+      "cpu_ms": 4500.0,
+      "error": null,
+      "returned_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "round": 2,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5610.983,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1233.06,
+        "weight_request": 2406.274,
+        "local_remainder": 1971.649
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.907,
+        "bridge_and_retrieval": 1970.742
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2406.274,
+          "input_tokens": 2140,
+          "output_tokens": 296,
+          "model": "deepseek-flash",
+          "messages_sha256": "2af38db8e9d31b5bc4a9e36058f48fc6e2ceb559511defc63773aedd693aca6c"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.75,
+      "literal_sha256": "154ca7a5c2c5064b84891a601710029e58da2c330870a50dd4b80391b97df3c0",
+      "semantic_query_sha256": "154ca7a5c2c5064b84891a601710029e58da2c330870a50dd4b80391b97df3c0",
+      "lexical_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "lexical_candidates_sha256": "65ab1ba8b09c6c245ad47184f2c4c925f0ebb0db96688f2dc13e07cc0ac21b0a",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "09b4e93d535774f50dc1e5f5cdf631db6f35d61b84406e104aad8c886e66a48c",
+      "semantic_candidates_sha256": "24cf11208fad3e4ab7374874ab30b4a01d4ab34871fe53c8d75480f8b5281f5d",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "individual-readback/recall",
+      "task": "recall",
+      "cpu_ms": 3921.875,
+      "error": null,
+      "returned_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "round": 2,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 6277.091,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1289.965,
+        "weight_request": 3070.149,
+        "local_remainder": 1916.977
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.914,
+        "bridge_and_retrieval": 1916.064
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 3070.149,
+          "input_tokens": 2140,
+          "output_tokens": 222,
+          "model": "deepseek-flash",
+          "messages_sha256": "2af38db8e9d31b5bc4a9e36058f48fc6e2ceb559511defc63773aedd693aca6c"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.75,
+      "literal_sha256": "154ca7a5c2c5064b84891a601710029e58da2c330870a50dd4b80391b97df3c0",
+      "semantic_query_sha256": "154ca7a5c2c5064b84891a601710029e58da2c330870a50dd4b80391b97df3c0",
+      "lexical_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "lexical_candidates_sha256": "65ab1ba8b09c6c245ad47184f2c4c925f0ebb0db96688f2dc13e07cc0ac21b0a",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "09b4e93d535774f50dc1e5f5cdf631db6f35d61b84406e104aad8c886e66a48c",
+      "semantic_candidates_sha256": "24cf11208fad3e4ab7374874ab30b4a01d4ab34871fe53c8d75480f8b5281f5d",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "individual-readback/recall",
+      "task": "recall",
+      "cpu_ms": 3890.625,
+      "error": null,
+      "returned_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "round": 2,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 8069.72,
+      "components_ms": {
+        "rewrite_request": 1840.46,
+        "query_encoding": 1497.053,
+        "weight_request": 2832.6,
+        "local_remainder": 1899.606
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.024,
+        "bridge_and_retrieval": 1898.582
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 1840.46,
+          "input_tokens": 432,
+          "output_tokens": 74,
+          "model": "deepseek-flash",
+          "messages_sha256": "624f3960423c5e3d04318a4267c8e5dc4775dac7d779ac103dc490557b883b39"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2832.6,
+          "input_tokens": 2295,
+          "output_tokens": 230,
+          "model": "deepseek-flash",
+          "messages_sha256": "35c9a2d0b3700562e7bfe0abb91707a213b6d407da3aa382399b3e381bee25e1"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "1a15107adee1a00d08a6c9fa6ab25a27e8044753a0429cbf42cf7bdd35ff8811",
+      "semantic_query_sha256": "d26a2d3780ac1b508ec08cf19ad75c04d36e47f1729d42217aa544760e9fc1d2",
+      "lexical_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "lexical_candidates_sha256": "3e88c31c6cba0f0f36811f9992a67d4fb8b9493340c7c341d8b1ae186b261a22",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "0ba55ab5b931d04c13c4ad3cdb6d103d14f6b8e97b64bc8521e1c0095f95dc4a",
+      "semantic_candidates_sha256": "f75d31642b875bfb1d2b7da0b084d9c497ee8037b85c03e393f5f89a5744b639",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "individual-readback/transfer",
+      "task": "transfer",
+      "cpu_ms": 4546.875,
+      "error": null,
+      "returned_ids_sha256": "100bd185c591c102c7bb24aea254ce23b7e73d2d8406eb769804e38e78e75d1c",
+      "round": 2,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 7042.963,
+      "components_ms": {
+        "rewrite_request": 1523.402,
+        "query_encoding": 1609.233,
+        "weight_request": 1832.734,
+        "local_remainder": 2077.594
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.083,
+        "bridge_and_retrieval": 2076.511
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 1523.402,
+          "input_tokens": 432,
+          "output_tokens": 78,
+          "model": "deepseek-flash",
+          "messages_sha256": "624f3960423c5e3d04318a4267c8e5dc4775dac7d779ac103dc490557b883b39"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 1832.734,
+          "input_tokens": 2299,
+          "output_tokens": 224,
+          "model": "deepseek-flash",
+          "messages_sha256": "a842c45118e94b68c1b64f15e43d442e820b37116c687023cc2a8ff477877ddd"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.75,
+      "literal_sha256": "1a15107adee1a00d08a6c9fa6ab25a27e8044753a0429cbf42cf7bdd35ff8811",
+      "semantic_query_sha256": "83e00664fba0d0a8ad97235d831cf45591e2a4cd8e9ad5a23cc067c1ddb51cc3",
+      "lexical_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "lexical_candidates_sha256": "3e88c31c6cba0f0f36811f9992a67d4fb8b9493340c7c341d8b1ae186b261a22",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "semantic_candidates_sha256": "9dee152189dabf5898cb3dda6c7bc02d51c4d32c5c896dec1bd409fc2077c223",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "individual-readback/transfer",
+      "task": "transfer",
+      "cpu_ms": 4468.75,
+      "error": null,
+      "returned_ids_sha256": "4d4c23d50a5b06c041cf682f5ec2d9346b56493f8f379439f5c92c54e8cd16da",
+      "round": 2,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 4614.154,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1351.146,
+        "weight_request": 1370.055,
+        "local_remainder": 1892.953
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.812,
+        "bridge_and_retrieval": 1892.141
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 1370.055,
+          "input_tokens": 1525,
+          "output_tokens": 136,
+          "model": "deepseek-flash",
+          "messages_sha256": "d2dc7d924de755938e85de535306856015a2f807f5a4a30c27d43200872cbbe0"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "caac70eb9677cd36716d2d373956a30187dbadd5de34a9e839349e204f9ac501",
+      "semantic_query_sha256": "caac70eb9677cd36716d2d373956a30187dbadd5de34a9e839349e204f9ac501",
+      "lexical_ids_sha256": "1fe5bd83dfd43e11a10953c313338f6101a11a7cf743f79c79050a444fc9da4b",
+      "lexical_candidates_sha256": "6c015187d152ef0f1d2d7f8e2213a4aba2756de23bddfcd91988fc51369a2ba8",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "1fe5bd83dfd43e11a10953c313338f6101a11a7cf743f79c79050a444fc9da4b",
+      "semantic_candidates_sha256": "2973cbe71139b7e0ddf84ba95e5b34e0ee9a0c6cc69c96a782fc95e05b75445d",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "representative-small-trial/recall",
+      "task": "recall",
+      "cpu_ms": 3875.0,
+      "error": null,
+      "returned_ids_sha256": "1fe5bd83dfd43e11a10953c313338f6101a11a7cf743f79c79050a444fc9da4b",
+      "round": 2,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 4406.765,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1266.616,
+        "weight_request": 1309.862,
+        "local_remainder": 1830.287
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.825,
+        "bridge_and_retrieval": 1829.462
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 1309.862,
+          "input_tokens": 1525,
+          "output_tokens": 161,
+          "model": "deepseek-flash",
+          "messages_sha256": "d2dc7d924de755938e85de535306856015a2f807f5a4a30c27d43200872cbbe0"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "caac70eb9677cd36716d2d373956a30187dbadd5de34a9e839349e204f9ac501",
+      "semantic_query_sha256": "caac70eb9677cd36716d2d373956a30187dbadd5de34a9e839349e204f9ac501",
+      "lexical_ids_sha256": "1fe5bd83dfd43e11a10953c313338f6101a11a7cf743f79c79050a444fc9da4b",
+      "lexical_candidates_sha256": "6c015187d152ef0f1d2d7f8e2213a4aba2756de23bddfcd91988fc51369a2ba8",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "1fe5bd83dfd43e11a10953c313338f6101a11a7cf743f79c79050a444fc9da4b",
+      "semantic_candidates_sha256": "2973cbe71139b7e0ddf84ba95e5b34e0ee9a0c6cc69c96a782fc95e05b75445d",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "representative-small-trial/recall",
+      "task": "recall",
+      "cpu_ms": 3750.0,
+      "error": null,
+      "returned_ids_sha256": "1fe5bd83dfd43e11a10953c313338f6101a11a7cf743f79c79050a444fc9da4b",
+      "round": 2,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 7170.59,
+      "components_ms": {
+        "rewrite_request": 2014.059,
+        "query_encoding": 1718.032,
+        "weight_request": 1616.573,
+        "local_remainder": 1821.927
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.427,
+        "bridge_and_retrieval": 1820.499
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 2014.059,
+          "input_tokens": 455,
+          "output_tokens": 83,
+          "model": "deepseek-flash",
+          "messages_sha256": "4e4ce95bf4eaf7e90b405c054ae7bad672eb91d744f29f0dadf184b436d50979"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 1616.573,
+          "input_tokens": 2115,
+          "output_tokens": 213,
+          "model": "deepseek-flash",
+          "messages_sha256": "19cfbb9c39cf2525a0bc3ee1c05f5a587db5850d9b2651c50ac665b4e9f2ed37"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.25,
+      "literal_sha256": "ee839b5c29a72094ed29aa9963c22cec7c5830ce13c76026bd5bc355fbe78fa2",
+      "semantic_query_sha256": "05a18e896a65eb12d9f38592e563506ea251a86ba297896edadbde707443d132",
+      "lexical_ids_sha256": "3f671b6b4061309d3f7b02d075cbdb2b513a86ec2ba4c82b4ba4a7f53feede81",
+      "lexical_candidates_sha256": "df9850bfffd13f03fa1d751f6c355577e2afc12f5fc39920235affa320ae697e",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "09b4e93d535774f50dc1e5f5cdf631db6f35d61b84406e104aad8c886e66a48c",
+      "semantic_candidates_sha256": "6a29741f86288ac269aa2dedd22060d313a4d7f1de79d0a2796407279971d4d2",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "representative-small-trial/transfer",
+      "task": "transfer",
+      "cpu_ms": 4343.75,
+      "error": null,
+      "returned_ids_sha256": "09b4e93d535774f50dc1e5f5cdf631db6f35d61b84406e104aad8c886e66a48c",
+      "round": 2,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5900.527,
+      "components_ms": {
+        "rewrite_request": 981.361,
+        "query_encoding": 1399.884,
+        "weight_request": 1572.176,
+        "local_remainder": 1947.105
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.166,
+        "bridge_and_retrieval": 1945.939
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 981.361,
+          "input_tokens": 455,
+          "output_tokens": 76,
+          "model": "deepseek-flash",
+          "messages_sha256": "4e4ce95bf4eaf7e90b405c054ae7bad672eb91d744f29f0dadf184b436d50979"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 1572.176,
+          "input_tokens": 2196,
+          "output_tokens": 204,
+          "model": "deepseek-flash",
+          "messages_sha256": "b2e0ce9be5f68c9875bc8220cee4d8016d1cc184c36da5eaa34c5f147dfcf4c7"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "ee839b5c29a72094ed29aa9963c22cec7c5830ce13c76026bd5bc355fbe78fa2",
+      "semantic_query_sha256": "d51f2ab5b9ea6e68d8978192d17c13640e42b238e9cda737d3f7d7353898aba9",
+      "lexical_ids_sha256": "3f671b6b4061309d3f7b02d075cbdb2b513a86ec2ba4c82b4ba4a7f53feede81",
+      "lexical_candidates_sha256": "df9850bfffd13f03fa1d751f6c355577e2afc12f5fc39920235affa320ae697e",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "ab49094f1d3d80a9501ec360df0f0a06e131bc87adc69c4d8adc5a87ab2cc4bb",
+      "semantic_candidates_sha256": "aca8a2b371fc400f3373f34059da418aef524990a874ef6cff7fb07b3ab72422",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "representative-small-trial/transfer",
+      "task": "transfer",
+      "cpu_ms": 4437.5,
+      "error": null,
+      "returned_ids_sha256": "294b3d51bf45eae726d52f0b48672c9035cc8d0daae59b37b83eb8fec335214f",
+      "round": 2,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 4562.92,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1429.409,
+        "weight_request": 1279.515,
+        "local_remainder": 1853.997
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.861,
+        "bridge_and_retrieval": 1853.135
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 1279.515,
+          "input_tokens": 1605,
+          "output_tokens": 146,
+          "model": "deepseek-flash",
+          "messages_sha256": "550642b71007938263826c72272b8d4d999c9b21eed45d21cd7c5d9e4ff41a33"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "71aa4b1e2a1fa0e4dd67c3b96bcaf06a1309dcdf7679d375c6677e2f176ee5a1",
+      "semantic_query_sha256": "71aa4b1e2a1fa0e4dd67c3b96bcaf06a1309dcdf7679d375c6677e2f176ee5a1",
+      "lexical_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "lexical_candidates_sha256": "99ab30bb38966d01db0b72d8fa82a1e0c83b5668cdeb44be9793233f3cd5d748",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "semantic_candidates_sha256": "8a9dcf1e931634545b1bc418ba40341f18598d522d8a2f4faf6896e5ad524ac4",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "batch-interruptions-at-boundaries/recall",
+      "task": "recall",
+      "cpu_ms": 3968.75,
+      "error": null,
+      "returned_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "round": 2,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5217.694,
+      "components_ms": {
+        "rewrite_request": 0,
+        "query_encoding": 1299.738,
+        "weight_request": 2101.819,
+        "local_remainder": 1816.136
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.878,
+        "bridge_and_retrieval": 1815.258
+      },
+      "attempts": [
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 2101.819,
+          "input_tokens": 1605,
+          "output_tokens": 168,
+          "model": "deepseek-flash",
+          "messages_sha256": "550642b71007938263826c72272b8d4d999c9b21eed45d21cd7c5d9e4ff41a33"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 1.0,
+      "literal_sha256": "71aa4b1e2a1fa0e4dd67c3b96bcaf06a1309dcdf7679d375c6677e2f176ee5a1",
+      "semantic_query_sha256": "71aa4b1e2a1fa0e4dd67c3b96bcaf06a1309dcdf7679d375c6677e2f176ee5a1",
+      "lexical_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "lexical_candidates_sha256": "99ab30bb38966d01db0b72d8fa82a1e0c83b5668cdeb44be9793233f3cd5d748",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "semantic_candidates_sha256": "8a9dcf1e931634545b1bc418ba40341f18598d522d8a2f4faf6896e5ad524ac4",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "batch-interruptions-at-boundaries/recall",
+      "task": "recall",
+      "cpu_ms": 3781.25,
+      "error": null,
+      "returned_ids_sha256": "bee819876f58ae01d2bb0a68790401647759e5e6727666f43e78d771aed34db8",
+      "round": 2,
+      "position": 2,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 6492.213,
+      "components_ms": {
+        "rewrite_request": 1234.884,
+        "query_encoding": 1534.856,
+        "weight_request": 1903.897,
+        "local_remainder": 1818.576
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 0.943,
+        "bridge_and_retrieval": 1817.633
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 1234.884,
+          "input_tokens": 457,
+          "output_tokens": 88,
+          "model": "deepseek-flash",
+          "messages_sha256": "02574fb529c6113b4ddd427ca456da6cbb3ff4abcea7b3c225109857d4a32958"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 1903.897,
+          "input_tokens": 1586,
+          "output_tokens": 164,
+          "model": "deepseek-flash",
+          "messages_sha256": "be0c84a5fb621a67cb83f9279f661336a3e3436ce5f11f21f19fc09718f45e98"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "e5b30e4b6a98c6bc9adff05e6d3b3dc92d462058563ef4ef235aecea16df20de",
+      "semantic_query_sha256": "6545a9810679992c36860784646e05102e6347fea1000c217bc321dcc64b4c70",
+      "lexical_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "lexical_candidates_sha256": "45a04a98ca63d4135e59eb273df48c95d6beb3cf6b19c24665c938ce899db920",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "semantic_candidates_sha256": "1bc17f297262badcf3e919ed0b7e39da89d921513bbbe99273dca1af5c19a783",
+      "semantic_count": 8,
+      "variant": "indexed",
+      "case_id": "batch-interruptions-at-boundaries/transfer",
+      "task": "transfer",
+      "cpu_ms": 4421.875,
+      "error": null,
+      "returned_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "round": 2,
+      "position": 1,
+      "request_attempt": 1
+    },
+    {
+      "total_ms": 5849.772,
+      "components_ms": {
+        "rewrite_request": 1289.061,
+        "query_encoding": 1349.97,
+        "weight_request": 1298.59,
+        "local_remainder": 1912.15
+      },
+      "local_detail_ms": {
+        "provider_prompt_validation_overhead": 1.062,
+        "bridge_and_retrieval": 1911.089
+      },
+      "attempts": [
+        {
+          "stage": "live_query",
+          "valid": true,
+          "elapsed_ms": 1289.061,
+          "input_tokens": 457,
+          "output_tokens": 62,
+          "model": "deepseek-flash",
+          "messages_sha256": "02574fb529c6113b4ddd427ca456da6cbb3ff4abcea7b3c225109857d4a32958"
+        },
+        {
+          "stage": "live_weight",
+          "valid": true,
+          "elapsed_ms": 1298.59,
+          "input_tokens": 1574,
+          "output_tokens": 151,
+          "model": "deepseek-flash",
+          "messages_sha256": "a2066047c8f9f682430c32cdcbf75177977de9030eea0d7a52a5414588635ab8"
+        }
+      ],
+      "fallback": null,
+      "lexical_weight": 0.5,
+      "literal_sha256": "e5b30e4b6a98c6bc9adff05e6d3b3dc92d462058563ef4ef235aecea16df20de",
+      "semantic_query_sha256": "efbf1fe4cff1c89bc7d4bdca8bd2cc43fd3dfb2e6952256b9deda9b031effc02",
+      "lexical_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "lexical_candidates_sha256": "45a04a98ca63d4135e59eb273df48c95d6beb3cf6b19c24665c938ce899db920",
+      "lexical_count": 8,
+      "semantic_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "semantic_candidates_sha256": "2cd12886207b8790a0ddf05c934dbcd147b006ed576b141188081a525f41e7e3",
+      "semantic_count": 8,
+      "variant": "compact",
+      "case_id": "batch-interruptions-at-boundaries/transfer",
+      "task": "transfer",
+      "cpu_ms": 4140.625,
+      "error": null,
+      "returned_ids_sha256": "29db56b6dd3be32bc00f7f05ba9c65d5857d3a49bfd94169d81abf081f7d64c6",
+      "round": 2,
+      "position": 2,
+      "request_attempt": 1
+    }
+  ],
+  "complete": true,
+  "schedule": "Alternating by question within each round, reverse same question on round two; single flight.",
+  "timing": "Client await for rewrite/weight (incl. HTTP, service and deserialization); local Jina encoding; residual includes local prompt checks. Hashing, IPC, warmups and final chat generation excluded.",
+  "independent_preflight": {
+    "source": "Compared 12 framework Python files and 4 fixture/reference files per revision against their Git blobs.",
+    "revisions": {
+      "indexed": "f5ee0db",
+      "compact": "fd860ff"
+    },
+    "checked_rows_per_database": {
+      "archive_events": 3072,
+      "later_questions": 12,
+      "unit_vectors": 3072,
+      "dimensions": 768,
+      "distinct_methods": 48
+    },
+    "archive_triples_sha256": "d8a6a32f2c759e938c533b96c4c72a6a3f5f2e1da09aba4922efd0c9fc44b757",
+    "unit_vector_sha256": "9c2893225d8a13b6ea60866372e5a6ce34bc83cd970d844e220719dca8228788",
+    "unit_digest_inputs": "Sorted per event; length-prefixed event_id, encoder and its stored float64 unit bytes."
+  }
+}

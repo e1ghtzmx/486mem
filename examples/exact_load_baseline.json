@@ -1,0 +1,180 @@
+{
+  "rows": 3072,
+  "distinct_methods": 48,
+  "text_model": "deepseek-flash",
+  "embedding_model": "jinaai/jina-embeddings-v5-text-nano-retrieval@ac5d898c8d382b17167c33e5c8af644a3519b47d (int8 ONNX)",
+  "dimension": 768,
+  "corpus_sha256": "d8a6a32f2c759e938c533b96c4c72a6a3f5f2e1da09aba4922efd0c9fc44b757",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "logical_cpus": 32,
+  "percentiles": "nearest-rank P95; median P50",
+  "build": {
+    "store_open_ms": 31.19,
+    "archive_ingest_ms": 12812.06,
+    "first_query_ms": 5511.48,
+    "store_open_plus_first_query_ms": 5542.66,
+    "first_calls": {
+      "archived_descriptions": 3072,
+      "replayed_vectors": 3073,
+      "frozen_query": 1,
+      "fixed_weight": 1
+    },
+    "database_bytes": 14688256
+  },
+  "restart": {
+    "store_open_ms": 1.84,
+    "first_query_ms": 615.79,
+    "store_open_plus_first_query_ms": 617.63,
+    "first_calls": {
+      "frozen_query": 1,
+      "replayed_vectors": 1,
+      "fixed_weight": 1
+    },
+    "warm": {
+      "n": 48,
+      "p50_ms": 608.43,
+      "p95_ms": 640.88
+    },
+    "samples_ms": [
+      619.76,
+      626.25,
+      640.88,
+      616.78,
+      626.91,
+      628.83,
+      648.22,
+      619.86,
+      617.27,
+      619.05,
+      593.15,
+      601.95,
+      622.39,
+      599.21,
+      590.98,
+      601.33,
+      604.44,
+      608.46,
+      618.07,
+      592.69,
+      582.57,
+      593.53,
+      604.46,
+      594.63,
+      582.84,
+      593.17,
+      588.05,
+      610.97,
+      613.04,
+      613.96,
+      632.89,
+      645.14,
+      596.34,
+      621.44,
+      608.41,
+      604.18,
+      603.21,
+      615.67,
+      617.36,
+      604.41,
+      602.61,
+      602.76,
+      598.81,
+      617.14,
+      613.97,
+      630.88,
+      606.66,
+      592.49
+    ],
+    "by_task": {
+      "recall": {
+        "n": 24,
+        "p50_ms": 607.53,
+        "p95_ms": 640.88
+      },
+      "transfer": {
+        "n": 24,
+        "p50_ms": 609.71,
+        "p95_ms": 630.88
+      }
+    },
+    "warm_calls": {
+      "frozen_query": 48,
+      "replayed_vectors": 48,
+      "fixed_weight": 48
+    },
+    "ordered_ids_sha256": "c3f483f3948d025c1dccaaed502b18db47333443ad96ddcbcd6010f31395eda9",
+    "database_bytes": 14688256
+  },
+  "live": {
+    "store_open_ms": 1.79,
+    "first_query_ms": 3403.98,
+    "store_open_plus_first_query_ms": 3405.77,
+    "first_calls": {
+      "live_embeddings": 1,
+      "live_weight": 1,
+      "input_tokens": 1438,
+      "output_tokens": 226
+    },
+    "warm": {
+      "n": 24,
+      "p50_ms": 2777.11,
+      "p95_ms": 3634.29
+    },
+    "samples_ms": [
+      2311.63,
+      3634.29,
+      2414.77,
+      3064.89,
+      2100.95,
+      4232.34,
+      2281.77,
+      3524.48,
+      1956.83,
+      3516.43,
+      2034.95,
+      3276.14,
+      1958.55,
+      3222.52,
+      2390.2,
+      3250.14,
+      2414.26,
+      3300.43,
+      2489.32,
+      3584.76,
+      2231.82,
+      3181.56,
+      2467.45,
+      3479.72
+    ],
+    "by_task": {
+      "recall": {
+        "n": 12,
+        "p50_ms": 2296.7,
+        "p95_ms": 2489.32
+      },
+      "transfer": {
+        "n": 12,
+        "p50_ms": 3390.07,
+        "p95_ms": 4232.34
+      }
+    },
+    "warm_calls": {
+      "live_embeddings": 24,
+      "live_weight": 24,
+      "input_tokens": 51190,
+      "output_tokens": 5429,
+      "live_query": 13
+    },
+    "ordered_ids_sha256": "2f1a2883c23a0c97a1b93b002830dde93d6c460f63e96ed828755eb335462932",
+    "cumulative_ms": {
+      "query_encoding": 9494.32,
+      "live_weight": 31254.67,
+      "live_query": 12625.4,
+      "remaining_bridge_and_retrieval": 14945.81
+    },
+    "database_bytes": 14688256
+  }
+}

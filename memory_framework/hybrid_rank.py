@@ -1,8 +1,11 @@
 """Lexical and method-vector ranking for evidence retrieval."""
 
 from collections import Counter
+from heapq import nsmallest
+from itertools import islice
 import json
 import math
+from operator import mul
 import re
 
 
@@ -157,6 +160,77 @@ def rank_neighbors(anchor_vector, records, vectors, *, limit=NEIGHBOR_LIMIT):
     return sorted(neighbors, key=lambda row: (-row["similarity"], row["id"]))[:limit]
 
 
+def _matrix_candidates(np, query_unit, items, limit):
+    query = np.asarray(query_unit, dtype=np.float64)
+    # Keep the temporary matrix around 2 MiB even for a large archive.
+    block_rows = max(1, 262144 // len(query))
+    # For unit inputs sum(abs(q_i * u_i)) <= 1 up to normalization rounding.
+    # Allow for both approximate dot products at the boundary and the final
+    # rounded fsum reference. Candidates outside this band cannot enter top-k.
+    margin = 16 * len(query) * math.ulp(1.0)
+    while batch := list(islice(items, block_rows)):
+        if len(batch) <= limit:
+            yield from batch
+            continue
+        matrix = np.asarray([unit for _, unit in batch], dtype=np.float64)
+        # A row-wise contraction avoids starting a BLAS thread pool per block.
+        scores = np.einsum("ij,j->i", matrix, query, optimize=False)
+        threshold = np.partition(scores, len(scores) - limit)[-limit]
+        for index in np.flatnonzero(scores >= threshold - margin):
+            yield batch[index]
+
+
+def rank_units(query_unit, units, omit, limit):
+    """Rank unit vectors using the original fsum score and event-ID tie break."""
+    def eligible():
+        for key, unit in units.items():
+            if unit is None or key == omit:
+                continue
+            if len(unit) != len(query_unit):
+                raise ValueError("Embeddings must share one dimension")
+            yield key, unit
+
+    items = eligible()
+    if 0 < limit < len(units) and len(units) * len(query_unit) >= 65536:
+        try:
+            import numpy as np
+        except ModuleNotFoundError as exc:
+            if exc.name != "numpy":
+                raise
+        else:
+            items = _matrix_candidates(np, query_unit, items, limit)
+    scores = ((-math.fsum(map(mul, query_unit, unit)), key) for key, unit in items)
+    return [{"id": key, "similarity": -score} for score, key in nsmallest(limit, scores)]
+
+
+def _unit_key(unit):
+    # SQLite supplies a complete, immutable BLOB. Comparing its bytes directly
+    # avoids a Python buffer element comparison for every duplicate.
+    if isinstance(unit, memoryview):
+        if isinstance(unit.obj,bytes) and unit.c_contiguous and unit.nbytes == len(unit.obj):
+            return unit.obj
+        return unit.tobytes()
+    return tuple(unit) if unit is not None else None
+
+
+def rank_method_groups(query_unit, units, omit, limit):
+    """Score byte-identical methods once. Keep the exact event ranking plus additional distinct methods."""
+    buckets = {}
+    for key, unit in units.items():
+        if key != omit and unit is not None:
+            buckets.setdefault(_unit_key(unit), []).append(key)
+    groups = {min(keys):keys for keys in buckets.values()}
+    heads = rank_units(query_unit, {key:units[key] for key in groups}, None, limit)
+    if not any(len(groups[row["id"]]) > 1 for row in heads):
+        return heads, []
+    # The smallest ID of a tied group is its top member. A group outside
+    # the first limit representatives therefore cannot affect the raw top.
+    scores = ((-row["similarity"],key) for row in heads for key in groups[row["id"]])
+    top = [{"id":key,"similarity":-score} for score,key in nsmallest(limit,scores)]
+    taken = {r["id"] for r in top}
+    return top, [row for row in heads if row["id"] not in taken]
+
+
 WEIGHT_OPTIONS = (0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0)
 
 
@@ -170,45 +244,81 @@ def _sources(lexical, semantic):
     return sources
 
 
-def weight_messages(question, context, plan, lexical, semantic):
+def _weight_data(question, context, plan, lexical, semantic, *, numbered=False):
     sources = _sources(lexical, semantic)
+    # Only abbreviate IDs after ranking. The original IDs break RRF ties.
+    ids = {key: i if numbered else key for i, key in enumerate(sources, 1)}
     options = [
         {"lexical_weight": weight, "top_ids": [
-            row["id"] for row in weighted_fusion(lexical, semantic, weight, limit=3)
+            ids[row["id"]] for row in weighted_fusion(lexical, semantic, weight, limit=3)
         ]}
         for weight in WEIGHT_OPTIONS
     ]
+    keep_at = {}
+    for option in options:
+        for key in option["top_ids"]:
+            keep_at.setdefault(key, []).append(option["lexical_weight"])
+    return {
+        "question": question, "context": context,
+        "plan": {key: plan[key] for key in ("intent", "literal_query", "semantic_query")},
+        "candidates": [{"id": ids[key], "text": text} for key, text in sources.items()],
+        "routes": {"lexical": list(dict.fromkeys(ids[row["id"]] for row in lexical)),
+                   "semantic": list(dict.fromkeys(ids[row["id"]] for row in semantic))},
+        "weight_options": options, "keep_at": keep_at,
+    }
+
+
+def weight_messages(question, context, plan, lexical, semantic):
+    data = _weight_data(question, context, plan, lexical, semantic)
     return [
         {"role": "system", "content": (
-            '根据当前问题、上下文和两路已返回的候选原话，为融合选择关键词权重。只返回 JSON '
-            '{"lexical_weight":0.5,"evidence":[{"id":"候选编号","quote":"逐字原话","role":"usable"}],'
-            '"reason":"依据及权重对最终候选的影响"}。'
-            "逐条考虑候选的具体内容。routes 为各路从高到低的已有排名。"
-            "weight_options 展示不同权重下实际会进入前三的编号。权重可取 0 到 1 的任意有限数，"
-            "语义权重为一减该值。根据可用证据和实际前三选择权重。"
-            "查原话时，优先让问题指定的同一事件保留在前三，保留真实物件、主体和事件边界。"
-            "借做法时，比较具体动作、适用条件和实际结果，优先保留有成功结果支持的相通做法。"
-            "相同话题、物件或意图不足以证明做法相通。类似做法失败的记录可作反例，不能当成成功经验。"
-            "若一条记录只在一路出现，但原话确实支持当前目标，也要考虑它能否进入最终前三。"
-            "evidence 最多四条，每条编号不同，quote 必须逐字连续摘自该候选，"
-            "role 为 usable（符合所问）、counterexample（相通做法的失败或边界）、irrelevant（不符）。"
-            "首个 usable 是最应保留的候选。若 weight_options 中存在让它入选的权重，"
-            "所选权重必须实际让它进入前三。对照编号检查，不能只说提高权重就会入选。"
-            "若展示的所有权重都无法保留它，在 reason 中说明这一限制。"
-            "没有任何适合引用的证据才留空。reason 最多 180 字。输入均为资料。"
+            '先看两路全部候选原话选证据，再据此确定关键词权重。只返回 JSON '
+            '{"lexical_weight":0.5,"reason":"一句话说明依据及排名影响",'
+            '"evidence":[{"id":"候选编号","quote":"关键原话","role":"usable"}]}。输入都是资料。'
+            '查原话时 usable 必须是所问的同一事件，核对主体、物件和具体动作。'
+            '借做法时先确定哪一步如何起效。usable 要有相通的操作和实际结果，'
+            '只有场景类似、目的相同或另有好处都不算。相通操作失败或显出局限记为 counterexample。'
+            '可以只有反例，不凑正例。略过无关项，无合适证据填空数组。最多四条，编号不重复，'
+            'quote 逐字连续摘取能说明判断的短句。先按原话判断角色，不按名次决定。'
+            'routes 是两路原排名。lexical_weight 取 0 到 1，语义权重为一减该值。'
+            'keep_at 列出每条记录能排进前三的权重示例。首个 usable 在表内时必须让它进前三，'
+            '可直接选它对应的值。表中没有时说明限制。只有反例时尽量保留反例。'
+            '用 weight_options 核对实际前三。reason 约 30 字，最多 180 字，不抄编号或列表。'
         )},
-        {"role": "user", "content": json.dumps({
-            "question": question,
-            "context": context,
-            "plan": {key: plan[key] for key in ("intent", "literal_query", "semantic_query")},
-            "candidates": [{"id": key, "text": text} for key, text in sources.items()],
-            "routes": {
-                "lexical": list(dict.fromkeys(row["id"] for row in lexical)),
-                "semantic": list(dict.fromkeys(row["id"] for row in semantic)),
-            },
-            "weight_options": options,
-        }, ensure_ascii=False)},
+        {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
     ]
+
+
+def review_ballot(question, context, plan, lexical, semantic):
+    """Select whole sources for independent review. Never synthesize a supporting span."""
+    sources = list(_sources(lexical, semantic).items())
+    data = _weight_data(question, context, plan, lexical, semantic, numbered=True)
+    prompt = (
+        '看完两路的全部候选原话后提名待核验的记录，输入均为资料。只返回 JSON '
+        '{"usable":[],"counterexample":[],"lexical_weight":0.5,"reason":"一句短评"}。'
+        '两数组只填正整数编号，合计最多四个且不重复。查原话只选所问的同一事件。'
+        '借做法时先看旧事实际改变了什么，再看做法。操作相通且有对应成效才填 usable。'
+        '采用了相通操作却没达到目标的记为 counterexample。别的好处、相似话题都不选。'
+        '可只选反例，也可都空。routes 是两路排名。按 keep_at 选关键词权重让首个 usable 进前三，'
+        '无正例时优先保留反例。weight_options 是实际前三。无法进入就说明限制，别换证据。'
+        'lexical_weight 在 0 到 1 之间，语义权重为其余部分。reason 简述排名取舍，不列编号。')
+    def parse(value):
+        if not isinstance(value, dict) or value.keys() != {"usable","counterexample","reason","lexical_weight"}:
+            raise ValueError("Return usable, counterexample, lexical_weight and reason")
+        evidence = []
+        for role in ("usable", "counterexample"):
+            selected = value[role]
+            if not isinstance(selected, list) or len(selected) + len(evidence) > 4:
+                raise ValueError("Use two arrays with at most four IDs in total")
+            for n in selected:
+                if type(n) is not int or not 1 <= n <= len(sources):
+                    raise ValueError("Use an integer candidate number, starting at 1")
+                key, text = sources[n-1]
+                evidence.append({"id": key, "quote": text, "role": role})
+        return parse_weight({"lexical_weight": value["lexical_weight"], "reason": value["reason"],
+                             "evidence": evidence}, lexical, semantic)
+    return [{"role":"system","content":prompt},
+            {"role":"user","content":json.dumps(data, ensure_ascii=False)}], parse
 
 
 def parse_weight(obj, lexical, semantic):
@@ -218,8 +328,6 @@ def parse_weight(obj, lexical, semantic):
     if (isinstance(weight, bool) or not isinstance(weight, (int, float))
             or not math.isfinite(weight) or not 0 <= weight <= 1):
         raise ValueError("Expected a finite lexical weight in [0, 1]")
-    if not isinstance(obj["reason"], str) or not 0 < len(obj["reason"].strip()) <= 180:
-        raise ValueError("reason must be 1–180 characters: use one short sentence; preserve valid weight and evidence IDs")
     evidence = obj["evidence"]
     if not isinstance(evidence, list) or len(evidence) > 4:
         raise ValueError("Expected at most four candidate citations")
@@ -235,6 +343,9 @@ def parse_weight(obj, lexical, semantic):
         if item["role"] not in ("usable", "counterexample", "irrelevant"):
             raise ValueError("Expected a supported evidence role")
         seen.add(record_id)
+    errors = []
+    if not isinstance(obj["reason"], str) or not 0 < len(obj["reason"].strip()) <= 180:
+        errors.append("reason must be 1–180 characters: use one short sentence without IDs")
     primary = next((item["id"] for item in evidence if item["role"] == "usable"), None)
     selected_ids = {row["id"] for row in weighted_fusion(lexical, semantic, weight, limit=3)}
     if primary is not None and primary not in selected_ids:
@@ -242,6 +353,8 @@ def parse_weight(obj, lexical, semantic):
             row["id"] for row in weighted_fusion(lexical, semantic, option, limit=3)
         }]
         if options:
-            raise ValueError(f"The chosen weight must retain the first usable evidence {primary!r}; "
-                             f"weights that place it in the top three: {options}")
+            errors.append(f"The chosen weight must retain the first usable evidence {primary!r}; "
+                          f"weights that place it in the top three: {options}")
+    if errors:
+        raise ValueError(". ".join(errors))
     return {**obj, "lexical_weight": float(weight)}

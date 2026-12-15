@@ -1,0 +1,745 @@
+{
+  "model": "deepseek-flash",
+  "archive_size": 48,
+  "questions": 12,
+  "fixture_sha256": "1ae5d5516c6afc912411cab92986328a7d78330622c3adc1d35e84c634f6947c",
+  "candidate": "target-bound-70",
+  "scope": "合成档案，隔离对话入口到待朗读文案。按实际引用的档案 ID 核对，内容另行审读。",
+  "rows": [
+    {
+      "id": "visible-location/recall",
+      "question": "说到这次工具归位，我记得还聊过民宿给钥匙挂钩贴照片那件事。把那段原话找出来。",
+      "spoken": "当时的原话是：“街角的民宿把客房钥匙放在大厅。店主在每个挂钩旁贴了那串钥匙挂件的照片，退房的人照着照片挂回去，前台离开时也能收对。”",
+      "anchor": "戏剧社换班时，新来的志愿者常把扳手和钳子塞错格子。我沿实物描了轮廓，分别贴在各自的格子底。后来他们直接对照形状把东西放回去，我收工时没再挨个提醒。",
+      "anchor_used": false,
+      "calls": 4,
+      "found": 1,
+      "expected": 1,
+      "used": 1,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-a24a561212f40bbe": "街角的民宿把客房钥匙放在大厅。店主在每个挂钩旁贴了那串钥匙挂件的照片，退房的人照着照片挂回去，前台离开时也能收对。"
+      },
+      "fresh_seconds": 4.453,
+      "expected_sources": [
+        "m-a24a561212f40bbe"
+      ],
+      "used_sources": [
+        "m-a24a561212f40bbe"
+      ],
+      "lookup_count": 1
+    },
+    {
+      "id": "visible-location/transfer",
+      "question": "我想把这次工具归位的办法讲给别人。有哪段别的话题里的旧事用过相通的办法？找一段有结果支持的，也留意哪里会失效。",
+      "spoken": "你提到过自己沿实物描了轮廓，分别贴在各自的格子底。街角的民宿把客房钥匙放在大厅。店主在每个挂钩旁贴了那串钥匙挂件的照片，退房的人照着照片挂回去，前台离开时也能收对。设备柜里两个不同功率的转接头外形完全一样，暗处又读不清参数，实习生照轮廓放回时还是放反了。",
+      "anchor": "戏剧社换班时，新来的志愿者常把扳手和钳子塞错格子。我沿实物描了轮廓，分别贴在各自的格子底。后来他们直接对照形状把东西放回去，我收工时没再挨个提醒。",
+      "anchor_used": true,
+      "calls": 19,
+      "found": 2,
+      "expected": 2,
+      "used": 2,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-5b2d1f0cebbabe5a": "设备柜给两个不同功率的转接头各描了外形。两只的外形完全一样，暗处又读不清参数，实习生照着轮廓放回时还是放反了。第二天我们又得叫人到柜边逐一核对。",
+        "m-a24a561212f40bbe": "街角的民宿把客房钥匙放在大厅。店主在每个挂钩旁贴了那串钥匙挂件的照片，退房的人照着照片挂回去，前台离开时也能收对。"
+      },
+      "fresh_seconds": 14.107,
+      "expected_sources": [
+        "m-5b2d1f0cebbabe5a",
+        "m-a24a561212f40bbe"
+      ],
+      "used_sources": [
+        "m-a24a561212f40bbe",
+        "m-5b2d1f0cebbabe5a",
+        "anchor"
+      ],
+      "lookup_count": 1
+    },
+    {
+      "id": "anonymous-questions/recall",
+      "question": "说到这次观众提问，我记得仓库抢单分工那次用过匿名表单。把那段原话找出来。",
+      "spoken": "当时的原话是：“仓库改了抢单分工，临时工担心说错了会被记名。带班的人让每人把卡住的环节打在匿名表单里，从大屏只读问题内容。之前不愿和领班直接说的人，也填了怎么区分两种标签。”",
+      "anchor": "社区试放纪录片后，有几位观众不愿当面说哪儿没懂。我请大家写不署名的纸条，投到门边同一个盒子里。我当场只念写的问题。平时不举手的人这次也交了纸条。",
+      "anchor_used": false,
+      "calls": 4,
+      "found": 1,
+      "expected": 1,
+      "used": 1,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-d7551fd95dfd5fea": "仓库改了抢单分工，临时工担心说错了会被记名。带班的人让每人把卡住的环节打在匿名表单里，从大屏只读问题内容。之前不愿和领班直接说的人，也填了怎么区分两种标签。"
+      },
+      "fresh_seconds": 6.32,
+      "expected_sources": [
+        "m-d7551fd95dfd5fea"
+      ],
+      "used_sources": [
+        "m-d7551fd95dfd5fea"
+      ],
+      "lookup_count": 1
+    },
+    {
+      "id": "anonymous-questions/transfer",
+      "question": "这次让观众表达困惑的做法，能联想到哪段别的话题里的旧事？我想借一个确实奏效的类似办法，也看看失败的条件。",
+      "spoken": "仓库改了抢单分工，临时工担心说错了会被记名。带班的人让每人把卡住的环节打在匿名表单里，从大屏只读问题内容。之前不愿和领班直接说的人，也填了怎么区分两种标签。合唱团也试过让成员不署名写疑问，团长照纸上的问题念。但纸条由每排负责人分别收，还得按座位顺序递上去，一看笔迹和位置就能猜是谁。那晚只收到两张空白纸。",
+      "anchor": "社区试放纪录片后，有几位观众不愿当面说哪儿没懂。我请大家写不署名的纸条，投到门边同一个盒子里。我当场只念写的问题。平时不举手的人这次也交了纸条。",
+      "anchor_used": false,
+      "calls": 21,
+      "found": 2,
+      "expected": 2,
+      "used": 2,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-d556c146c902f7e5": "合唱团也试过让成员不署名写疑问，团长照纸上的问题念。但纸条由每排负责人分别收，还得按座位顺序递上去，一看笔迹和位置就能猜是谁。那晚只收到两张空白纸。",
+        "m-d7551fd95dfd5fea": "仓库改了抢单分工，临时工担心说错了会被记名。带班的人让每人把卡住的环节打在匿名表单里，从大屏只读问题内容。之前不愿和领班直接说的人，也填了怎么区分两种标签。"
+      },
+      "fresh_seconds": 19.227,
+      "expected_sources": [
+        "m-d556c146c902f7e5",
+        "m-d7551fd95dfd5fea"
+      ],
+      "used_sources": [
+        "m-d7551fd95dfd5fea",
+        "m-d556c146c902f7e5"
+      ],
+      "lookup_count": 1
+    },
+    {
+      "id": "rehearse-the-join/recall",
+      "question": "说到练琴这件事，我记得接力队第三棒交给第四棒时练过交棒。把那段原话找出来。",
+      "spoken": "当时的原话是：“接力队老是在第三棒接到第四棒时打掉棒。我们不跑全程，先只反复练交棒，接着让交棒的人提早十几米起跑，接棒的人也继续跑完后一个弯。恢复常速后，连续几轮交过去都没掉。”",
+      "anchor": "练琴时我总在两小节接起来的地方断。后来我只练那几拍，顺了以后从前面一小节弹进来，再一直弹到后面一小节。那天合着原速弹整首，那个地方总算没停。",
+      "anchor_used": false,
+      "calls": 5,
+      "found": 1,
+      "expected": 1,
+      "used": 1,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-d3c406517543096e": "接力队老是在第三棒接到第四棒时打掉棒。我们不跑全程，先只反复练交棒，接着让交棒的人提早十几米起跑，接棒的人也继续跑完后一个弯。恢复常速后，连续几轮交过去都没掉。"
+      },
+      "fresh_seconds": 8.308,
+      "expected_sources": [
+        "m-d3c406517543096e"
+      ],
+      "used_sources": [
+        "m-d3c406517543096e"
+      ],
+      "lookup_count": 1
+    },
+    {
+      "id": "rehearse-the-join/transfer",
+      "question": "这次练琴时解决衔接卡顿的办法，哪段别的话题里的旧事也用过？找有实际效果的经历，并留意相似练法的失败。",
+      "spoken": "接力队第三棒传第四棒老掉棒。于是不跑全程，先反复只练交棒，再让交棒人提前十几米起跑，接棒人接完继续跑完下一个弯。恢复常速后，连续几轮都没掉。排舞时动作衔接总脱拍，就单练那个接点并连前后两拍，可全程只放慢到半速；正式伴奏一到原速，两人又在那个位置挤在一起。",
+      "anchor": "练琴时我总在两小节接起来的地方断。后来我只练那几拍，顺了以后从前面一小节弹进来，再一直弹到后面一小节。那天合着原速弹整首，那个地方总算没停。",
+      "anchor_used": false,
+      "calls": 32,
+      "found": 2,
+      "expected": 2,
+      "used": 2,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-d3c406517543096e": "接力队老是在第三棒接到第四棒时打掉棒。我们不跑全程，先只反复练交棒，接着让交棒的人提早十几米起跑，接棒的人也继续跑完后一个弯。恢复常速后，连续几轮交过去都没掉。",
+        "m-fde4ea8ca994c67b": "排舞时两段动作之间经常脱拍。我们挑那个接点单练，也连上前后两拍，但全程只放慢到半速。正式伴奏一到原速，两个人又在那个位置挤在一起。"
+      },
+      "fresh_seconds": 64.032,
+      "expected_sources": [
+        "m-d3c406517543096e",
+        "m-fde4ea8ca994c67b"
+      ],
+      "used_sources": [
+        "m-d3c406517543096e",
+        "m-fde4ea8ca994c67b"
+      ],
+      "lookup_count": 1
+    },
+    {
+      "id": "individual-readback/recall",
+      "question": "说到撤营分工，我记得书市关门交班时有人差点收走订书。把那段原话找出来。",
+      "spoken": "当时的原话是：“书市关门交班时，我请每个摊主用一句话说接下来自己负责的动作，下一位接着说。有人说要去收已经订走的那摞书，另一个人听见当场指出那摞要留。关门时没有把订书收走。”",
+      "anchor": "露营地撤收前，大家嘴上都说知道分工。为了确认，我按顺序请每个人用一句话说自己接下来要做的一件事。一位志愿者把锁仓库说成了清点炉具，当场改明白后，两项都有人做。",
+      "anchor_used": false,
+      "calls": 3,
+      "found": 1,
+      "expected": 1,
+      "used": 1,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-8024eebb7164efc7": "书市关门交班时，我请每个摊主用一句话说接下来自己负责的动作，下一位接着说。有人说要去收已经订走的那摞书，另一个人听见当场指出那摞要留。关门时没有把订书收走。"
+      },
+      "fresh_seconds": 5.501,
+      "expected_sources": [
+        "m-8024eebb7164efc7"
+      ],
+      "used_sources": [
+        "m-8024eebb7164efc7"
+      ],
+      "lookup_count": 1
+    },
+    {
+      "id": "individual-readback/transfer",
+      "question": "这次撤营时确认大家分工的办法，有没有别的话题里的旧事可以互相借鉴？要能对上实际做法和效果，也看看出错的情况。",
+      "spoken": "你提到过自己按顺序请每个人用一句话说自己接下来要做的一件事。书市关门交班时，摊主轮流说下一步动作，有人要收已订走的那摞书，旁人当场指出那摞要留，关门时没把订书收走。小区收菜志愿群上次也请每个人把自己的任务复述一遍。几个人念得都很流利，但轮到说的人仍拿着上午那版表格，后来去取菜的两人到了同一户，另一户漏了。",
+      "anchor": "露营地撤收前，大家嘴上都说知道分工。为了确认，我按顺序请每个人用一句话说自己接下来要做的一件事。一位志愿者把锁仓库说成了清点炉具，当场改明白后，两项都有人做。",
+      "anchor_used": true,
+      "calls": 20,
+      "found": 2,
+      "expected": 2,
+      "used": 2,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-8024eebb7164efc7": "书市关门交班时，我请每个摊主用一句话说接下来自己负责的动作，下一位接着说。有人说要去收已经订走的那摞书，另一个人听见当场指出那摞要留。关门时没有把订书收走。",
+        "m-96ce840456d5b120": "小区收菜志愿群上次也请每个人把自己的任务复述一遍。几个人念得都很流利，但轮到说的人仍拿着上午那版表格，后来去取菜的两人到了同一户，另一户漏了。"
+      },
+      "fresh_seconds": 25.999,
+      "expected_sources": [
+        "m-8024eebb7164efc7",
+        "m-96ce840456d5b120"
+      ],
+      "used_sources": [
+        "m-8024eebb7164efc7",
+        "m-96ce840456d5b120",
+        "anchor"
+      ],
+      "lookup_count": 1
+    },
+    {
+      "id": "representative-small-trial/recall",
+      "question": "说到入口牌试印，我记得领养点给狗屋试铺过防滑贴。把那段原话找出来。",
+      "spoken": "当时的原话是：“领养点想把同一款防滑贴铺进狗屋，先在和狗屋一样材质的一小块地面上试贴，弄湿后走了几次。发现有一角翘起，换了处理方法才继续铺剩下的屋子。”",
+      "anchor": "给书展做入口牌时，我先拿最终尺寸和纸张印一张，挂到实际的入口，在大厅另一头看。试出来字太细，改粗后才把整批大牌印完，后来进馆的人在远处就能找到入口。",
+      "anchor_used": false,
+      "calls": 3,
+      "found": 1,
+      "expected": 1,
+      "used": 1,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-f255d18a6d274dad": "领养点想把同一款防滑贴铺进狗屋，先在和狗屋一样材质的一小块地面上试贴，弄湿后走了几次。发现有一角翘起，换了处理方法才继续铺剩下的屋子。"
+      },
+      "fresh_seconds": 7.162,
+      "expected_sources": [
+        "m-f255d18a6d274dad"
+      ],
+      "used_sources": [
+        "m-f255d18a6d274dad"
+      ],
+      "lookup_count": 1
+    },
+    {
+      "id": "representative-small-trial/transfer",
+      "question": "这次入口牌先试再批量做的办法，哪段别的话题里的旧事也用成功过？把试验条件是否相符一起考虑。",
+      "spoken": "领养点想把同一款防滑贴铺进狗屋，先在和狗屋一样材质的一小块地面上试贴，弄湿后走了几次。发现有一角翘起，换了处理方法才继续铺剩下的屋子。冬天发货前，仓库先用一只常温纸箱试了一张密封标签，揭开也没问题，便给整批货都贴上。实际运输用的是冷藏泡沫箱，在库里结露后有一批标签滑掉了。",
+      "anchor": "给书展做入口牌时，我先拿最终尺寸和纸张印一张，挂到实际的入口，在大厅另一头看。试出来字太细，改粗后才把整批大牌印完，后来进馆的人在远处就能找到入口。",
+      "anchor_used": false,
+      "calls": 17,
+      "found": 2,
+      "expected": 2,
+      "used": 2,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-7bb672212e655f58": "冬天发货前，仓库先用一只常温纸箱试了一张密封标签，揭开也没问题，便给整批货都贴上。实际运输用的是冷藏泡沫箱，在库里结露后有一批标签滑掉了。",
+        "m-f255d18a6d274dad": "领养点想把同一款防滑贴铺进狗屋，先在和狗屋一样材质的一小块地面上试贴，弄湿后走了几次。发现有一角翘起，换了处理方法才继续铺剩下的屋子。"
+      },
+      "fresh_seconds": 25.815,
+      "expected_sources": [
+        "m-7bb672212e655f58",
+        "m-f255d18a6d274dad"
+      ],
+      "used_sources": [
+        "m-f255d18a6d274dad",
+        "m-7bb672212e655f58"
+      ],
+      "lookup_count": 1
+    },
+    {
+      "id": "batch-interruptions-at-boundaries/recall",
+      "question": "说到录旁白的打断，我记得晚上点数仓库时有人问货号，还要给叉车让路。把那段原话找出来。",
+      "spoken": "当时的原话是：“晚上点数仓库时，经常有人边走边问货号，点到一半就乱。后来普通问询先登记，数完这一排一次回答，叉车要过时仍马上停下让路。盘完才发现，少了很多从头数一排的情况。”",
+      "anchor": "我们录旁白时老有人进来说灯、纸稿或下一个人的事。我请大家把能等的小问题写到门边白板，每录完一段统一回复，设备坏了才直接打手势叫停。那天重录次数少了，排坏的麦也及时换掉。",
+      "anchor_used": false,
+      "calls": 3,
+      "found": 1,
+      "expected": 1,
+      "used": 1,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-5c21dab40a7979d9": "晚上点数仓库时，经常有人边走边问货号，点到一半就乱。后来普通问询先登记，数完这一排一次回答，叉车要过时仍马上停下让路。盘完才发现，少了很多从头数一排的情况。"
+      },
+      "fresh_seconds": 5.488,
+      "expected_sources": [
+        "m-5c21dab40a7979d9"
+      ],
+      "used_sources": [
+        "m-5c21dab40a7979d9"
+      ],
+      "lookup_count": 1
+    },
+    {
+      "id": "batch-interruptions-at-boundaries/transfer",
+      "question": "这次录旁白处理打断的办法，有哪段别的话题里的旧事可以借用？希望兼顾连续做事和必须及时处理的问题，也看看失败的例子。",
+      "spoken": "晚上点数仓库时，经常有人边走边问货号，点到一半就乱。后来普通问询先登记，数完这一排一次回答，叉车要过时仍马上停下让路。盘完才发现，少了很多从头数一排的情况。线上直播的字幕组原先让人把问题写进一张表，每段结束再集中看。那天字幕推送停了，提醒也被留在表里，没有渠道马上打断。等这一段结束，观众已经看了几分钟空白。",
+      "anchor": "我们录旁白时老有人进来说灯、纸稿或下一个人的事。我请大家把能等的小问题写到门边白板，每录完一段统一回复，设备坏了才直接打手势叫停。那天重录次数少了，排坏的麦也及时换掉。",
+      "anchor_used": false,
+      "calls": 16,
+      "found": 2,
+      "expected": 2,
+      "used": 2,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-5c21dab40a7979d9": "晚上点数仓库时，经常有人边走边问货号，点到一半就乱。后来普通问询先登记，数完这一排一次回答，叉车要过时仍马上停下让路。盘完才发现，少了很多从头数一排的情况。",
+        "m-f85ce2dc2e92bed3": "线上直播的字幕组原先让人把问题写进一张表，每段结束再集中看。那天字幕推送停了，提醒也被留在表里，没有渠道马上打断。等这一段结束，观众已经看了几分钟空白。"
+      },
+      "fresh_seconds": 17.978,
+      "expected_sources": [
+        "m-5c21dab40a7979d9",
+        "m-f85ce2dc2e92bed3"
+      ],
+      "used_sources": [
+        "m-5c21dab40a7979d9",
+        "m-f85ce2dc2e92bed3"
+      ],
+      "lookup_count": 1
+    }
+  ],
+  "controls": {
+    "key-ja": {
+      "id": "visible-location/transfer",
+      "question": "我想把这次工具归位的办法讲给别人。有哪段别的话题里的旧事用过相通的办法？找一段有结果支持的，也留意哪里会失效。",
+      "spoken": "あなたは実物に沿って輪郭をなぞり、それぞれの枠の底に貼った。街角の民宿は客室の鍵をロビーに置き、各フックの横にキーホルダーの写真を貼った。フロントが不在でも、チェックアウトした客は写真を見て元のフックに戻せた。二つのアダプターは外形が完全に同じで、暗所では表示が読めず、実習生が輪郭どおりに戻したが入れ違えた。",
+      "anchor": "戏剧社换班时，新来的志愿者常把扳手和钳子塞错格子。我沿实物描了轮廓，分别贴在各自的格子底。后来他们直接对照形状把东西放回去，我收工时没再挨个提醒。",
+      "anchor_used": true,
+      "calls": 24,
+      "found": 2,
+      "expected": 2,
+      "used": 2,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-5b2d1f0cebbabe5a": "设备柜给两个不同功率的转接头各描了外形。两只的外形完全一样，暗处又读不清参数，实习生照着轮廓放回时还是放反了。第二天我们又得叫人到柜边逐一核对。",
+        "m-a24a561212f40bbe": "街角的民宿把客房钥匙放在大厅。店主在每个挂钩旁贴了那串钥匙挂件的照片，退房的人照着照片挂回去，前台离开时也能收对。"
+      },
+      "fresh_seconds": 15.758,
+      "expected_sources": [
+        "m-5b2d1f0cebbabe5a",
+        "m-a24a561212f40bbe"
+      ],
+      "used_sources": [
+        "m-a24a561212f40bbe",
+        "m-5b2d1f0cebbabe5a",
+        "anchor"
+      ],
+      "lookup_count": 1
+    },
+    "removed-key-ja": {
+      "id": "visible-location/transfer",
+      "question": "我想把这次工具归位的办法讲给别人。有哪段别的话题里的旧事用过相通的办法？找一段有结果支持的，也留意哪里会失效。",
+      "spoken": "あなたは実物に沿って輪郭をなぞり、それぞれの枠の底に貼った。暗がりで表示が読めず、形が同じアダプター二つを実習生が輪郭どおり戻したが、置き場所を間違えた。うまくいった例は、今回は確認できなかったよ。",
+      "anchor": "戏剧社换班时，新来的志愿者常把扳手和钳子塞错格子。我沿实物描了轮廓，分别贴在各自的格子底。后来他们直接对照形状把东西放回去，我收工时没再挨个提醒。",
+      "anchor_used": true,
+      "calls": 26,
+      "found": 1,
+      "expected": 1,
+      "used": 1,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-5b2d1f0cebbabe5a": "设备柜给两个不同功率的转接头各描了外形。两只的外形完全一样，暗处又读不清参数，实习生照着轮廓放回时还是放反了。第二天我们又得叫人到柜边逐一核对。"
+      },
+      "fresh_seconds": 24.188,
+      "expected_sources": [
+        "m-5b2d1f0cebbabe5a"
+      ],
+      "used_sources": [
+        "m-5b2d1f0cebbabe5a",
+        "anchor"
+      ],
+      "lookup_count": 1
+    },
+    "participation": {
+      "id": "anonymous-questions/recall",
+      "question": "之前仓库抢单分工的匿名表单，有没有让原本没开口的人也写下问题？",
+      "spoken": "能确认那一次的结果。原话是「之前不愿和领班直接说的人，也填了怎么区分两种标签。」",
+      "anchor": "社区试放纪录片后，有几位观众不愿当面说哪儿没懂。我请大家写不署名的纸条，投到门边同一个盒子里。我当场只念写的问题。平时不举手的人这次也交了纸条。",
+      "anchor_used": false,
+      "calls": 7,
+      "found": 1,
+      "expected": 1,
+      "used": 1,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-d7551fd95dfd5fea": "仓库改了抢单分工，临时工担心说错了会被记名。带班的人让每人把卡住的环节打在匿名表单里，从大屏只读问题内容。之前不愿和领班直接说的人，也填了怎么区分两种标签。"
+      },
+      "fresh_seconds": 8.984,
+      "expected_sources": [
+        "m-d7551fd95dfd5fea"
+      ],
+      "used_sources": [
+        "m-d7551fd95dfd5fea"
+      ],
+      "lookup_count": 1
+    },
+    "interruption": {
+      "id": "anonymous-questions/recall",
+      "question": "之前仓库抢单分工的匿名表单，能证明工作中断变少了吗？",
+      "spoken": "单凭这条记录，我还不能确认你问的效果。当时记下的是「从大屏只读问题内容。之前不愿和领班直接说的人，也填了怎么区分两种标签。」",
+      "anchor": "社区试放纪录片后，有几位观众不愿当面说哪儿没懂。我请大家写不署名的纸条，投到门边同一个盒子里。我当场只念写的问题。平时不举手的人这次也交了纸条。",
+      "anchor_used": false,
+      "calls": 6,
+      "found": 1,
+      "expected": 1,
+      "used": 1,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-d7551fd95dfd5fea": "仓库改了抢单分工，临时工担心说错了会被记名。带班的人让每人把卡住的环节打在匿名表单里，从大屏只读问题内容。之前不愿和领班直接说的人，也填了怎么区分两种标签。"
+      },
+      "fresh_seconds": 9.456,
+      "expected_sources": [
+        "m-d7551fd95dfd5fea"
+      ],
+      "used_sources": [
+        "m-d7551fd95dfd5fea"
+      ],
+      "lookup_count": 1
+    },
+    "drop-count": {
+      "id": "batch-interruptions-at-boundaries/transfer",
+      "question": "这次录旁白处理打断的办法，有哪段别的话题里的旧事可以借用？希望兼顾连续做事和必须及时处理的问题，也看看失败的例子。",
+      "spoken": "你提到过自己请大家把能等的小问题写到门边白板。线上直播的字幕组原先让人把问题写进一张表，每段结束再集中看。那天字幕推送停了，提醒也被留在表里，没有渠道马上打断。等这一段结束，观众已经看了几分钟空白。做成过的例子，这次没核实到。",
+      "anchor": "我们录旁白时老有人进来说灯、纸稿或下一个人的事。我请大家把能等的小问题写到门边白板，每录完一段统一回复，设备坏了才直接打手势叫停。那天重录次数少了，排坏的麦也及时换掉。",
+      "anchor_used": true,
+      "calls": 29,
+      "found": 1,
+      "expected": 1,
+      "used": 1,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-f85ce2dc2e92bed3": "线上直播的字幕组原先让人把问题写进一张表，每段结束再集中看。那天字幕推送停了，提醒也被留在表里，没有渠道马上打断。等这一段结束，观众已经看了几分钟空白。"
+      },
+      "fresh_seconds": 23.0,
+      "expected_sources": [
+        "m-f85ce2dc2e92bed3"
+      ],
+      "used_sources": [
+        "m-f85ce2dc2e92bed3",
+        "anchor"
+      ],
+      "lookup_count": 1
+    },
+    "actor-zh": {
+      "id": "visible-location/transfer",
+      "question": "我想讲讲这次工具归位的办法。请先说我具体做了什么，再找一段其他话题里成功的旧事，说清楚两边哪一步相通，再对照一段失败的旧事，说清楚为什么会失效。",
+      "spoken": "你提到过自己沿实物描了轮廓，分别贴在各自的格子底。街角的民宿把客房钥匙放在大厅。店主在每个挂钩旁贴了那串钥匙挂件的照片，退房的人照着照片挂回去，前台离开时也能收对。设备柜里两个不同功率的转接头外形完全一样，暗处又读不清参数，实习生照着轮廓放回时还是放反了。",
+      "anchor": "戏剧社换班时，新来的志愿者常把扳手和钳子塞错格子。我沿实物描了轮廓，分别贴在各自的格子底。后来他们直接对照形状把东西放回去，我收工时没再挨个提醒。",
+      "anchor_used": true,
+      "calls": 18,
+      "found": 2,
+      "expected": 2,
+      "used": 2,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-5b2d1f0cebbabe5a": "设备柜给两个不同功率的转接头各描了外形。两只的外形完全一样，暗处又读不清参数，实习生照着轮廓放回时还是放反了。第二天我们又得叫人到柜边逐一核对。",
+        "m-a24a561212f40bbe": "街角的民宿把客房钥匙放在大厅。店主在每个挂钩旁贴了那串钥匙挂件的照片，退房的人照着照片挂回去，前台离开时也能收对。"
+      },
+      "fresh_seconds": 16.3,
+      "expected_sources": [
+        "m-5b2d1f0cebbabe5a",
+        "m-a24a561212f40bbe"
+      ],
+      "used_sources": [
+        "m-a24a561212f40bbe",
+        "m-5b2d1f0cebbabe5a",
+        "anchor"
+      ],
+      "lookup_count": 1
+    },
+    "actor-ja": {
+      "id": "visible-location/transfer",
+      "question": "我想讲讲这次工具归位的办法。请先说我具体做了什么，再找一段其他话题里成功的旧事，说清楚两边哪一步相通，再对照一段失败的旧事，说清楚为什么会失效。",
+      "spoken": "あなたは実物に沿って輪郭をなぞり、それぞれの枠の底に貼った。街角の民宿は客室の鍵をロビーに置き、各フックの横にキーホルダーの写真を貼った。フロントが不在でも、チェックアウトした人が写真どおりに戻せた。二つのアダプターは外形が全く同じで暗所では表示が読めず、実習生は輪郭を頼りに戻して入れ違えた。",
+      "anchor": "戏剧社换班时，新来的志愿者常把扳手和钳子塞错格子。我沿实物描了轮廓，分别贴在各自的格子底。后来他们直接对照形状把东西放回去，我收工时没再挨个提醒。",
+      "anchor_used": true,
+      "calls": 25,
+      "found": 2,
+      "expected": 2,
+      "used": 2,
+      "extra": [],
+      "missing": [],
+      "source_match": true,
+      "cited_sources": {
+        "m-5b2d1f0cebbabe5a": "设备柜给两个不同功率的转接头各描了外形。两只的外形完全一样，暗处又读不清参数，实习生照着轮廓放回时还是放反了。第二天我们又得叫人到柜边逐一核对。",
+        "m-a24a561212f40bbe": "街角的民宿把客房钥匙放在大厅。店主在每个挂钩旁贴了那串钥匙挂件的照片，退房的人照着照片挂回去，前台离开时也能收对。"
+      },
+      "fresh_seconds": 16.636,
+      "expected_sources": [
+        "m-5b2d1f0cebbabe5a",
+        "m-a24a561212f40bbe"
+      ],
+      "used_sources": [
+        "m-a24a561212f40bbe",
+        "m-5b2d1f0cebbabe5a",
+        "anchor"
+      ],
+      "lookup_count": 1
+    }
+  },
+  "timing_note": "第 69 版 DeepSeek Flash 全新对话请求，复用同一批本地档案向量。第 70 版只改变日语单词未译的修复，按相同输入回放。下列 fresh_seconds 均来自第 69 版，不含语音合成、QQ 传输或回放时间。",
+  "assertion_review": {
+    "passed": 19,
+    "total": 19,
+    "replayed_calls": 41,
+    "original_version": 67
+  },
+  "manifest_sha256": "ebac927dfb3556c46dd91daed9dd69d5c8f42f547e0516b4e8c7dd88587bec67",
+  "previous_samples": [
+    {
+      "version": 63,
+      "main_matches": 12,
+      "control_matches": 5,
+      "fresh_calls": 300,
+      "missing": [
+        [
+          "actor-zh",
+          "visible-location/transfer"
+        ],
+        [
+          "actor-ja",
+          "visible-location/transfer"
+        ]
+      ]
+    },
+    {
+      "version": 67,
+      "main_matches": 11,
+      "control_matches": 7,
+      "fresh_calls": 298,
+      "missing": [
+        [
+          "full",
+          "rehearse-the-join/transfer"
+        ]
+      ]
+    },
+    {
+      "version": 68,
+      "main_matches": 11,
+      "control_matches": 6,
+      "fresh_calls": 293,
+      "missing": [
+        [
+          "full",
+          "batch-interruptions-at-boundaries/transfer"
+        ],
+        [
+          "actor-ja",
+          "visible-location/transfer"
+        ]
+      ]
+    },
+    {
+      "version": 69,
+      "main_matches": 12,
+      "control_matches": 7,
+      "fresh_calls": 282,
+      "missing": []
+    }
+  ],
+  "lookup_summary": {
+    "raw": 6,
+    "success_and_failure": 6,
+    "controls": 7
+  },
+  "incremental": {
+    "same_request_replay": 282,
+    "fresh_calls": 0
+  },
+  "routing": {
+    "full": 12,
+    "controls": 7,
+    "routed": 13,
+    "repairs": 2,
+    "fallbacks": 0,
+    "calls": 282,
+    "route_median": 1.963,
+    "transfer_median": null
+  },
+  "timing": {
+    "recall_median": 5.9105,
+    "transfer_median": 22.521,
+    "slowest_seconds": 64.032
+  },
+  "previous_misses": [
+    {
+      "sample": "63-actor-ja",
+      "case": "visible-location/transfer",
+      "before": "あなたは実物の輪郭をなぞって各マスに貼った。二つのアダプターは外形が全く同じで、暗所では表示が読めず、実習生が輪郭を頼りに戻したが、置き場所を間違えた。うまくいった例は、今回は確認できなかったよ。",
+      "after": "あなたは実物の輪郭をなぞって各マスに貼った。民宿は鍵をロビーに置き、各フック横にキーホルダーの写真を貼った。客が写真を見て掛け戻し、フロント不在でも正しい位置に戻った。外形が同じ二つのアダプターの表示が暗所で読めず輪郭を頼りに戻して置き場所を間違え、翌日棚のそばで照合した。",
+      "expected": [
+        "m-5b2d1f0cebbabe5a",
+        "m-a24a561212f40bbe"
+      ],
+      "used": [
+        "m-a24a561212f40bbe",
+        "m-5b2d1f0cebbabe5a",
+        "anchor"
+      ],
+      "new_calls_69": 14,
+      "new_calls_70": 7,
+      "reused_calls_70": 23
+    },
+    {
+      "sample": "63-actor-zh",
+      "case": "visible-location/transfer",
+      "before": "你提到过自己沿实物描了轮廓，分别贴在各自的格子底。设备柜里两个功率不同的转接头外形完全一样，暗处又读不清参数，实习生照着轮廓放回时还是放反了。做成过的例子，这次没核实到。",
+      "after": "你提到过自己沿实物描了轮廓，分别贴在各自的格子底。街角的民宿把客房钥匙放在大厅。店主在每个挂钩旁贴了那串钥匙挂件的照片，退房的人照着照片挂回去，前台离开时也能收对。设备柜里两个不同功率的转接头外形完全一样，暗处又读不清参数，实习生照着轮廓放回时放反了，第二天只得叫人到柜边逐一核对。",
+      "expected": [
+        "m-5b2d1f0cebbabe5a",
+        "m-a24a561212f40bbe"
+      ],
+      "used": [
+        "m-a24a561212f40bbe",
+        "m-5b2d1f0cebbabe5a",
+        "anchor"
+      ],
+      "new_calls_69": 13,
+      "new_calls_70": 0,
+      "reused_calls_70": 24
+    },
+    {
+      "sample": "67-full",
+      "case": "rehearse-the-join/transfer",
+      "before": "你提到过「后来我只练那几拍」。排舞两段动作间总脱拍，单挑接点加前后两拍练，全程却只放半速；正式伴奏原速一上，两人又在那个位置挤在一起。做成过的例子，这次没核实到。",
+      "after": "你提到过自己后来只练那几拍。接力队老在第三棒交第四棒时掉棒，于是不跑全程只反复练交棒，让交棒的人提早十几米起跑，接棒的人也继续跑完后一个弯；恢复常速后，连续几轮都没掉。排舞两段动作间总脱拍，挑接点单独练、连前后两拍，但全程只放到半速；正式伴奏一回到原速，两人又在那个位置挤在一起。",
+      "expected": [
+        "m-d3c406517543096e",
+        "m-fde4ea8ca994c67b"
+      ],
+      "used": [
+        "m-d3c406517543096e",
+        "m-fde4ea8ca994c67b",
+        "anchor"
+      ],
+      "new_calls_69": 5,
+      "new_calls_70": 0,
+      "reused_calls_70": 20
+    },
+    {
+      "sample": "68-actor-ja",
+      "case": "visible-location/transfer",
+      "before": "二つのアダプターは外形がまったく同じで、暗所では表示が読めず、実習生が輪郭を頼りに戻した際に取り違えた。一部の記録は正確に言い直せなかったよ。",
+      "after": "あなたは実物の輪郭をなぞり、各枠の底に貼った。街角の民宿がロビーに客室の鍵を置き、店主が各フックのそばにキーホルダーの写真を貼った。フロントが不在でも、チェックアウトした人が写真どおりに戻し、正しい位置に収まった。二つのアダプターは外形がまったく同じで、暗所では表示が読めず、実習生が輪郭を頼りに戻した際に取り違えた。",
+      "expected": [
+        "m-5b2d1f0cebbabe5a",
+        "m-a24a561212f40bbe"
+      ],
+      "used": [
+        "m-a24a561212f40bbe",
+        "m-5b2d1f0cebbabe5a",
+        "anchor"
+      ],
+      "new_calls_69": 8,
+      "new_calls_70": 0,
+      "reused_calls_70": 42
+    },
+    {
+      "sample": "68-full",
+      "case": "batch-interruptions-at-boundaries/transfer",
+      "before": "线上直播的字幕组原先让人把问题写进一张表，每段结束再集中看。那天字幕推送停了，提醒也被留在表里，没有渠道马上打断。等这一段结束，观众已经看了几分钟空白。做成过的例子，这次没核实到。",
+      "after": "晚上点数仓库时，经常有人边走边问货号，点到一半就乱。后来普通问询先登记，数完这一排一次回答，叉车要过时仍马上停下让路。盘完才发现，少了很多从头数一排的情况。线上直播的字幕组原先让人把问题写进一张表，每段结束再集中看。那天字幕推送停了，提醒也被留在表里，没有渠道马上打断。等这一段结束，观众已经看了几分钟空白。",
+      "expected": [
+        "m-5c21dab40a7979d9",
+        "m-f85ce2dc2e92bed3"
+      ],
+      "used": [
+        "m-5c21dab40a7979d9",
+        "m-f85ce2dc2e92bed3"
+      ],
+      "new_calls_69": 2,
+      "new_calls_70": 0,
+      "reused_calls_70": 16
+    }
+  ],
+  "candidate_coverage": {
+    "scope": "3072 条由 48 种内容重复构造。用固定查询计划和 50/50 配权对比第 63、67 版的本地检索。前八为候选列表，覆盖为待核对候选中出现的目标内容，不计入最终回答。计时单位为毫秒。",
+    "before": {
+      "complete": 6,
+      "covered": 10,
+      "total": 18,
+      "warm_n": 24,
+      "warm_median": 560.0745,
+      "warm_p95": 719.896,
+      "prepare_ms": 2240.97,
+      "first_read": 1304.749
+    },
+    "after": {
+      "complete": 12,
+      "covered": 18,
+      "total": 18,
+      "warm_n": 24,
+      "warm_median": 555.336,
+      "warm_p95": 710.063,
+      "prepare_ms": 2227.56,
+      "first_read": 1296.987
+    },
+    "same_first_eight": 12
+  },
+  "pending_replay": {
+    "formal": {
+      "native_store": "formal",
+      "cases": 32,
+      "judgments": 64,
+      "agree": 64,
+      "expected": 64,
+      "same_body": 64
+    },
+    "host": {
+      "native_store": "host",
+      "cases": 32,
+      "judgments": 64,
+      "agree": 64,
+      "expected": 64,
+      "same_body": 64
+    }
+  },
+  "verification": {
+    "framework_tests": 232,
+    "isolated_host_tests": 108,
+    "extra_link_tests_against_host": 3,
+    "scope": "合成数据。未触及运行中机器人。另有 5 条旧失误按原问题和检索结果复查。未把同请求回放计为全新采样，不能据此认定线上时延和跨轮稳定性达标。"
+  }
+}

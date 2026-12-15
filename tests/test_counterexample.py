@@ -27,6 +27,13 @@ class SupplementCounterexampleTests(unittest.IsolatedAsyncioTestCase):
                         "text": "用纸箱试贴标签", "outcome_quote": "运输时标签滑掉"}
         self.success = {"event_id": "success", "role": "usable", "outcome": "success"}
 
+    async def test_independent_boundary_still_requires_literal_attempt_and_failure(self):
+        review = AsyncMock(return_value=[self.failure])
+        self.assertEqual(await supplement_counterexample([self.row], [], review, independent=True), [self.failure])
+        review.return_value = [{**self.failure,"outcome_quote":"未发生的结果"}]
+        with self.assertRaises(ValueError):
+            await supplement_counterexample([self.row], [], review, independent=True)
+
     async def test_first_ranked_failure_can_be_added_without_displacing_three_successes(self):
         approved = [{**self.success, "event_id": key} for key in ("one", "two", "three")]
         rows = [self.row, {"event_id": "three", "text": "三"}, self.other,

@@ -1,15 +1,19 @@
 """Persistent, scoped events and versioned memory for host applications."""
 
 from contextlib import closing, contextmanager
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
+from heapq import nlargest
 import json
 from pathlib import Path
 import re
 import sqlite3
 import unicodedata
 from uuid import uuid4
+
+from . import lexical_index
 
 
 EVENT_KINDS = {"user_message", "assistant_message", "feedback", "opportunity", "tool_result"}
@@ -143,6 +147,7 @@ class MemoryStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as db:
             db.executescript(SCHEMA)
+            lexical_index.install(db)
 
     def _connect(self):
         db = sqlite3.connect(self.path, timeout=5)
@@ -170,6 +175,27 @@ class MemoryStore:
             return self._event(db, scope.key, event_id)
 
     def record_event(self, scope, *, event_id, kind, occurred_at, text="", related_to=None, metadata=None):
+        event = self._prepare_event(event_id=event_id, kind=kind, occurred_at=occurred_at,
+                                    text=text, related_to=related_to, metadata=metadata)
+        with self._write() as db:
+            return self._insert_event(db, scope.key, *event)
+
+    def record_events(self, scope, events):
+        """Import one ordered batch atomically. Referenced events must precede their users."""
+        prepared = []
+        for raw in events:
+            event, sources, anchor = self._prepare_event(**raw)
+            # A streaming importer can mutate and reuse its metadata for the next event.
+            event['metadata'] = deepcopy(event['metadata'])
+            prepared.append((event, sources, anchor))
+        if not prepared:
+            return []
+        scope_key = scope.key
+        with self._write() as db:
+            return [self._insert_event(db, scope_key, *event) for event in prepared]
+
+    @staticmethod
+    def _prepare_event(*, event_id, kind, occurred_at, text="", related_to=None, metadata=None):
         event_id = _text(event_id, "event_id", 160)
         _enum(kind, EVENT_KINDS, "event kind")
         if not isinstance(text, str) or len(text) > 32768:
@@ -188,22 +214,25 @@ class MemoryStore:
                 raise ValueError("topic_anchor_id cannot have surrounding whitespace")
         event = dict(event_id=event_id, kind=kind, occurred_at=_time(occurred_at), text=text,
                      related_to=related_to, metadata=metadata)
-        with self._write() as db:
-            existing = db.execute("SELECT redacted FROM events WHERE scope = ? AND event_id = ?",
-                                  (scope.key, event_id)).fetchone()
-            if existing:
-                if not existing["redacted"] and self._event(db, scope.key, event_id) == event:
-                    return event
-                raise ValueError("event_id has already been used")
-            for source in (*sources, *(ref for ref in (related_to, topic_anchor) if ref is not None)):
-                if self._event(db, scope.key, source, event["occurred_at"]) is None:
-                    raise ValueError("Event reference is unavailable in this scope")
-            db.execute("INSERT INTO events(scope,event_id,kind,occurred_at,text,related_to,metadata) "
-                       "VALUES(?,?,?,?,?,?,?)",
-                       (scope.key, event_id, kind, event["occurred_at"], text, related_to, _json(metadata)))
-            # Only declared use contributes to the graph. Seen candidates may be kept in metadata for audit.
-            db.executemany("INSERT INTO event_sources VALUES(?,?,?)",
-                           ((scope.key, event_id, source) for source in sources))
+        return event, sources, topic_anchor
+
+    def _insert_event(self, db, scope_key, event, sources, topic_anchor):
+        event_id, occurred_at = event['event_id'], event['occurred_at']
+        kind, text, related_to = event['kind'], event['text'], event['related_to']
+        existing = db.execute("SELECT redacted FROM events WHERE scope = ? AND event_id = ?",
+                              (scope_key, event_id)).fetchone()
+        if existing:
+            if not existing["redacted"] and self._event(db, scope_key, event_id) == event:
+                return event
+            raise ValueError("event_id has already been used")
+        for source in (*sources, *(ref for ref in (related_to, topic_anchor) if ref is not None)):
+            if self._event(db, scope_key, source, occurred_at) is None:
+                raise ValueError("Event reference is unavailable in this scope")
+        db.execute("INSERT INTO events(scope,event_id,kind,occurred_at,text,related_to,metadata) "
+                   "VALUES(?,?,?,?,?,?,?)", (scope_key, event_id, kind, occurred_at, text, related_to, _json(event['metadata'])))
+        lexical_index.index_event(db, scope_key, event_id, kind, occurred_at, text)
+        # Only declared use contributes to the graph. Seen candidates may be kept in metadata for audit.
+        db.executemany("INSERT INTO event_sources VALUES(?,?,?)", ((scope_key, event_id, source) for source in sources))
         return event
 
     @staticmethod
@@ -258,13 +287,13 @@ class MemoryStore:
             kinds = {row[0] for row in rows}
         return not kinds or bool(kinds - {"habit", "preference", "progress"})
 
-    def conversation_progress(self, scope, *, known_at):
+    def conversation_progress(self, scope, *, known_at, pending_only=False):
         """Return the effective progress of each topic in this conversation."""
         with closing(self._connect()) as db:
-            return self._conversation_progress(db, scope.key, _time(known_at))
+            return self._conversation_progress(db, scope.key, _time(known_at), pending_only)
 
     @staticmethod
-    def _conversation_progress(db, scope, cutoff):
+    def _conversation_progress(db, scope, cutoff, pending_only=False):
         rows = db.execute("""
             SELECT m.subject AS anchor_id, m.id AS memory_id, m.latest AS head_version, v.value
             FROM memories m JOIN versions v ON v.memory_id = m.id
@@ -272,8 +301,12 @@ class MemoryStore:
               AND v.version = (SELECT MAX(p.version) FROM versions p
                   WHERE p.memory_id = m.id AND p.state = 'confirmed'
                   AND p.recorded_at <= ? AND p.effective_at <= ?)
+              AND (? = 0 OR (json_extract(v.value, '$.state') IN ('unfinished', 'awaiting_follow_up')
+                  AND json_extract(v.value, '$.owner') IN ('either','unknown')
+                  AND json_extract(v.value, '$.pending_source') IS NOT NULL
+                  AND json_extract(v.value, '$.review_at') IS NULL))
             ORDER BY v.recorded_at DESC, v.version DESC, m.id
-        """, (scope, cutoff, cutoff))
+        """, (scope, cutoff, cutoff, pending_only))
         return [dict(anchor_id=row["anchor_id"], memory_id=row["memory_id"],
                      head_version=row["head_version"], **json.loads(row["value"])) for row in rows]
 
@@ -317,45 +350,69 @@ class MemoryStore:
                   AND v.recorded_at >= COALESCE(?, v.recorded_at)
                 ORDER BY v.recorded_at DESC, v.version DESC
             """, (known_at, as_of, known_at, known_at, scope.key, known_at, since))
-            ranked = []
-            for row in rows:
-                if confirmed_only and row["state"] != "confirmed":
-                    continue
-                if intent == "current" and row["version"] != row["active"]:
-                    continue
-                if intent == "habit" and (row["kind"] not in {"habit", "preference"}
-                        or row["state"] != "tentative" and row["version"] != row["active"]):
-                    continue
-                if for_initiative and row["restricted"]:
-                    continue
-                links = db.execute("SELECT e.event_id, s.redacted, s.occurred_at FROM evidence e JOIN events s "
-                                   "ON s.scope = e.scope AND s.event_id = e.event_id "
-                                   "WHERE e.memory_id = ? AND e.version = ? ORDER BY e.event_id",
-                                   (row["memory_id"], row["version"])).fetchall()
-                if any(link["redacted"] or link["event_id"] in restricted for link in links):
-                    continue
-                ids = [link["event_id"] for link in links if link["occurred_at"] <= known_at]
-                if not ids:
-                    continue
-                overlap = len(terms & _match_terms(f'{row["subject"]} {row["predicate"]} {row["value"]}')) if terms else 0
-                linked = row["memory_id"] in anchors or bool(neighbors.intersection(ids))
-                if linked_only and (not linked or (terms and not overlap)):
-                    continue
-                score = overlap + 20 * linked
-                if (terms or anchors) and not score:
-                    continue
+            def candidates():
+                # Each version needs two bind parameters. Read in bounded batches
+                # on the existing transaction, in the original tie-break order.
+                while batch := rows.fetchmany(128):
+                    matches = {}
+                    for row in batch:
+                        if confirmed_only and row["state"] != "confirmed":
+                            continue
+                        if intent == "current" and row["version"] != row["active"]:
+                            continue
+                        if intent == "habit" and (row["kind"] not in {"habit", "preference"}
+                                or row["state"] != "tentative" and row["version"] != row["active"]):
+                            continue
+                        if for_initiative and row["restricted"]:
+                            continue
+                        overlap = len(terms & _match_terms(f'{row["subject"]} {row["predicate"]} {row["value"]}')) if terms else 0
+                        if terms and not overlap and (not anchors or linked_only):
+                            continue
+                        matches[row["memory_id"], row["version"]] = (row, overlap)
+                    links = self._recall_links(db, matches)
+                    for key, (row, overlap) in matches.items():
+                        evidence = links.get(key, ())
+                        if any(e["redacted"] or e["event_id"] in restricted for e in evidence):
+                            continue
+                        ids = [e["event_id"] for e in evidence if e["occurred_at"] <= known_at]
+                        if not ids:
+                            continue
+                        linked = row["memory_id"] in anchors or bool(neighbors.intersection(ids))
+                        score = overlap + 20 * linked
+                        if (linked_only and not linked) or ((terms or anchors) and not score):
+                            continue
+                        rank = (intent == "habit" and row["state"] == "confirmed", score, row["weight"] or 0)
+                        yield rank, row, ids
+
+            result = []
+            for _, row, ids in nlargest(limit, candidates(), key=lambda item: item[0]):
                 related = self._count_connections(db, scope.key, row, known_at, for_initiative)
-                weight = row["weight"] or 0
                 record = {key: row[key] for key in (
                     "memory_id", "kind", "subject", "predicate", "version", "head_version", "state", "relation",
                     "recorded_at", "effective_at",
                 )}
-                record.update(value=json.loads(row["value"]), evidence_ids=ids, weight=weight,
+                record.update(value=json.loads(row["value"]), evidence_ids=ids, weight=row["weight"] or 0,
                               initial_weight=row["initial_weight"] or 0, related_memories=related,
                               pinned=bool(row["pinned"]))
-                ranked.append(((intent == "habit" and row["state"] == "confirmed", score, weight), record))
-            ranked.sort(key=lambda pair: pair[0], reverse=True)
-            return [record for _, record in ranked[:limit]]
+                result.append(record)
+            return result
+
+    @staticmethod
+    def _recall_links(db, keys):
+        links = {}
+        if not keys:
+            return links
+        values = ",".join("(?,?)" for _ in keys)
+        rows = db.execute(f"""
+            WITH wanted(memory_id, version) AS (VALUES {values})
+            SELECT e.memory_id, e.version, e.event_id, s.redacted, s.occurred_at
+            FROM wanted w JOIN evidence e ON e.memory_id = w.memory_id AND e.version = w.version
+            JOIN events s ON s.scope = e.scope AND s.event_id = e.event_id
+            ORDER BY e.memory_id, e.version, e.event_id
+        """, [part for key in keys for part in key])
+        for row in rows:
+            links.setdefault((row["memory_id"], row["version"]), []).append(row)
+        return links
 
     @staticmethod
     def _count_connections(db, scope, record, known_at, for_initiative):
@@ -407,14 +464,31 @@ class MemoryStore:
             found.update(frontier)
         return found
 
-    def iter_recall_sources(self, scope, *, as_of=None, known_at=None, since=None, for_initiative=False,
-                            exclude_event_id=None, kinds=("user_message", "assistant_message")):
-        """Stream visible dialogue sources before ranking. Consume the snapshot before calling a provider."""
+    @staticmethod
+    def _dialogue_window(kinds, since, as_of, known_at):
         if not isinstance(kinds, (list, tuple)) or any(k not in ("user_message", "assistant_message") for k in kinds):
             raise ValueError("Expected dialogue source kinds")
         since = _time(since) if since is not None else None
         now = datetime.now(timezone.utc).isoformat()
         cutoff = min(_time(as_of if as_of is not None else now), _time(known_at if known_at is not None else now))
+        return since, cutoff
+
+    def hybrid_lexical_snapshot(self, scope, query, *, limit=8, as_of=None, known_at=None, since=None,
+                                for_initiative=False, exclude_event_id=None, kinds=("user_message", "assistant_message"),
+                                anchor_event_id=None):
+        since, cutoff = self._dialogue_window(kinds, since, as_of, known_at)
+        with closing(self._connect()) as db, db:
+            lexical_index.begin_snapshot(db, scope.key)
+            restricted = self._restricted_sources(db, scope.key) if for_initiative else set()
+            return lexical_index.ranked_snapshot(
+                db, scope.key, query, limit=limit, since=since, cutoff=cutoff, kinds=kinds,
+                exclude_event_id=exclude_event_id, restricted=restricted, anchor_event_id=anchor_event_id,
+            )
+
+    def iter_recall_sources(self, scope, *, as_of=None, known_at=None, since=None, for_initiative=False,
+                            exclude_event_id=None, kinds=("user_message", "assistant_message")):
+        """Stream visible dialogue sources before ranking. Consume the snapshot before calling a provider."""
+        since, cutoff = self._dialogue_window(kinds, since, as_of, known_at)
         with closing(self._connect()) as db:
             db.execute("BEGIN")
             restricted = self._restricted_sources(db, scope.key) if for_initiative else set()
@@ -605,7 +679,7 @@ class MemoryStore:
         if topic is not None and topic != entry["subject"]:
             raise ValueError("Progress update does not match the current message's topic anchor")
         value = proposal.get("value")
-        if not isinstance(value, dict) or value.keys() - {"state", "next_step", "review_at"}:
+        if not isinstance(value, dict) or value.keys() - {"state", "next_step", "review_at", "owner", "owner_quote", "ownership_only"}:
             raise ValueError("Progress value requires state and allows next_step and review_at")
         state = _enum(value.get("state"), PROGRESS_STATES, "progress state")
         if "next_step" in value:
@@ -622,6 +696,10 @@ class MemoryStore:
             WHERE memory_id = ? AND state = 'confirmed' ORDER BY version DESC LIMIT 1""", (entry["id"],)).fetchone()
         if previous and previous["recorded_at"] > cutoff:
             return "stale_version"
+        if previous and not approved and state in {"unfinished", "awaiting_follow_up"}:
+            last_progress = json.loads(previous["value"])
+            if last_progress.get("pending_source") and last_progress["state"] == "closed":
+                return "needs_confirmation"
         if previous and not approved and state != "do_not_revisit":
             if json.loads(previous["value"])["state"] == "do_not_revisit":
                 return "needs_confirmation"
@@ -630,7 +708,14 @@ class MemoryStore:
     def _save_version(self, db, scope, proposal, entry, event, ids, prior, approved):
         if "value" not in proposal:
             raise ValueError("Add and revise require a value")
-        value = _json(proposal["value"])
+        value_data = proposal["value"]
+        if entry["kind"] == "progress":
+            # Ownership is part of the version and shares its deletion and visibility rules.
+            from .pending import stored_progress
+            last = db.execute("SELECT value FROM versions WHERE memory_id=? AND state='confirmed' "
+                              "ORDER BY version DESC LIMIT 1", (entry["id"],)).fetchone()
+            value_data = stored_progress(value_data, json.loads(last["value"]) if last else None, event)
+        value = _json(value_data)
         if len(value) > 4000:
             raise ValueError("Memory value is too long")
         relation = "new" if proposal["operation"] == "add" else _enum(

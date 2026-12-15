@@ -48,14 +48,14 @@ def parse_failure_fit(value, anchor, source):
     return value["fit"] == "same_function"
 
 
-async def supplement_counterexample(rows, approved, review):
+async def supplement_counterexample(rows, approved, review, *, independent=False):
     """Append at most one verified failure without replacing earlier approvals.
 
     rows are the already retrieved sources in rank order. review receives only
     unapproved rows and must apply the host's ordinary grounding and scope checks.
     """
     roles = {item["role"] for item in approved}
-    if "usable" not in roles or "counterexample" in roles:
+    if "counterexample" in roles or (not independent and "usable" not in roles):
         return approved
     approved_ids = {item["event_id"] for item in approved}
     remaining = [row for row in rows if row["event_id"] not in approved_ids]

@@ -3,6 +3,7 @@ import unittest
 
 from examples.candidate_routing import WEIGHT_OPTIONS, parse_weight, weight_messages
 from examples.hybrid_retrieval import weighted_fusion
+from memory_framework.hybrid_rank import review_ballot
 
 
 class CandidateRoutingTest(unittest.TestCase):
@@ -27,6 +28,37 @@ class CandidateRoutingTest(unittest.TestCase):
         for row in data["weight_options"]:
             self.assertEqual(row["top_ids"], [entry["id"] for entry in weighted_fusion(
                 self.lexical, self.semantic, row["lexical_weight"], limit=3)])
+        for key in ("success","failure","topic"):
+            self.assertEqual(data["keep_at"][key], [row["lexical_weight"] for row in data["weight_options"]
+                                                    if key in row["top_ids"]])
+
+    def test_repair_sees_both_excessive_length_and_unreachable_first_choice(self):
+        result = {"lexical_weight": 1, "reason": "长" * 181, "evidence": [
+            {"id": "success", "role": "usable", "quote": "交接成功"}]}
+        with self.assertRaises(ValueError) as error:
+            parse_weight(result, self.lexical, self.semantic)
+        self.assertIn("180", str(error.exception))
+        self.assertIn("success", str(error.exception))
+        self.assertIn("0.0", str(error.exception))
+        with self.assertRaisesRegex(ValueError, "180"):
+            parse_weight({**result, "lexical_weight": 0}, self.lexical, self.semantic)
+
+    def test_numbered_review_restores_sources_and_keeps_original_tie_breaks(self):
+        lexical = [{"id": "z", "text": "最后才发现错了。"}]
+        semantic = [{"id": "a", "text": "先试过，找到了问题。"}]
+        messages, parse = review_ballot("怎么做", "试验", self.plan, lexical, semantic)
+        data = json.loads(messages[1]["content"])
+        option = next(row for row in data["weight_options"] if row["lexical_weight"] == 0.5)
+        self.assertEqual(option["top_ids"], [2, 1])
+        obj = {"usable": [2], "counterexample": [1], "lexical_weight": 0.5, "reason": "成功记录排第一"}
+        self.assertEqual(parse(obj)["evidence"], [
+            {"id": "a", "quote": semantic[0]["text"], "role": "usable"},
+            {"id": "z", "quote": lexical[0]["text"], "role": "counterexample"}])
+        for invalid in ([0], [-1], [True], ["2"], [3], [2,2], [1], [1.0], None):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                parse({**obj, "usable": invalid})
+        with self.assertRaisesRegex(ValueError, "first usable"):
+            parse({**obj, "lexical_weight": 1})
 
     def test_weight_requires_verbatim_distinct_candidate_evidence(self):
         obj = {"lexical_weight": 0.1, "evidence": [

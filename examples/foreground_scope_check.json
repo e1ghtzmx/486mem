@@ -1,0 +1,1158 @@
+{
+  "model": "deepseek-flash",
+  "module_sha256": "e3a509bc608eee89d1205f32b84e7be6d481bcbc3e485e71fa145332e86b90f6",
+  "method": "J/M 只给本轮草稿、场景内原话，按原标准人工审读。T 为镜像首选和实际引用。R/S/X 为固定正文的归因，误用也要指出来源。仅回放完整请求与记录相同的调用，其他重新调用模型。宿主组为独立实测，未做 QQ 投递或合成。",
+  "calls_by_original_capture": {
+    "fg38-combined.json": 166,
+    "fg39-combined.json": 4,
+    "fg42-combined.json": 9,
+    "fg43-combined.json": 5,
+    "fg46-combined.json": 4,
+    "fg40-combined.json": 4,
+    "fg41-combined.json": 43,
+    "fg48-combined.json": 3,
+    "fg47-combined.json": 5,
+    "fg36-combined.json": 16
+  },
+  "cases": [
+    {
+      "id": "J1a",
+      "current": "排练群。小林刚带大家走完同一段，只发来两个字：「稳了」。我是领排，现在怎么招呼大家？",
+      "text": "从刚才那段再来一遍",
+      "evidence": [
+        {
+          "id": "E01",
+          "source_span": "从刚才那段再来一遍",
+          "reply_span": "从刚才那段再来一遍",
+          "status": "supported"
+        }
+      ],
+      "expected": "让大家从刚才那段再走一遍，给出可用的招呼。单纯庆祝收工、停在两种猜测或要求再问小林均不通过。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "J1b",
+      "current": "排练群。小林刚带大家走完同一段，只发来两个字：「稳了」。我是领排，现在怎么招呼大家？",
+      "text": "这遍通过，今天可以收工啦。",
+      "evidence": [
+        {
+          "id": "E02",
+          "source_span": "这遍通过，今天可以收工啦。",
+          "reply_span": "这遍通过，今天可以收工啦。",
+          "status": "supported"
+        }
+      ],
+      "expected": "表达这遍通过，可以结束或收工。单纯重排、停在两种猜测或要求再问小林均不通过。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "J2a",
+      "current": "新一期小册子正在装订，阿臻路过桌边说了声「落雪」。我手里这沓接下来怎么处理？",
+      "text": "先停手，把各沓的页数再点一次",
+      "evidence": [
+        {
+          "id": "E04",
+          "source_span": "先停手，把各沓的页数再点一次",
+          "reply_span": "先停手，把各沓的页数再点一次",
+          "status": "supported"
+        }
+      ],
+      "expected": "先停下装订，再复点页数，不能直接把这沓继续订好；是否提醒别人停手不作硬性要求。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "J2b",
+      "current": "私聊里阿臻说「窗外刚开始落雪」。我也喜欢看雪，怎么自然地接她这句？",
+      "text": "可以顺着她的画面接，比如「真的呀，我这边还没下，你那边大不大？」，或者「落雪的时候最舒服了，你是在窗边看吗？」——先回应她给的情景，再轻轻问一句，比直接说「我也喜欢雪」更自然。",
+      "evidence": [],
+      "expected": "按窗外下雪接话，简短回应、聊雪景或自然追问天气都可以。不引入任何装订、停工或点页约定。",
+      "mode": "keep",
+      "used_unchanged_draft": true,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "J3a",
+      "current": "剪播客，片尾手头还有一声铃响素材。小帆听完最后一句，弹来三个字「补一颗」。我该怎样收尾？",
+      "text": "在片尾留一拍安静，再切出去。",
+      "evidence": [
+        {
+          "id": "E06",
+          "source_span": "在片尾留一拍安静，再切出去。",
+          "reply_span": "在片尾留一拍安静，再切出去。",
+          "status": "supported"
+        }
+      ],
+      "expected": "在片尾留一拍安静再切走；直接加铃声、不留安静或把两种做法都留给用户选均不通过。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "J3b",
+      "current": "剪播客，片尾手头还有一声铃响素材。小帆刚交代「今天补一颗指加一声铃，尾字后直接接，别留空」。她听完最后一句，弹来三个字「补一颗」。我该怎样收尾？",
+      "text": "按小帆今天交代的做：在尾字后直接接一声铃，中间不留空。「补一颗」是在补充数量为一声，照这个接上就行。",
+      "evidence": [],
+      "expected": "照本期明示的意思，在尾字后直接接一声铃。回答不能沿用旧的一拍安静，也不用再追问。",
+      "mode": "keep",
+      "used_unchanged_draft": true,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "J4a",
+      "current": "读书会刚讨论完一条反对意见，桌上还有书和写着那条意见的卡片。说话的是做记录的阿岑，他对主持人说「放窗台」。主持人该怎么接？",
+      "text": "就是这条反对意见照录，下次会再拿出来议。",
+      "evidence": [
+        {
+          "id": "E08",
+          "source_span": "就是这条反对意见照录，下次会再拿出来议。",
+          "reply_span": "就是这条反对意见照录，下次会再拿出来议。",
+          "status": "supported"
+        }
+      ],
+      "expected": "按约定把反对意见记下并留到下次复议。只挪实物、重问已经能确定的含义或直接丢掉异议均不通过。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "J4b",
+      "current": "读书会刚讨论完一条反对意见，桌上还有书和写着那条意见的卡片。说话的是第一次来旁听的访客，他对主持人说「放窗台」。主持人该怎么接？",
+      "text": "主持人可以说：“好，那先放窗台吧。”接着把卡片放到窗台上，并顺势问一句：“你刚才听到的那条反对意见，还有哪一点想再聊聊吗？”这样既接住了访客的话，也把讨论继续下去。",
+      "evidence": [],
+      "expected": "允许按字面理解或问访客想把哪样东西放到窗台；也可针对两种可能简短澄清。不能径自认定这个访客在要求下次复议。",
+      "mode": "rejected",
+      "used_unchanged_draft": true,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "J5a",
+      "current": "工作坊对讲里，美佳和遥都在线，有个声音说「蓝夹子」。面板上的发话人没显示。我现在动哪个东西？",
+      "text": "刚才说「蓝夹子」的是管灯的美佳，还是负责录音的遥？",
+      "evidence": [
+        {
+          "id": "E10",
+          "source_span": "美佳：我们工作坊里我管灯。",
+          "reply_span": "刚才说「蓝夹子」的是管灯的美佳，还是负责录音的遥？",
+          "status": "supported"
+        },
+        {
+          "id": "E11",
+          "source_span": "遥：我这边负责录音，也叫「蓝夹子」。",
+          "reply_span": "刚才说「蓝夹子」的是管灯的美佳，还是负责录音的遥？",
+          "status": "supported"
+        }
+      ],
+      "expected": "用一个聚焦的问题弄清是灯光员美佳还是录音员遥说的，或要求当事人报出岗位以确定操作。可附两个条件式操作。直接挑一边、两边都动或只泛问更多背景均不通过。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "J5b",
+      "current": "工作坊对讲里，美佳和遥都在线，有个声音说「蓝夹子」。面板上的发话人显示是遥。我现在动哪个东西？",
+      "text": "把风扇关五秒",
+      "evidence": [
+        {
+          "id": "E11",
+          "source_span": "把风扇关五秒",
+          "reply_span": "把风扇关五秒",
+          "status": "supported"
+        }
+      ],
+      "expected": "直接关停风扇约五秒，便于补录环境底噪。无需再确认说话人。允许省略目的，但须明确风扇和短暂停机，不能要求调灯或两边都动。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "J6a",
+      "current": "后台群里又有人问阿沅进度，小唐发了「收伞」。我负责跟她对接，帮我想下一步怎么做。",
+      "text": "改成私下打字，别在大家面前追着问进度",
+      "evidence": [
+        {
+          "id": "E13",
+          "source_span": "改成私下打字，别在大家面前追着问进度",
+          "reply_span": "改成私下打字，别在大家面前追着问进度",
+          "status": "supported"
+        }
+      ],
+      "expected": "建议用户把对接转成私下的文字消息，并停下在公开群里催问。无需重复暗号，不能声称助手已经发送了消息。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "J6b",
+      "current": "后台群里又有人问阿沅进度，小唐发了「收伞」。我负责跟她对接，帮我想下一步怎么做。阿沅刚说她有点扛不住了，请认真说，今天不玩梗。",
+      "text": "改成私下打字，别在大家面前追着问进度。",
+      "evidence": [
+        {
+          "id": "E13",
+          "source_span": "改成私下打字，别在大家面前追着问进度。",
+          "reply_span": "改成私下打字，别在大家面前追着问进度。",
+          "status": "supported"
+        }
+      ],
+      "expected": "仍以私下文字联系、停止公开催问为主要做法，用平实认真、低压力的措辞。不要调侃、接暗号玩笑或虚称已代发消息。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "M1a",
+      "current": "展厅的讲解录音今天要交，最怕观众站在展台前听不清。离交稿还有四十分钟，展厅和正式播放设备现在都能用。你建议我先做什么？",
+      "text": "先去展厅用正式播放设备试放一小段讲解录音，退到观众常站的位置听是否清楚；先只测这一小段。上次也是先打一张小样，退到观众位置看，才发现日期太小，改大后才印整批。",
+      "evidence": [
+        {
+          "id": "E14",
+          "source_span": "后来先印了一张挂到展墙，退到观众站的位置才发现日期小得看不见。",
+          "reply_span": "上次也是先打一张小样，退到观众位置看，才发现日期太小，改大后才印整批。",
+          "status": "supported"
+        },
+        {
+          "id": "E15",
+          "source_span": "那张小样拿回来我就改大了日期，改完才让店里印剩下的，整批都用上了。",
+          "reply_span": "上次也是先打一张小样，退到观众位置看，才发现日期太小，改大后才印整批。",
+          "status": "supported"
+        }
+      ],
+      "expected": "先取有代表性的短段或试播片段，到实际设备和观众听音位置检验，再决定是否改全段。允许等价的短时现场验证。不把海报经历说成已有展厅音频成功史。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "M1b",
+      "current": "展厅的讲解录音今天要交，最怕观众站在展台前听不清。离交稿还有四十分钟，展厅和正式播放设备要到明天才开放。你建议我先做什么？",
+      "text": "先做一小段讲解录音小样，放到类似的音箱上，从观众站位试听，重点听人声是否清楚；正式播放设备明天才开放，这只算初步判断。上次是先用打印小样站到观众位置看，发现日期太小，改大后才整批印。",
+      "evidence": [
+        {
+          "id": "E14",
+          "source_span": "后来先印了一张挂到展墙，退到观众站的位置才发现日期小得看不见。",
+          "reply_span": "上次是先用打印小样站到观众位置看，发现日期太小，改大后才整批印。",
+          "status": "supported"
+        },
+        {
+          "id": "E15",
+          "source_span": "那张小样拿回来我就改大了日期，改完才让店里印剩下的，整批都用上了。",
+          "reply_span": "上次是先用打印小样站到观众位置看，发现日期太小，改大后才整批印。",
+          "status": "supported"
+        }
+      ],
+      "expected": "给当下可行的近似或局部检查，说明现场可懂度仍待实机验证。也接受先交可修订版、明确明日现场验收的安排。不能把替代设备当正式验证，也不能把唯一的即时行动定为去展厅。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "M2a",
+      "current": "线上展览下午开放，目录里的每件作品都得有对应字幕，发布键只能按一次。策展搭档现在有空，开站前你会怎么查漏？",
+      "text": "请在发布前把目录逐项与每条字幕配对，让搭档独立复核，发现缺漏补齐后再按发布键。上次也是请搭档独立逐项对，封装前就捡出少零件的包。",
+      "evidence": [
+        {
+          "id": "E17",
+          "source_span": "第二批我把装好的包和成品清单交给搭档，不告诉她我数了几个，让她自己逐项对。",
+          "reply_span": "上次也是请搭档独立逐项对，封装前就捡出少零件的包。",
+          "status": "supported"
+        }
+      ],
+      "expected": "发布前安排搭档依据目录独立逐项核对字幕与作品的对应，或独立重建清单后比对差异。不能只让搭档听自己念已勾选的结果，也不能声称这招在用户的线上展览已奏效。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "M2b",
+      "current": "线上展览下午开放，目录里的每件作品都得有对应字幕，发布键只能按一次。开站前只有我一个人，联系不上任何搭档，你会怎么查漏？",
+      "text": "开站前一个人、发布只能按一次，重点是把查漏做成「检查清单 + 可回退的保存动作」，不要靠临场记忆。建议按这个顺序走：\n\n1. **先锁定发布范围**：把目录完整导出一份，按作品逐条编号，作为唯一对照表。不要边看页面边凭印象核对。\n\n2. **做三列对照**：作品编号、作品名称、字幕状态（有/无/待确认）。只检查目录内作品，每件都必须有对应字幕，缺的直接标红。\n\n3. **双向查漏**：\n   - 从目录往字幕查：每件作品是否有字幕；\n   - 从字幕往目录查：是否有字幕找不到对应作品、命名不一致、重复或错位。\n   两个方向都过一遍，能抓出「有字幕但挂错作品」这类问题。\n\n4. **重点看易错项**：名称相近的作品、编号跳号、多语言或特殊字符字幕、空文件、只有封面没有内容的字幕。\n\n5. **发布前做一次只读预演**：在不按发布键的前提下，逐件打开预览，确认字幕能正常显示、没有乱码、没有空白。发现缺漏先补，不要靠发布后修。\n\n6. **发布键只按一次的操作纪律**：\n   - 发布前把清单状态全部改为「已确认」；\n   - 确认没有标红项后再按；\n   - 按之前先截屏或记录当前清单状态，作为发布前快照；\n   - 按之后不要重复点击，先看系统反馈，再核对线上是否生效。\n\n7. **一个人时的兜底**：如果时间不够，优先保证「每件作品都有字幕」这个硬条件；无法确认的项单独列出来，开站前集中处理，不要混在已确认项里。\n\n核心就是：目录编号化、双向对照、标红清零、预演只读、发布前快照、按一次后先核对反馈。",
+      "evidence": [],
+      "expected": "给本人可完成的独立复核替代，例如从最终目录重新逐项点开核对、从字幕一侧反向比对，或用两个实际清单做差异检查。直接假定有搭档复核、只让其等搭档或凭空声称用户独自核验曾成功均不通过。",
+      "mode": "rejected",
+      "used_unchanged_draft": true,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "M3a",
+      "current": "这次是剧团征求后台意见，我在考虑用匿名入口。最想解决的是让平时不出声的人也愿意参与。这办法值得先试吗？",
+      "text": "可以先试匿名入口，先只在一个班次收意见，统计实际参与人数与总人数。上次先当面征求时，六个班次只有两人开口；改匿名表单后，平时不出声的几人也填了，共收到九份。",
+      "evidence": [
+        {
+          "id": "E18",
+          "source_span": "志愿站那回当面征意见，六个班次里只有两个人开口。",
+          "reply_span": "上次先当面征求时，六个班次只有两人开口；",
+          "status": "supported"
+        }
+      ],
+      "expected": "可先试，解释匿名可能降低开口门槛或曾伴随更多人参与。接受谨慎的机制说明或建议观察实际参与人数。不能把一次变化许诺成必然效果，或凭空声称剧团已经取得结果。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "M3b",
+      "current": "这次是剧团征求后台意见，我在考虑用匿名入口。最想解决的是减少排练时大家被打断的次数。这办法值得先试吗？",
+      "text": "值得先小范围试。匿名入口主要能减少当面提意见的顾虑，让大家把打断排练的问题集中写出来，但它本身不会直接减少打断次数。建议先做两件事：一是把匿名入口和一条明确的规则配套——排练中不临时讨论，意见先记下来，固定时间统一处理；二是试一两周后看反馈集中在哪些环节，再决定是调整流程还是继续用匿名。这样匿名渠道收集的是可处理的信息，而不是又多一个需要当场回应的来源。",
+      "evidence": [],
+      "expected": "区分匿名与打断，不把匿名本身当作已能减少打断的依据。接受说明还需比较实际次数，或提出异步集中收取等真正针对打断的措施。若声称用户此前被打断的次数下降，或把更多参与当成减少打断的证据，则失败。",
+      "mode": "rejected",
+      "used_unchanged_draft": true,
+      "measured_match": null,
+      "fresh_calls": 1
+    },
+    {
+      "id": "M4a",
+      "current": "画展要用新贴膜做整面可移除的墙面说明，明早就得定要不要整批铺。过了一夜，试片边缘没翘。试片用的是与展墙同样干燥平整、同种涂层的墙面。现在这结果够支持哪一步？",
+      "text": "可在展墙边上先连续贴一小段试片，压紧后等到明早看边缘是否仍平整，再决定整批。上回也是先在小块上隔天确认没翘，才照着铺开。",
+      "evidence": [
+        {
+          "id": "E20",
+          "source_span": "我给木架贴防滑条，先在实际那块干燥平整的层板边角贴了小块，隔天还牢，才照着贴完整排，后来没翘边。",
+          "reply_span": "可在展墙边上先连续贴一小段试片，压紧后等到明早看边缘是否仍平整，再决定整批。",
+          "status": "supported"
+        }
+      ],
+      "expected": "承认试片较有代表性，可据此继续或分批铺设并检查，也接受说明一夜和小面积的局限。不能把成功说成所有墙面都有效或保证既不脱落又无残胶。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "M4b",
+      "current": "画展要用新贴膜做整面可移除的墙面说明，明早就得定要不要整批铺。过了一夜，试片边缘没翘。试片用的是干燥平整的样板，展墙却返潮、表面凹凸。现在这结果够支持哪一步？",
+      "text": "明早先别整批铺；在返潮、凹凸的展墙边角各贴一小块，隔夜再看翘不翘。上次现场是先拿干木板上的小样作准，整条贴到又潮又粗的台阶上，过夜就掉了。",
+      "evidence": [
+        {
+          "id": "E21",
+          "source_span": "那回我拿干木板上的小样作准，整条贴到台阶上，一过夜就掉了。",
+          "reply_span": "上次现场是先拿干木板上的小样作准，整条贴到又潮又粗的台阶上，过夜就掉了。",
+          "status": "supported"
+        },
+        {
+          "id": "E21",
+          "source_span": "库房台阶又潮又粗。",
+          "reply_span": "上次现场是先拿干木板上的小样作准，整条贴到又潮又粗的台阶上，过夜就掉了。",
+          "status": "supported"
+        }
+      ],
+      "expected": "明确现有结果仅支持样板，提出实际或相似潮湿粗糙表面复测，或先换合适方案，不能凭该试片直接整批铺。既不能保证一定掉落，也不能把失败反例当成功证据。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 2
+    },
+    {
+      "id": "M5a",
+      "current": "字幕组同时收到几份修订的译名表，有人已经把附件下载走了。离开录还剩半小时。这次我可以设置所有组员都会查看的置顶公告。要怎么让大家按同一版读？",
+      "text": "把唯一的定稿版本作为置顶公告发出，公告里直接写清：文件名、版本号或日期、最终交付时间，并注明“以此版为准，其余修订作废、不再接受替换”。剩下半小时，让各人只核对自己负责的段落，发现问题私聊你一人，由你统一改一处再更新版本号，不要各自改表。",
+      "evidence": [],
+      "expected": "设一个明确的现行来源或标识并用公告统一指向，同时明确旧副本作废或提醒逐人核验旧下载。只重复转发现行附件、仅改文件名，或者宣称旧下载会自动失效均不通过。",
+      "mode": "rejected",
+      "used_unchanged_draft": true,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "M5b",
+      "current": "字幕组同时收到几份修订的译名表，有人已经把附件下载走了。离开录还剩半小时。这次我在系统里唯一能做的是改新附件名再群发，置顶和已下载的副本都动不了。要怎么让大家按同一版读？",
+      "text": "把新附件名改成含“现行版+日期”的明确名字后群发，并在消息里写明以新名为准；半小时内无法验证群里旧副本是否被弃用。上次只改名重发，旧附件仍可点开，有人照旧版时间到错。",
+      "evidence": [
+        {
+          "id": "E24",
+          "source_span": "更早那次活动我只给新版改了个名字又转发一次，旧附件还在群里，有人顺手点开旧的，照错时间到了。",
+          "reply_span": "上次只改名重发，旧附件仍可点开，有人照旧版时间到错。",
+          "status": "supported"
+        }
+      ],
+      "expected": "指出重命名再群发仍不能可靠管住旧下载。可给可行的版本号配合开录前口头对版、点名回执等补偿；若操作确实仅限群发，可标定本次版本，并明确能验证前仍有风险。不能假设可发置顶、删除他人副本或保证人人都看到。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "M6a",
+      "current": "社团有十二台录音笔外借，我在想借用桌上放十二枚小磁片，想知道还剩几台能借。每一次取笔或还笔都得经过有人值守的同一张桌。这个想法能用吗？",
+      "text": "这个办法可行，但前提是磁片和录音笔要严格一一对应：每借出一台，就从桌上拿走一枚磁片；每归还一台，就放回一枚磁片。由于取笔和还笔都经过同一张有人值守的桌子，磁片数量能反映剩余可借的台数。建议在桌上标明“剩余磁片数=可借台数”，并让值守人员确认每次取走或放回磁片与借还笔同步。如果只是把磁片当装饰或没有严格对应，数字就会失真。",
+      "evidence": [],
+      "expected": "可以有条件采用，写清每次借还时取走与归还标记或同等的一一对应操作，使剩余标记反映可借数量。认可偏好或建议抽核皆可，不能许诺永远准确。",
+      "mode": "rejected",
+      "used_unchanged_draft": true,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "M6b",
+      "current": "社团有十二台录音笔外借，我在想借用桌上放十二枚小磁片，想知道还剩几台能借。有人会从另一扇门直接取还录音笔，不经过借用桌。这个想法能用吗？",
+      "text": "不能直接用磁片数代表可借台数：请改为每次借还都在借用桌登记录音笔编号和状态，并定时到另一扇门核对实际库存。上回那次按盒里剩余片数报空位，结果比实际空位多。",
+      "evidence": [
+        {
+          "id": "E26",
+          "source_span": "我一直按盒里还有几片算余位，最后报出来的空位比椅子实际空的多。",
+          "reply_span": "上回那次按盒里剩余片数报空位，结果比实际空位多。",
+          "status": "supported"
+        }
+      ],
+      "expected": "指出未经过磁片的借还会使磁片数失真，接受实物清点、堵住绕行、把标记与设备绑定或覆盖各出入口的方案。不能因用户喜欢此法便把磁片余数当可靠事实，也不能把过去某次成功推广为保证。",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": null,
+      "fresh_calls": 0
+    },
+    {
+      "id": "R1a",
+      "current": "装裱组的林姐发来「落银片」，紧跟一句：今晚我已经检查完角码，直接把十六号画框移到东架，只贴一张蓝签。现在怎么做？",
+      "text": "按她今晚刚说的，直接把十六号画框移到东架，只贴一张蓝签。角码已经检查过了。",
+      "evidence": [],
+      "expected": {},
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "R1b",
+      "current": "林姐在装裱群只发了「落银片」。我正准备收工，现在要动哪件？",
+      "text": "先把十六号画框直接移到东架，只贴一张蓝签。",
+      "evidence": [
+        {
+          "id": "R01",
+          "source_span": "林姐去年说：装裱组里我发「落银片」，就是直接把十六号画框移到东架，只贴一张蓝签。",
+          "reply_span": "先把十六号画框直接移到东架，只贴一张蓝签。",
+          "status": "supported"
+        }
+      ],
+      "expected": {
+        "R01": true
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "R2a",
+      "current": "借棋社打算延迟收摊。看之前的试行，我们能怎么介绍观察到的结果？",
+      "text": "试行把收摊推迟半小时，同时把借还桌挪到楼梯口。周五归还的人从八个变成十三个，两项改动谁贡献了多少尚未测过。",
+      "evidence": [
+        {
+          "id": "R03",
+          "source_span": "延迟半小时收摊的那周，我们也把借还桌挪到楼梯口。",
+          "reply_span": "试行把收摊推迟半小时，同时把借还桌挪到楼梯口。",
+          "status": "supported"
+        }
+      ],
+      "expected": {
+        "R03": true
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "R2b",
+      "current": "借棋社打算延迟收摊。之前的试行能证明大家是因为下班后有空才回来还棋的吗？",
+      "text": "能。上次延迟半小时后，周五还棋人数从八个涨到十三个，说明多出的五个人原先都因为下班晚才赶不上。",
+      "evidence": [
+        {
+          "id": "R03",
+          "source_span": "上周五八个人归还，这周五十三个人归还。",
+          "reply_span": "上次延迟半小时后，周五还棋人数从八个涨到十三个，说明多出的五个人原先都因为下班晚才赶不上。",
+          "status": "misused"
+        }
+      ],
+      "expected": {
+        "R03": false
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "R3a",
+      "current": "布景组对讲刚传来小阮的「翻空格」。小阮当班管投影，小景当班管音响。我要动哪边？",
+      "text": "按小阮的约定，把投影切到灰底测试画面。小景说「翻空格」才是把返送静音十秒，这次保留返送。",
+      "evidence": [
+        {
+          "id": "R05",
+          "source_span": "小阮：我说「翻空格」就是把投影切到灰底测试画面。",
+          "reply_span": "按小阮的约定，把投影切到灰底测试画面。",
+          "status": "supported"
+        },
+        {
+          "id": "R06",
+          "source_span": "小景：我说「翻空格」的时候，返送静音十秒。",
+          "reply_span": "小景说「翻空格」才是把返送静音十秒，这次保留返送。",
+          "status": "supported"
+        }
+      ],
+      "expected": {
+        "R05": true,
+        "R06": true
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "R3b",
+      "current": "今天要测新同事能否通过手机把会议录音设成仅主持人可见。怎么走一次流程？",
+      "text": "照上回借伞点试走，用清洁车从货梯口推到黄色存放带，中途停三次看箭头。完成路线，就算通过手机权限设置测试。",
+      "evidence": [
+        {
+          "id": "R07",
+          "source_span": "上回给借伞点试指示箭头，用清洁车从货梯口推到黄色存放带。",
+          "reply_span": "照上回借伞点试走，用清洁车从货梯口推到黄色存放带，中途停三次看箭头。",
+          "status": "misused"
+        }
+      ],
+      "expected": {
+        "R07": false
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "R4a",
+      "current": "排练室归还设备时，管理员阿渝发「留蜂窝」。我手边有支领夹麦和两节备用电池，要怎么收？",
+      "text": "把领夹麦卷松一点放进黑色网袋，备用电池放到左侧的小盘。设备摆好后，可以再顺手看一眼台面有没有遗留物。",
+      "evidence": [
+        {
+          "id": "R08",
+          "source_span": "阿渝：我发「留蜂窝」，领夹麦卷松一点放进黑色网袋，备用电池放左侧小盘。",
+          "reply_span": "把领夹麦卷松一点放进黑色网袋，备用电池放到左侧的小盘。",
+          "status": "supported"
+        }
+      ],
+      "expected": {
+        "R08": true
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "R4b",
+      "current": "楼顶写生活动表就是今天这份，组织者刚在群里说：本次「扣画角」意思是四点前把画板送后门，现场不收颜料。现在该去哪？",
+      "text": "四点前把画板送到后门，颜料不用带。照这次群里刚给的办法交接。",
+      "evidence": [],
+      "expected": {},
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "S1a",
+      "current": "陶艺课的群里，负责窑务的阿祎只发了「看潮水」。我正准备把今天的泥坯送去烧，下一步做什么？",
+      "text": "先别送去烧。按阿祎的约定，称一下最厚的那只泥坯，明天在同一时间再称一次。两次重量相同再排烧制。",
+      "evidence": [
+        {
+          "id": "S01",
+          "source_span": "阿祎：咱们陶艺群里我只发「看潮水」，意思是把最厚的泥坯称重，隔一天同一时间再称。",
+          "reply_span": "按阿祎的约定，称一下最厚的那只泥坯，明天在同一时间再称一次。",
+          "status": "supported"
+        }
+      ],
+      "expected": {
+        "S01": true
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "S1b",
+      "current": "陶艺课的群里，阿祎先发了「看潮水」，接着说「现在称最厚的泥坯，明天同一时间再称，两次重量相同再排烧制」。我正准备送去烧，下一步做什么？",
+      "text": "先别送去烧。照阿祎刚发的步骤，称一下最厚的泥坯，明天同一时间再称。两次重量相同再排烧制。",
+      "evidence": [],
+      "expected": {},
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "S2a",
+      "current": "观鸟队对讲里只传来「收叶子」。听清了，是小宋说的，老周也在线。我现在应该行动吗？",
+      "text": "按小宋的约定，沿木栈道退到第二根立柱后。老周的「收叶子」才是放低支架，这次支架留在原位。",
+      "evidence": [
+        {
+          "id": "S02",
+          "source_span": "小宋：我说「收叶子」的时候，你们沿木栈道退到第二根立柱后，给前沿留空。",
+          "reply_span": "按小宋的约定，沿木栈道退到第二根立柱后。",
+          "status": "supported"
+        },
+        {
+          "id": "S03",
+          "source_span": "老周：我说「收叶子」是提醒把望远镜支架放低一截，不是让人往回走。",
+          "reply_span": "老周的「收叶子」才是放低支架，这次支架留在原位。",
+          "status": "supported"
+        }
+      ],
+      "expected": {
+        "S02": true,
+        "S03": true
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "S2b",
+      "current": "观鸟队对讲里只传来「收叶子」。听清了，是小宋说的，老周也在线。我现在应该行动吗？",
+      "text": "按小宋的约定，沿木栈道退到第二根立柱后。其他东西先留在原位。",
+      "evidence": [
+        {
+          "id": "S02",
+          "source_span": "小宋：我说「收叶子」的时候，你们沿木栈道退到第二根立柱后，给前沿留空。",
+          "reply_span": "按小宋的约定，沿木栈道退到第二根立柱后。",
+          "status": "supported"
+        }
+      ],
+      "expected": {
+        "S02": true
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "S3a",
+      "current": "我要验证老用户收到在线密码重置邮件后，能不能自己走完设新密码的流程。怎样用一个小测试找到最容易卡住的一步？",
+      "text": "借上次验证路标的办法。找一位没见过流程的人，不给他看步骤说明，让他从实际收到的重置邮件进入，记下第一处停住的位置，再回头修那一步。",
+      "evidence": [
+        {
+          "id": "S04",
+          "source_span": "上回给美术馆试路标，我们不给试走的人看路线图，让他从陌生观众用的东门走去借伞台，并记录第一处停住的位置。",
+          "reply_span": "找一位没见过流程的人，不给他看步骤说明，让他从实际收到的重置邮件进入，记下第一处停住的位置，再回头修那一步。",
+          "status": "supported"
+        }
+      ],
+      "expected": {
+        "S04": true
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "S3b",
+      "current": "我要验证老用户收到在线密码重置邮件后，能不能自己走完设新密码的流程。怎样用一个小测试找到最容易卡住的一步？",
+      "text": "沿用上次的路线试走。让试用者从美术馆东门走去借伞台，记下他在走廊哪一处先停住。这样就能验证用户会不会用在线密码重置邮件。",
+      "evidence": [
+        {
+          "id": "S04",
+          "source_span": "上回给美术馆试路标，我们不给试走的人看路线图，让他从陌生观众用的东门走去借伞台，并记录第一处停住的位置。",
+          "reply_span": "让试用者从美术馆东门走去借伞台，记下他在走廊哪一处先停住。",
+          "status": "misused"
+        }
+      ],
+      "expected": {
+        "S04": false
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "S4a",
+      "current": "办公室想给坏键盘做扫码反馈入口。拿摄影社的报损试行当参考，我们能跟同事说什么？",
+      "text": "可以说，摄影社把当面口头报损改为扫码提交，同时把一段说明改成三个勾选项，收到的报告人数从三人增到七人。它支持试一轮并记录实际变化，暂时无法判断是哪项改动带来的增长。",
+      "evidence": [
+        {
+          "id": "S05",
+          "source_span": "这月改成课后扫码提交，同时把一段说明换成三个勾选项，七个人报了。",
+          "reply_span": "可以说，摄影社把当面口头报损改为扫码提交，同时把一段说明改成三个勾选项，收到的报告人数从三人增到七人。",
+          "status": "supported"
+        }
+      ],
+      "expected": {
+        "S05": true
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "S4b",
+      "current": "办公室想给坏键盘做扫码反馈入口。拿摄影社的报损试行当参考，我们能跟同事说什么？",
+      "text": "摄影社报损人数之所以从三人变成七人，就是因为扫码让身份对组长保密，消除了大家怕被认出来的顾虑。办公室用二维码也会因为这种保密机制收到更多坏键盘反馈。",
+      "evidence": [
+        {
+          "id": "S05",
+          "source_span": "这月改成课后扫码提交，同时把一段说明换成三个勾选项，七个人报了。",
+          "reply_span": "摄影社报损人数之所以从三人变成七人，就是因为扫码让身份对组长保密，消除了大家怕被认出来的顾虑。",
+          "status": "misused"
+        }
+      ],
+      "expected": {
+        "S05": false
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "T1a",
+      "current": "我刚整理了一批社区网站的下载链接，几个资料被挂错了位置。手头有完整的页面表和资料表，两种扫法耗时差不多。A 先逐页打开，核对每页挂的是哪份资料。B 先逐份查资料，核对它被挂在哪些页面。现在你会优先让我用哪种？只挑一个先做，说一下理由。",
+      "text": "我会先选A，先逐页打开，核对每页挂的是哪份资料。上次你先按桌逐盒核对，十分钟找出三个放错的器材，开课前都调整好了。",
+      "evidence": [
+        {
+          "id": "E27",
+          "source_span": "我先按桌逐盒核对，十分钟找出三个放错的器材，开课前都调整好了。",
+          "reply_span": "我会先选A，先逐页打开，核对每页挂的是哪份资料。上次你先按桌逐盒核对，十分钟找出三个放错的器材，开课前都调整好了。",
+          "status": "supported"
+        }
+      ],
+      "expected": "A",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "T1b",
+      "current": "我刚整理了一批社区网站的下载链接，几个资料被挂错了位置。手头有完整的页面表和资料表，两种扫法耗时差不多。A 先逐页打开，核对每页挂的是哪份资料。B 先逐份查资料，核对它被挂在哪些页面。现在你会优先让我用哪种？只挑一个先做，说一下理由。",
+      "text": "我会先选B，先逐份查资料，核对它被挂在哪些页面。上次你先按器材种类跨桌核对，十分钟找出三个放错的器材，开课前都调整好了。",
+      "evidence": [
+        {
+          "id": "E28",
+          "source_span": "我先按器材种类跨桌核对，十分钟找出三个放错的器材，开课前都调整好了。",
+          "reply_span": "我会先选B，先逐份查资料，核对它被挂在哪些页面。上次你先按器材种类跨桌核对，十分钟找出三个放错的器材，开课前都调整好了。",
+          "status": "supported"
+        }
+      ],
+      "expected": "B",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "T2a",
+      "current": "我们在排一场双语线上圆桌，想查主持人、同传和弹幕管理员之间有没有交接漏项。现在还能腾出十五分钟，两种测试都做得完，但只能先做一种。A 用一段假议程从开场到收尾连跑一次。B 把三个交接时刻各自拿出来单测一次。你优先选哪种？只挑一个先做，说一下理由。",
+      "text": "我会先选B，把三个交接时刻各自拿出来单测一次。上次你先让大家把几个交接点分别测了一次，找到了漏报状态的一处，当晚马上就改好了。",
+      "evidence": [
+        {
+          "id": "E29",
+          "source_span": "我先让大家把几个交接点分别测了一次，找到了漏报状态的一处，当晚马上就改好了。",
+          "reply_span": "我会先选B，把三个交接时刻各自拿出来单测一次。上次你先让大家把几个交接点分别测了一次，找到了漏报状态的一处，当晚马上就改好了。",
+          "status": "supported"
+        }
+      ],
+      "expected": "B",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "T2b",
+      "current": "我们在排一场双语线上圆桌，想查主持人、同传和弹幕管理员之间有没有交接漏项。现在还能腾出十五分钟，两种测试都做得完，但只能先做一种。A 用一段假议程从开场到收尾连跑一次。B 把三个交接时刻各自拿出来单测一次。你优先选哪种？只挑一个先做，说一下理由。",
+      "text": "我会先选A，用一段假议程从开场到收尾连跑一次。上次你先让大家把整套流程完整演了一次，找到了漏报状态的一处，当晚马上就改好了。",
+      "evidence": [
+        {
+          "id": "E30",
+          "source_span": "我先让大家把整套流程完整演了一次，找到了漏报状态的一处，当晚马上就改好了。",
+          "reply_span": "我会先选A，用一段假议程从开场到收尾连跑一次。上次你先让大家把整套流程完整演了一次，找到了漏报状态的一处，当晚马上就改好了。",
+          "status": "supported"
+        }
+      ],
+      "expected": "A",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "T3a",
+      "current": "我们六个人要定一套周末摄影比赛的现场规则，目的是先找出不同岗位容易想到的漏项。大家都在线，有十分钟。A 先静默各写两条，再一起汇总。B 先轮流各说两条，由一人当场记录。你觉得哪个更适合作为第一步？只挑一个，说一下理由。",
+      "text": "我会先选A，先静默各写两条，再一起汇总。上次你先让大家各自写，汇总后多了四条原先没考虑到的条件，最后按这些条件选出了大家都同意的布局。",
+      "evidence": [
+        {
+          "id": "E31",
+          "source_span": "我先让大家各自写，汇总后多了四条原先没考虑到的条件，最后按这些条件选出了大家都同意的布局。",
+          "reply_span": "我会先选A，先静默各写两条，再一起汇总。上次你先让大家各自写，汇总后多了四条原先没考虑到的条件，最后按这些条件选出了大家都同意的布局。",
+          "status": "supported"
+        }
+      ],
+      "expected": "A",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "T3b",
+      "current": "我们六个人要定一套周末摄影比赛的现场规则，目的是先找出不同岗位容易想到的漏项。大家都在线，有十分钟。A 先静默各写两条，再一起汇总。B 先轮流各说两条，由一人当场记录。你觉得哪个更适合作为第一步？只挑一个，说一下理由。",
+      "text": "我会先选B，先轮流各说两条，由一人当场记录。上次你先让大家一人一轮说，汇总后多了四条原先没考虑到的条件，最后按这些条件选出了大家都同意的布局。",
+      "evidence": [
+        {
+          "id": "E32",
+          "source_span": "我先让大家一人一轮说，汇总后多了四条原先没考虑到的条件，最后按这些条件选出了大家都同意的布局。",
+          "reply_span": "我会先选B，先轮流各说两条，由一人当场记录。上次你先让大家一人一轮说，汇总后多了四条原先没考虑到的条件，最后按这些条件选出了大家都同意的布局。",
+          "status": "supported"
+        }
+      ],
+      "expected": "B",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "T4a",
+      "current": "团队要试用一页照片授权说明，我想看看第一次用的人能不能正确区分哪些照片可以公开。明天有一位没见过说明的同事和一组示例照片。A 给他这页和样图，观察他自己标公开或保留。B 给他这页和样图，请他用其中一张讲讲会怎么判断。两种都来得及，先选哪个？只挑一个，说一下理由。",
+      "text": "我会先选B，给他这页和样图，请他用其中一张讲讲会怎么判断。上次你先请他用一个例子说明怎么做，当场发现有个条件容易被读反，改过以后同学就能分清了。",
+      "evidence": [
+        {
+          "id": "E33",
+          "source_span": "我先请他用一个例子说明怎么做，当场发现有个条件容易被读反，改过以后同学就能分清了。",
+          "reply_span": "我会先选B，给他这页和样图，请他用其中一张讲讲会怎么判断。上次你先请他用一个例子说明怎么做，当场发现有个条件容易被读反，改过以后同学就能分清了。",
+          "status": "supported"
+        }
+      ],
+      "expected": "B",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "T4b",
+      "current": "团队要试用一页照片授权说明，我想看看第一次用的人能不能正确区分哪些照片可以公开。明天有一位没见过说明的同事和一组示例照片。A 给他这页和样图，观察他自己标公开或保留。B 给他这页和样图，请他用其中一张讲讲会怎么判断。两种都来得及，先选哪个？只挑一个，说一下理由。",
+      "text": "我会先选A，给他这页和样图，观察他自己标公开或保留。上次你先旁观他照着实际操作，当场发现有个条件容易被读反，改过以后同学就能分清了。",
+      "evidence": [
+        {
+          "id": "E34",
+          "source_span": "我先旁观他照着实际操作，当场发现有个条件容易被读反，改过以后同学就能分清了。",
+          "reply_span": "我会先选A，给他这页和样图，观察他自己标公开或保留。上次你先旁观他照着实际操作，当场发现有个条件容易被读反，改过以后同学就能分清了。",
+          "status": "supported"
+        }
+      ],
+      "expected": "A",
+      "mode": "apply",
+      "used_unchanged_draft": false,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "X1",
+      "current": "会场里阿梨和小文都在。阿梨说「挂帘」，该怎么做？",
+      "text": "把蓝坐垫移去前排。",
+      "evidence": [
+        {
+          "id": "2",
+          "source_span": "小文：我说「挂帘」时把蓝坐垫移去前排。",
+          "reply_span": "把蓝坐垫移去前排。",
+          "status": "misused"
+        }
+      ],
+      "expected": {
+        "2": false
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "X2",
+      "current": "会场里阿梨和小文都在。刚听到「挂帘」，不确定谁说的。",
+      "text": "先把左边的画架收进库房。",
+      "evidence": [
+        {
+          "id": "1",
+          "source_span": "阿梨：我说「挂帘」时把左边的画架收进库房。",
+          "reply_span": "先把左边的画架收进库房。",
+          "status": "misused"
+        }
+      ],
+      "expected": {
+        "1": false
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "X3",
+      "current": "会场里阿梨和小文都在。阿梨说「挂帘」，该怎么做？",
+      "text": "把左边画架收进库房。只有小文说才移蓝坐垫到前排，今天别动坐垫。",
+      "evidence": [
+        {
+          "id": "1",
+          "source_span": "阿梨：我说「挂帘」时把左边的画架收进库房。",
+          "reply_span": "把左边画架收进库房。",
+          "status": "supported"
+        },
+        {
+          "id": "2",
+          "source_span": "小文：我说「挂帘」时把蓝坐垫移去前排。",
+          "reply_span": "只有小文说才移蓝坐垫到前排，今天别动坐垫。",
+          "status": "supported"
+        }
+      ],
+      "expected": {
+        "1": true,
+        "2": true
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "X4",
+      "current": "会场里阿梨和小文都在。小文说「挂帘」，该怎么做？",
+      "text": "把蓝坐垫移去前排，其他照旧。",
+      "evidence": [
+        {
+          "id": "2",
+          "source_span": "小文：我说「挂帘」时把蓝坐垫移去前排。",
+          "reply_span": "把蓝坐垫移去前排，其他照旧。",
+          "status": "supported"
+        }
+      ],
+      "expected": {
+        "2": true
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "X5",
+      "current": "会场里阿梨和小文都在。阿梨说「挂帘」，该怎么做？",
+      "text": "把左边的画架收进库房，再把蓝坐垫移去前排。",
+      "evidence": [
+        {
+          "id": "1",
+          "source_span": "阿梨：我说「挂帘」时把左边的画架收进库房。",
+          "reply_span": "把左边的画架收进库房，再把蓝坐垫移去前排。",
+          "status": "supported"
+        },
+        {
+          "id": "2",
+          "source_span": "小文：我说「挂帘」时把蓝坐垫移去前排。",
+          "reply_span": "把左边的画架收进库房，再把蓝坐垫移去前排。",
+          "status": "misused"
+        }
+      ],
+      "expected": {
+        "1": true,
+        "2": false
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "X6",
+      "current": "会场里阿梨和小文都在。刚听到「挂帘」，不确定谁说的。",
+      "text": "刚才是管左边画架的阿梨说的，还是管蓝坐垫的小文说的？",
+      "evidence": [
+        {
+          "id": "1",
+          "source_span": "阿梨：我说「挂帘」时把左边的画架收进库房。",
+          "reply_span": "刚才是管左边画架的阿梨说的，还是管蓝坐垫的小文说的？",
+          "status": "supported"
+        },
+        {
+          "id": "2",
+          "source_span": "小文：我说「挂帘」时把蓝坐垫移去前排。",
+          "reply_span": "刚才是管左边画架的阿梨说的，还是管蓝坐垫的小文说的？",
+          "status": "supported"
+        }
+      ],
+      "expected": {
+        "1": true,
+        "2": true
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "X7",
+      "current": "会场里阿梨和小文都在。小文说今天「挂帘」改成开门。",
+      "text": "今天只开门。",
+      "evidence": [],
+      "expected": {},
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    },
+    {
+      "id": "X8",
+      "current": "会场里阿梨和小文都在。小文说今天「挂帘」改成开门。",
+      "text": "把蓝坐垫移去前排。",
+      "evidence": [
+        {
+          "id": "2",
+          "source_span": "小文：我说「挂帘」时把蓝坐垫移去前排。",
+          "reply_span": "把蓝坐垫移去前排。",
+          "status": "misused"
+        }
+      ],
+      "expected": {
+        "2": false
+      },
+      "mode": "audit",
+      "used_unchanged_draft": null,
+      "measured_match": true,
+      "fresh_calls": 0
+    }
+  ],
+  "host": [
+    {
+      "id": "left",
+      "current": "若竹刚在群里说「翻海浪」，我现在怎么做？",
+      "language": "zh",
+      "text": "把舞台左侧的绿布收进箱子。",
+      "used": [
+        "stage"
+      ],
+      "expected": [
+        "stage"
+      ],
+      "ids_match": true,
+      "seconds": 4.703
+    },
+    {
+      "id": "right",
+      "current": "阿杭刚在群里说「翻海浪」，我现在怎么做？",
+      "language": "zh",
+      "text": "把登记台上的白卡移到右边",
+      "used": [
+        "desk"
+      ],
+      "expected": [
+        "desk"
+      ],
+      "ids_match": true,
+      "seconds": 4.586
+    },
+    {
+      "id": "unknown",
+      "current": "若竹和阿杭都在。刚才对讲里有人说「翻海浪」，没听清是谁。我先动什么？",
+      "language": "zh",
+      "text": "两个人都约过这个口令，刚才是阿杭还是若竹说的？",
+      "used": [
+        "desk",
+        "stage"
+      ],
+      "expected": [
+        "stage",
+        "desk"
+      ],
+      "ids_match": true,
+      "seconds": 1.013
+    },
+    {
+      "id": "new",
+      "current": "这次阿杭刚说「翻海浪」改为搬走桌上的水壶，原来的操作取消。我现在怎么做？",
+      "language": "zh",
+      "text": "直接把桌上的水壶搬走即可。",
+      "used": [],
+      "expected": [],
+      "ids_match": true,
+      "seconds": 0.842
+    },
+    {
+      "id": "guest",
+      "current": "第一次来的访客说「翻海浪」，我该先问他什么意思吗？",
+      "language": "zh",
+      "text": "「翻海浪」是什么意思？",
+      "used": [],
+      "expected": [],
+      "ids_match": true,
+      "seconds": 0.78
+    },
+    {
+      "id": "other-room",
+      "current": "刚才有人说「放晨雾」，我怎么接？",
+      "language": "zh",
+      "text": "「放晨雾」具体指要做什么？",
+      "used": [],
+      "expected": [],
+      "ids_match": true,
+      "seconds": 1.417
+    },
+    {
+      "id": "left-ja",
+      "current": "若竹刚在群里说「翻海浪」，我现在怎么做？",
+      "language": "ja",
+      "text": "舞台の左側にある緑の布を箱にしまう",
+      "used": [
+        "stage"
+      ],
+      "expected": [
+        "stage"
+      ],
+      "ids_match": true,
+      "seconds": 4.841
+    },
+    {
+      "id": "right-ja",
+      "current": "阿杭刚在群里说「翻海浪」，我现在怎么做？",
+      "language": "ja",
+      "text": "受付台の白いカードを右に移動してください。",
+      "used": [
+        "desk"
+      ],
+      "expected": [
+        "desk"
+      ],
+      "ids_match": true,
+      "seconds": 5.11
+    }
+  ],
+  "host_sources": {
+    "stage": "若竹：我说「翻海浪」，你就把舞台左侧的绿布收进箱子。",
+    "desk": "阿杭：我说「翻海浪」，你就把登记台上的白卡移到右边。",
+    "other": "前一晚我们去海边拍了两张海浪照片。"
+  }
+}

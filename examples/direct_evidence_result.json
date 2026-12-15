@@ -1,0 +1,445 @@
+{
+  "model": "deepseek-flash",
+  "archives": 48,
+  "endpoint": "public hybrid search with frozen query/vectors through strict approved evidence; no writer",
+  "signature": "d90d0e49dc359e82dd904888e3fc7995ebacd35bf01f084f9e7ddba6191d6624",
+  "grounding_module_sha256": "25279a73ed3775c1f4665b60d66f288941a016841952b9d488ce5e05a64403ea",
+  "host_adapter_sha256": "25c6c8d2fc1892c2f98fcf39b3f7d1c5947fd6924e0eff796102047c87a3a539",
+  "scope": "48 synthetic records, 12 questions, both routes fed the same frozen upstream query/vectors. True selection, grounding and scope checks. Endpoint is approved evidence, before response generation. Counterexamples retained here include observed misses.",
+  "rows": [
+    {
+      "id": "visible-location/recall",
+      "arm": "ranked",
+      "elapsed_seconds": 4.641,
+      "lookup_seconds": 2.455,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-a24a561212f40bbe",
+          "usable"
+        ]
+      ],
+      "calls": 4,
+      "retries": 0
+    },
+    {
+      "id": "visible-location/recall",
+      "arm": "direct",
+      "elapsed_seconds": 3.42,
+      "lookup_seconds": 0.008,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-a24a561212f40bbe",
+          "usable"
+        ]
+      ],
+      "calls": 4,
+      "retries": 1
+    },
+    {
+      "id": "visible-location/transfer",
+      "arm": "direct",
+      "elapsed_seconds": 6.831,
+      "lookup_seconds": 0.008,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-a24a561212f40bbe",
+          "usable"
+        ],
+        [
+          "m-5b2d1f0cebbabe5a",
+          "counterexample"
+        ]
+      ],
+      "calls": 7,
+      "retries": 1
+    },
+    {
+      "id": "visible-location/transfer",
+      "arm": "ranked",
+      "elapsed_seconds": 6.811,
+      "lookup_seconds": 2.517,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-5b2d1f0cebbabe5a",
+          "counterexample"
+        ],
+        [
+          "m-a24a561212f40bbe",
+          "usable"
+        ]
+      ],
+      "calls": 6,
+      "retries": 0
+    },
+    {
+      "id": "anonymous-questions/recall",
+      "arm": "direct",
+      "elapsed_seconds": 2.768,
+      "lookup_seconds": 0.008,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-d7551fd95dfd5fea",
+          "usable"
+        ]
+      ],
+      "calls": 3,
+      "retries": 0
+    },
+    {
+      "id": "anonymous-questions/recall",
+      "arm": "ranked",
+      "elapsed_seconds": 4.616,
+      "lookup_seconds": 1.396,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-d7551fd95dfd5fea",
+          "usable"
+        ]
+      ],
+      "calls": 4,
+      "retries": 0
+    },
+    {
+      "id": "anonymous-questions/transfer",
+      "arm": "ranked",
+      "elapsed_seconds": 6.075,
+      "lookup_seconds": 1.613,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-d7551fd95dfd5fea",
+          "usable"
+        ],
+        [
+          "m-d556c146c902f7e5",
+          "counterexample"
+        ]
+      ],
+      "calls": 7,
+      "retries": 1
+    },
+    {
+      "id": "anonymous-questions/transfer",
+      "arm": "direct",
+      "elapsed_seconds": 5.369,
+      "lookup_seconds": 0.008,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-d556c146c902f7e5",
+          "counterexample"
+        ],
+        [
+          "m-d7551fd95dfd5fea",
+          "usable"
+        ]
+      ],
+      "calls": 6,
+      "retries": 1
+    },
+    {
+      "id": "rehearse-the-join/recall",
+      "arm": "ranked",
+      "elapsed_seconds": 5.045,
+      "lookup_seconds": 1.84,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-d3c406517543096e",
+          "usable"
+        ]
+      ],
+      "calls": 4,
+      "retries": 0
+    },
+    {
+      "id": "rehearse-the-join/recall",
+      "arm": "direct",
+      "elapsed_seconds": 4.056,
+      "lookup_seconds": 0.011,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-d3c406517543096e",
+          "usable"
+        ]
+      ],
+      "calls": 3,
+      "retries": 0
+    },
+    {
+      "id": "rehearse-the-join/transfer",
+      "arm": "direct",
+      "elapsed_seconds": 8.549,
+      "lookup_seconds": 0.011,
+      "missing": [
+        [
+          "m-fde4ea8ca994c67b",
+          "counterexample"
+        ]
+      ],
+      "extra": [],
+      "approved": [
+        [
+          "m-d3c406517543096e",
+          "usable"
+        ]
+      ],
+      "calls": 9,
+      "retries": 1
+    },
+    {
+      "id": "rehearse-the-join/transfer",
+      "arm": "ranked",
+      "elapsed_seconds": 5.533,
+      "lookup_seconds": 2.296,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-d3c406517543096e",
+          "usable"
+        ],
+        [
+          "m-fde4ea8ca994c67b",
+          "counterexample"
+        ]
+      ],
+      "calls": 6,
+      "retries": 0
+    },
+    {
+      "id": "individual-readback/recall",
+      "arm": "direct",
+      "elapsed_seconds": 3.087,
+      "lookup_seconds": 0.014,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-8024eebb7164efc7",
+          "usable"
+        ]
+      ],
+      "calls": 3,
+      "retries": 0
+    },
+    {
+      "id": "individual-readback/recall",
+      "arm": "ranked",
+      "elapsed_seconds": 5.064,
+      "lookup_seconds": 1.741,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-8024eebb7164efc7",
+          "usable"
+        ]
+      ],
+      "calls": 4,
+      "retries": 0
+    },
+    {
+      "id": "individual-readback/transfer",
+      "arm": "ranked",
+      "elapsed_seconds": 6.827,
+      "lookup_seconds": 2.198,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-8024eebb7164efc7",
+          "usable"
+        ],
+        [
+          "m-96ce840456d5b120",
+          "counterexample"
+        ]
+      ],
+      "calls": 8,
+      "retries": 2
+    },
+    {
+      "id": "individual-readback/transfer",
+      "arm": "direct",
+      "elapsed_seconds": 4.093,
+      "lookup_seconds": 0.01,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-8024eebb7164efc7",
+          "usable"
+        ],
+        [
+          "m-96ce840456d5b120",
+          "counterexample"
+        ]
+      ],
+      "calls": 6,
+      "retries": 1
+    },
+    {
+      "id": "representative-small-trial/recall",
+      "arm": "ranked",
+      "elapsed_seconds": 4.488,
+      "lookup_seconds": 1.233,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-f255d18a6d274dad",
+          "usable"
+        ]
+      ],
+      "calls": 4,
+      "retries": 0
+    },
+    {
+      "id": "representative-small-trial/recall",
+      "arm": "direct",
+      "elapsed_seconds": 4.045,
+      "lookup_seconds": 0.01,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-f255d18a6d274dad",
+          "usable"
+        ]
+      ],
+      "calls": 4,
+      "retries": 1
+    },
+    {
+      "id": "representative-small-trial/transfer",
+      "arm": "direct",
+      "elapsed_seconds": 4.466,
+      "lookup_seconds": 0.008,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-f255d18a6d274dad",
+          "usable"
+        ],
+        [
+          "m-7bb672212e655f58",
+          "counterexample"
+        ]
+      ],
+      "calls": 6,
+      "retries": 1
+    },
+    {
+      "id": "representative-small-trial/transfer",
+      "arm": "ranked",
+      "elapsed_seconds": 6.503,
+      "lookup_seconds": 2.386,
+      "missing": [
+        [
+          "m-7bb672212e655f58",
+          "counterexample"
+        ]
+      ],
+      "extra": [],
+      "approved": [
+        [
+          "m-f255d18a6d274dad",
+          "usable"
+        ]
+      ],
+      "calls": 5,
+      "retries": 0
+    },
+    {
+      "id": "batch-interruptions-at-boundaries/recall",
+      "arm": "direct",
+      "elapsed_seconds": 2.671,
+      "lookup_seconds": 0.009,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-5c21dab40a7979d9",
+          "usable"
+        ]
+      ],
+      "calls": 3,
+      "retries": 0
+    },
+    {
+      "id": "batch-interruptions-at-boundaries/recall",
+      "arm": "ranked",
+      "elapsed_seconds": 4.787,
+      "lookup_seconds": 1.404,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-5c21dab40a7979d9",
+          "usable"
+        ]
+      ],
+      "calls": 4,
+      "retries": 0
+    },
+    {
+      "id": "batch-interruptions-at-boundaries/transfer",
+      "arm": "ranked",
+      "elapsed_seconds": 6.057,
+      "lookup_seconds": 1.617,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-5c21dab40a7979d9",
+          "usable"
+        ],
+        [
+          "m-f85ce2dc2e92bed3",
+          "counterexample"
+        ]
+      ],
+      "calls": 7,
+      "retries": 1
+    },
+    {
+      "id": "batch-interruptions-at-boundaries/transfer",
+      "arm": "direct",
+      "elapsed_seconds": 8.595,
+      "lookup_seconds": 0.013,
+      "missing": [],
+      "extra": [],
+      "approved": [
+        [
+          "m-5c21dab40a7979d9",
+          "usable"
+        ],
+        [
+          "m-f85ce2dc2e92bed3",
+          "counterexample"
+        ]
+      ],
+      "calls": 10,
+      "retries": 1
+    }
+  ]
+}

@@ -305,20 +305,40 @@ def _presented_rows(context, exchanges, extra_candidates=()):
                 yield from result["result"]
 
 
-def _select_quote(context, exchanges, scope, event, evidence_ids, ref):
-    if context is None or context.get("event") != event:
-        raise ValueError("experience_ref requires this turn's displayed evidence")
-    for row in _presented_rows(context, exchanges):
-        source_id = row.get("event_id")
-        if source_id not in evidence_ids:
-            continue
-        displayed = row.get("text", row.get("text_excerpt", ""))
-        for option in row.get("quote_options", ()):
-            quote = option["text"]
-            if option["ref"] == ref and quote in displayed and ref == _quote_ref(
-                scope, event["event_id"], source_id, quote,
-            ):
-                return source_id, quote
+def _shown_sources(context, exchanges, extra_candidates):
+    seen = dict.fromkeys(row["anchor_id"] for row in context.get("conversation_progress", ()))
+    presented = {}
+    for row in _presented_rows(context, exchanges, extra_candidates):
+        if "event_id" in row:
+            source_id = row["event_id"]
+            seen[source_id] = None
+            text = row.get("text", row.get("text_excerpt"))
+            if text:
+                presented.setdefault(source_id, []).append((text, row.get("quote_options", ())))
+        seen.update(dict.fromkeys(row.get("evidence_ids", ())))
+    return list(seen), presented
+
+
+def _check_attribution(seen, presented, decision):
+    used = decision.get("evidence_ids", [])
+    if any(event_id not in presented for event_id in used):
+        raise ValueError("evidence was not presented as source text in this turn")
+    if "experience_quote" in decision and not any(
+        decision["experience_quote"].strip() in text for text, _ in presented[used[0]]
+    ):
+        raise ValueError("experience_quote was not present in the text shown to the model")
+    return {"seen_evidence_ids": seen, "used_evidence_ids": list(used)}
+
+
+def _select_quote(presented, scope, event, evidence_ids, ref):
+    for source_id in evidence_ids:
+        for text, options in presented.get(source_id, ()):
+            for option in options:
+                quote = option["text"]
+                if option["ref"] == ref and quote in text and ref == _quote_ref(
+                    scope, event["event_id"], source_id, quote,
+                ):
+                    return source_id, quote
     raise ValueError("experience_ref must be shown on a cited evidence event in this turn")
 
 
@@ -334,6 +354,8 @@ def _habit_preview(habit):
 
 
 def _progress_block(progress, at):
+    if progress.get("owner") == "user":
+        return "the user reserved the next follow-up"
     if progress["state"] in {"closed", "do_not_revisit"}:
         return "proactive topic is closed or the user asked not to revisit it"
     if progress["state"] == "awaiting_follow_up":
@@ -457,15 +479,10 @@ class MemoryBridge:
             if not isinstance(response, dict):
                 raise ValueError("model adapter must return a decision or tool calls")
             if response.keys() == {"decision"}:
-                decision = self.validate_decision(
+                return self.validate_decision(
                     scope, event_id, response["decision"], now=now, context=context, exchanges=exchanges,
+                    include_attribution=include_attribution,
                 )
-                if include_attribution:
-                    return {
-                        "decision": decision,
-                        "attribution": self.evidence_attribution(context, exchanges, decision),
-                    }
-                return decision
             if response.keys() != {"tool_calls"}:
                 raise ValueError("model adapter must return exactly one of decision or tool_calls")
             if index == max_tool_rounds:
@@ -487,29 +504,15 @@ class MemoryBridge:
     @staticmethod
     def evidence_attribution(context, exchanges, decision, *, extra_candidates=()):
         """Compare a validated decision with the material actually rendered by a host adapter."""
-        seen = dict.fromkeys(row["anchor_id"] for row in context.get("conversation_progress", ()))
-        presented = {}
-        for row in _presented_rows(context, exchanges, extra_candidates):
-            if "event_id" in row:
-                event_id = row["event_id"]
-                seen[event_id] = None
-                text = row.get("text", row.get("text_excerpt"))
-                if text:
-                    presented.setdefault(event_id, []).append(text)
-            seen.update(dict.fromkeys(row.get("evidence_ids", ())))
-        used = decision.get("evidence_ids", [])
-        if any(event_id not in presented for event_id in used):
-            raise ValueError("evidence was not presented as source text in this turn")
-        if "experience_quote" in decision and not any(
-            decision["experience_quote"].strip() in text for text in presented[used[0]]
-        ):
-            raise ValueError("experience_quote was not present in the text shown to the model")
-        return {"seen_evidence_ids": list(seen), "used_evidence_ids": list(used)}
+        seen, presented = _shown_sources(context, exchanges, extra_candidates)
+        return _check_attribution(seen, presented, decision)
 
     async def acall_tool(self, scope, event_id, name, arguments, *, retriever=None, task="recall",
                          context="", kinds=None, index_wait=None, for_review=False, anchor_event_id=None,
-                         on_route=None):
-        """Async host entry. A configured retriever ranks open-ended dialogue evidence."""
+                         on_route=None, anchor_goal=None, anchor_target=None):
+        """Async host entry. for_review='direct' supplies scoped lanes to a host's evidence judge."""
+        if type(for_review) is not bool and for_review != "direct":
+            raise ValueError("for_review must be a boolean or 'direct'")
         hybrid_evidence = (retriever is not None and name == "memory_recall" and isinstance(arguments, dict)
                            and arguments.get("intent") == "evidence"
                            and (arguments.get("query") or anchor_event_id or task == "transfer")
@@ -534,7 +537,9 @@ class MemoryBridge:
             self.store, scope, event["text"], task=task, context=context or event["text"], literal_query=query,
             limit=arguments.get("limit", 8), as_of=as_of, known_at=cutoff, since=arguments.get("since"),
             exclude_event_id=event_id, kinds=kinds, index_wait=index_wait, anchor_event_id=anchor_event_id,
-            on_route=on_route,
+            on_route=on_route, **({"candidates_only": True} if for_review == "direct" else {}),
+            **({"anchor_goal": anchor_goal} if anchor_goal is not None else {}),
+            **({"anchor_target": anchor_target} if anchor_target is not None else {}),
         )
         selected = result["review_candidates"] if for_review else result["ranked"]
         ids = [r["id"] for r in selected[:arguments.get("limit", 8)]]
@@ -543,6 +548,11 @@ class MemoryBridge:
         # Rehydrate only live originals, preserving the ordinary tool's event shape.
         sources = await asyncio.to_thread(self.store.read_evidence, scope, ids, known_at=as_of)
         by_id = {row["event_id"]: row for row in sources}
+        if for_review and anchor_target:
+            for row in selected:
+                source = by_id.get(row["id"])
+                if source and row.get("review_role") and row["text"] == source["text"]:
+                    by_id[row["id"]] = dict(source, review_role=row["review_role"])
         return [by_id[key] for key in ids if key in by_id]
 
     def call_tool(self, scope: Scope, event_id: str, name: str, arguments: dict):
@@ -597,8 +607,8 @@ class MemoryBridge:
         return sources
 
     def validate_decision(self, scope: Scope, event_id: str, decision: dict, *, now=None,
-                          context=None, exchanges=()) -> dict:
-        """Validate a model decision. The host may choose whether to deliver it."""
+                          context=None, exchanges=(), extra_candidates=(), include_attribution=False, pending_grant=None) -> dict:
+        """Check scope and, when supplied, the actual material shown by the host."""
         event = self._event(scope, event_id)
         initiative = event["kind"] == "opportunity"
         branches = _INITIATIVE_BRANCHES if initiative else _REPLY_BRANCHES
@@ -614,6 +624,12 @@ class MemoryBridge:
             raise ValueError("only speak decisions can contain a non-empty reply")
         ids = _read_ids(decision.get("evidence_ids", []), "evidence_ids")
         sources = self._require_evidence(scope, ids, initiative, event["occurred_at"]) if ids else ()
+        if context is None and (include_attribution or extra_candidates or exchanges or "experience_ref" in decision):
+            raise ValueError("displayed evidence requires this turn's context")
+        if context is not None and context.get("event") != event:
+            raise ValueError("displayed context does not match the current event")
+        shown = (_shown_sources(context, exchanges, extra_candidates)
+                 if context is not None and (ids or include_attribution) else None)
 
         if "review_at" in decision:
             _time(decision["review_at"], "review_at")
@@ -633,9 +649,11 @@ class MemoryBridge:
             if sum(field in decision for field in _QUOTE_FIELDS) != 1:
                 raise ValueError("supply exactly one of experience_ref and experience_quote")
             if "experience_ref" in decision:
+                if not ids:
+                    raise ValueError("experience_ref must be attached to a cited evidence event")
                 decision = dict(decision)
                 first, quote = _select_quote(
-                    context, exchanges, scope, event, ids, decision.pop("experience_ref"),
+                    shown[1], scope, event, ids, decision.pop("experience_ref"),
                 )
                 sources.sort(key=lambda source: source["event_id"] != first)
                 decision["evidence_ids"] = [source["event_id"] for source in sources]
@@ -648,12 +666,19 @@ class MemoryBridge:
             anchors = {anchor for source in sources for anchor in _topic_ids(source)}
             primary = _topic_ids(sources[0])
             due = False
+            pending_valid = False
             for progress in self.store.conversation_progress(scope, known_at=current.isoformat()):
                 if progress["anchor_id"] not in anchors:
                     continue
+                if pending_grant is not None:
+                    from .pending import pending_granted
+                    pending_valid |= pending_granted(pending_grant, scope, event, progress, ids)
                 if reason := _progress_block(progress, current):
-                    raise ValueError(reason)
+                    if not (pending_valid and progress["anchor_id"] == sources[0]["event_id"]):
+                        raise ValueError(reason)
                 due |= progress["anchor_id"] in primary and progress["state"] == "awaiting_follow_up"
+            if pending_grant is not None and not pending_valid:
+                raise ValueError("The reviewed pending item is no longer available")
             if not due and not event["text"].strip():
                 recent = {item["event_id"] for item in self._recent_events(scope, event, True)}
                 compatible_topics = primary | {None}
@@ -665,4 +690,9 @@ class MemoryBridge:
                 )
                 if sources[0]["event_id"] not in recent and not has_timing_evidence:
                     raise ValueError("an older topic needs recent timing evidence or a due check-in")
-        return {**decision, **({"reply": reply} if "reply" in decision else {})}
+        decision = {**decision, **({"reply": reply} if "reply" in decision else {})}
+        if shown is not None:
+            attribution = _check_attribution(*shown, decision)
+            if include_attribution:
+                return {"decision": decision, "attribution": attribution}
+        return decision
