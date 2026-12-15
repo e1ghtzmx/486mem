@@ -354,6 +354,8 @@ def _habit_preview(habit):
 
 
 def _progress_block(progress, at):
+    if progress.get("owner") == "user":
+        return "the user reserved the next follow-up"
     if progress["state"] in {"closed", "do_not_revisit"}:
         return "proactive topic is closed or the user asked not to revisit it"
     if progress["state"] == "awaiting_follow_up":
@@ -507,7 +509,7 @@ class MemoryBridge:
 
     async def acall_tool(self, scope, event_id, name, arguments, *, retriever=None, task="recall",
                          context="", kinds=None, index_wait=None, for_review=False, anchor_event_id=None,
-                         on_route=None):
+                         on_route=None, anchor_goal=None, anchor_target=None):
         """Async host entry. for_review='direct' supplies scoped lanes to a host's evidence judge."""
         if type(for_review) is not bool and for_review != "direct":
             raise ValueError("for_review must be a boolean or 'direct'")
@@ -536,6 +538,8 @@ class MemoryBridge:
             limit=arguments.get("limit", 8), as_of=as_of, known_at=cutoff, since=arguments.get("since"),
             exclude_event_id=event_id, kinds=kinds, index_wait=index_wait, anchor_event_id=anchor_event_id,
             on_route=on_route, **({"candidates_only": True} if for_review == "direct" else {}),
+            **({"anchor_goal": anchor_goal} if anchor_goal is not None else {}),
+            **({"anchor_target": anchor_target} if anchor_target is not None else {}),
         )
         selected = result["review_candidates"] if for_review else result["ranked"]
         ids = [r["id"] for r in selected[:arguments.get("limit", 8)]]
@@ -544,6 +548,11 @@ class MemoryBridge:
         # Rehydrate only live originals, preserving the ordinary tool's event shape.
         sources = await asyncio.to_thread(self.store.read_evidence, scope, ids, known_at=as_of)
         by_id = {row["event_id"]: row for row in sources}
+        if for_review and anchor_target:
+            for row in selected:
+                source = by_id.get(row["id"])
+                if source and row.get("review_role") and row["text"] == source["text"]:
+                    by_id[row["id"]] = dict(source, review_role=row["review_role"])
         return [by_id[key] for key in ids if key in by_id]
 
     def call_tool(self, scope: Scope, event_id: str, name: str, arguments: dict):
@@ -598,7 +607,7 @@ class MemoryBridge:
         return sources
 
     def validate_decision(self, scope: Scope, event_id: str, decision: dict, *, now=None,
-                          context=None, exchanges=(), extra_candidates=(), include_attribution=False) -> dict:
+                          context=None, exchanges=(), extra_candidates=(), include_attribution=False, pending_grant=None) -> dict:
         """Check scope and, when supplied, the actual material shown by the host."""
         event = self._event(scope, event_id)
         initiative = event["kind"] == "opportunity"
@@ -657,12 +666,19 @@ class MemoryBridge:
             anchors = {anchor for source in sources for anchor in _topic_ids(source)}
             primary = _topic_ids(sources[0])
             due = False
+            pending_valid = False
             for progress in self.store.conversation_progress(scope, known_at=current.isoformat()):
                 if progress["anchor_id"] not in anchors:
                     continue
+                if pending_grant is not None:
+                    from .pending import pending_granted
+                    pending_valid |= pending_granted(pending_grant, scope, event, progress, ids)
                 if reason := _progress_block(progress, current):
-                    raise ValueError(reason)
+                    if not (pending_valid and progress["anchor_id"] == sources[0]["event_id"]):
+                        raise ValueError(reason)
                 due |= progress["anchor_id"] in primary and progress["state"] == "awaiting_follow_up"
+            if pending_grant is not None and not pending_valid:
+                raise ValueError("The reviewed pending item is no longer available")
             if not due and not event["text"].strip():
                 recent = {item["event_id"] for item in self._recent_events(scope, event, True)}
                 compatible_topics = primary | {None}

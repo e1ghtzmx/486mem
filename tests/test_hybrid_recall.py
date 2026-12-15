@@ -68,6 +68,67 @@ class HybridRecallTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([r["id"] for r in result["ranked"]], ["greeting"])
         self.assertEqual(result["semantic"], [])
 
+    async def test_overlap_fills_only_the_review_pool_without_changing_either_lane(self):
+        self.record("top",KEYBOARD)
+        self.record("next","Our old keyboard needs cleaning and a replacement cable before the next rehearsal.")
+        self.record("other","My keyboard needs cleaning.",scope=Scope("test","guide","mei","other"))
+        async def embed(texts):
+            return [(0.,1.) for _ in texts]
+        self.provider.embed=embed
+        opts=dict(anchor_goal="clean the keys",anchor_target="remove dust")
+        narrow=await self.search(limit=1,**opts)
+        wide=await self.search(limit=2,**opts)
+        for key in ("lexical","semantic","ranked"):
+            self.assertEqual(narrow[key],wide[key])
+            self.assertEqual([r["id"] for r in wide[key]],["top"])
+        self.assertEqual(self.provider.routes[-1],(["top"],["top"]))
+        self.assertEqual([r["id"] for r in wide["review_candidates"]],["top","next"])
+        self.assertNotIn("review_role",wide["review_candidates"][1])
+
+    async def test_repeated_method_leaves_room_for_another_source_without_changing_rank(self):
+        for i in range(20):
+            self.record(f"r{i:02}",RELAY)
+        self.record("different",WAGON)
+        self.record("foreign",KEYBOARD,scope=Scope("test","guide","another","room"))
+        async def embed(texts):
+            return [(1.,0.) if METHOD in text else (0.,1.) for text in texts]
+        self.provider.embed = embed
+        options=dict(task="transfer",literal_query="relay",anchor_goal=METHOD,anchor_target="compare")
+        baseline=await self.engine.search(self.store,self.room,"How to practice?",limit=8,**options)
+        offered=await self.engine.search(self.store,self.room,"How to practice?",limit=16,**options)
+        for key in ("lexical","semantic","ranked","review_candidates"):
+            self.assertEqual(offered[key][:8],baseline[key][:8])
+        ids=[r["id"] for r in offered["review_candidates"]]
+        self.assertIn("different",ids)
+        self.assertNotIn("foreign",ids)
+        self.assertEqual(len(set(ids)),len(ids))
+        self.assertLessEqual(len(ids),16)
+
+    async def test_only_live_verbatim_suggestions_reach_method_review_without_changing_rank(self):
+        self.record("relay", RELAY)
+        self.record("keyboard", KEYBOARD)
+        self.record("question", "Review the change", at=NOW)
+        async def route(*args):
+            return {"lexical_weight":0.0, "evidence":[
+                {"id":"relay","role":"usable","quote":"rehearsed the baton"},
+                {"id":"keyboard","role":"counterexample","quote":"not in this source"},
+                {"id":"unseen","role":"counterexample","quote":"wrong scope"}]}
+        self.provider.weight_with_evidence = route
+        async def encode(texts):
+            return [(0.,1.) if t == SURFACE else (1.,0.) for t in texts]
+        self.provider.embed = encode
+        opts = dict(anchor_goal="practice",anchor_target="restore normal speed")
+        result = await self.search(exclude_event_id="question", **opts)
+        self.assertEqual([r["id"] for r in result["ranked"]], ["relay"])
+        self.assertNotIn("review_role",result["ranked"][0])
+        bridge = MemoryBridge(self.store)
+        args = {"intent":"evidence","query":"keyboard","limit":16}
+        rows = await bridge.acall_tool(self.room, "question", "memory_recall", args,
+            retriever=self.engine, for_review=True, task="transfer", **opts)
+        self.assertEqual({r["event_id"]:r.get("review_role") for r in rows}, {"relay":"usable","keyboard":None})
+        self.assertTrue(all("review_role" not in r for r in self.store.read_evidence(
+            self.room,["relay","keyboard"],known_at=NOW)))
+
     async def test_dynamic_weight_uses_both_actual_routes_and_ignores_zero_weight_route(self):
         self.record("relay", RELAY)
         self.record("keyboard", KEYBOARD)
@@ -143,6 +204,59 @@ class HybridRecallTests(unittest.IsolatedAsyncioTestCase):
         for unavailable in ("foreign-anchor", "missing"):
             with self.subTest(anchor=unavailable), self.assertRaisesRegex(ValueError, "anchor"):
                 await self.search(anchor_event_id=unavailable)
+
+    async def test_anchor_and_current_goal_form_one_direction_without_reencoding_the_archive(self):
+        from memory_framework.hybrid_cache import save_vectors
+
+        originals = {"anchor":(1,0),"similar-to-anchor":(1,0),"similar-to-goal":(0,1),"shared":(1,1)}
+        for key in originals:
+            self.record(key,key)
+        load_units(self.store,self.room,self.provider.version,[])
+        save_vectors(self.store,self.room,self.provider.version,[
+            ({"event_id":key,"text":key},vec) for key,vec in originals.items()])
+        inputs=[]
+        async def embed(texts):
+            inputs.extend(texts)
+            return [(0,1)]
+        self.provider.embed=embed
+        result=await self.search(anchor_event_id="anchor",anchor_goal="apply other part of method")
+        self.assertEqual([r["id"] for r in result["semantic"]],["shared"])
+        self.assertEqual(inputs,["apply other part of method"])
+        with self.assertRaisesRegex(ValueError,"anchor"):
+            await self.search(anchor_event_id="invisible",anchor_goal="outside")
+        self.assertEqual(len(inputs),1)
+        focused = await self.search(anchor_event_id="anchor", anchor_goal="apply other part of method",
+                                    anchor_target="reduce interruptions")
+        self.assertEqual(inputs[1:],["How can we practice the keyboard change? apply other part of method。reduce interruptions"])
+        self.assertEqual([r["id"] for r in focused["semantic"]],["similar-to-goal"])
+        scoped = await self.search(anchor_event_id="anchor", context="anch",
+                                   anchor_goal="apply other part of method", anchor_target="reduce interruptions")
+        self.assertNotIn("anchor", [r["id"] for r in scoped["review_candidates"]])
+        with self.assertRaisesRegex(ValueError, "passage"):
+            await self.search(anchor_event_id="anchor",context="unrelated",anchor_goal="action",anchor_target="outcome")
+        with self.assertRaisesRegex(ValueError,"target"):
+            await self.search(anchor_event_id="anchor", anchor_target="unbound")
+
+    async def test_quoted_observation_and_complete_goal_share_one_batch_and_one_ranking(self):
+        from memory_framework.hybrid_cache import save_vectors
+        anchor = "先做标记。大家自行放回，我没再挨个提醒。"
+        vectors = {"anchor":(1,0),"only-action":(1,0),"both":(1,1),"only-result":(0,1)}
+        for key in vectors:
+            self.record(key, anchor if key=="anchor" else key)
+        load_units(self.store, self.room, self.provider.version, [])
+        save_vectors(self.store, self.room, self.provider.version, [
+            ({"event_id":key,"text":anchor if key=="anchor" else key},vec) for key,vec in vectors.items()])
+        calls = []
+        async def encode(inputs):
+            calls.append(inputs)
+            return [(10,0),(0,1)]
+        self.provider.embed = encode
+        result = await self.search(anchor_event_id="anchor",anchor_goal="贴标记",
+                                   anchor_target="大家自行放回，我没再挨个提醒。")
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(calls[0][0].endswith("大家自行放回，我没再挨个提醒。"))
+        self.assertEqual(calls[0][1],"大家自行放回")
+        self.assertEqual(result["semantic"][0]["id"], "both")
 
     async def test_review_union_preserves_zero_weight_lane_and_only_routes_visible_hits(self):
         self.record("relay", RELAY)

@@ -287,13 +287,13 @@ class MemoryStore:
             kinds = {row[0] for row in rows}
         return not kinds or bool(kinds - {"habit", "preference", "progress"})
 
-    def conversation_progress(self, scope, *, known_at):
+    def conversation_progress(self, scope, *, known_at, pending_only=False):
         """Return the effective progress of each topic in this conversation."""
         with closing(self._connect()) as db:
-            return self._conversation_progress(db, scope.key, _time(known_at))
+            return self._conversation_progress(db, scope.key, _time(known_at), pending_only)
 
     @staticmethod
-    def _conversation_progress(db, scope, cutoff):
+    def _conversation_progress(db, scope, cutoff, pending_only=False):
         rows = db.execute("""
             SELECT m.subject AS anchor_id, m.id AS memory_id, m.latest AS head_version, v.value
             FROM memories m JOIN versions v ON v.memory_id = m.id
@@ -301,8 +301,12 @@ class MemoryStore:
               AND v.version = (SELECT MAX(p.version) FROM versions p
                   WHERE p.memory_id = m.id AND p.state = 'confirmed'
                   AND p.recorded_at <= ? AND p.effective_at <= ?)
+              AND (? = 0 OR (json_extract(v.value, '$.state') IN ('unfinished', 'awaiting_follow_up')
+                  AND json_extract(v.value, '$.owner') IN ('either','unknown')
+                  AND json_extract(v.value, '$.pending_source') IS NOT NULL
+                  AND json_extract(v.value, '$.review_at') IS NULL))
             ORDER BY v.recorded_at DESC, v.version DESC, m.id
-        """, (scope, cutoff, cutoff))
+        """, (scope, cutoff, cutoff, pending_only))
         return [dict(anchor_id=row["anchor_id"], memory_id=row["memory_id"],
                      head_version=row["head_version"], **json.loads(row["value"])) for row in rows]
 
@@ -675,7 +679,7 @@ class MemoryStore:
         if topic is not None and topic != entry["subject"]:
             raise ValueError("Progress update does not match the current message's topic anchor")
         value = proposal.get("value")
-        if not isinstance(value, dict) or value.keys() - {"state", "next_step", "review_at"}:
+        if not isinstance(value, dict) or value.keys() - {"state", "next_step", "review_at", "owner", "owner_quote", "ownership_only"}:
             raise ValueError("Progress value requires state and allows next_step and review_at")
         state = _enum(value.get("state"), PROGRESS_STATES, "progress state")
         if "next_step" in value:
@@ -692,6 +696,10 @@ class MemoryStore:
             WHERE memory_id = ? AND state = 'confirmed' ORDER BY version DESC LIMIT 1""", (entry["id"],)).fetchone()
         if previous and previous["recorded_at"] > cutoff:
             return "stale_version"
+        if previous and not approved and state in {"unfinished", "awaiting_follow_up"}:
+            last_progress = json.loads(previous["value"])
+            if last_progress.get("pending_source") and last_progress["state"] == "closed":
+                return "needs_confirmation"
         if previous and not approved and state != "do_not_revisit":
             if json.loads(previous["value"])["state"] == "do_not_revisit":
                 return "needs_confirmation"
@@ -700,7 +708,14 @@ class MemoryStore:
     def _save_version(self, db, scope, proposal, entry, event, ids, prior, approved):
         if "value" not in proposal:
             raise ValueError("Add and revise require a value")
-        value = _json(proposal["value"])
+        value_data = proposal["value"]
+        if entry["kind"] == "progress":
+            # Ownership is part of the version and shares its deletion and visibility rules.
+            from .pending import stored_progress
+            last = db.execute("SELECT value FROM versions WHERE memory_id=? AND state='confirmed' "
+                              "ORDER BY version DESC LIMIT 1", (entry["id"],)).fetchone()
+            value_data = stored_progress(value_data, json.loads(last["value"]) if last else None, event)
+        value = _json(value_data)
         if len(value) > 4000:
             raise ValueError("Memory value is too long")
         relation = "new" if proposal["operation"] == "add" else _enum(

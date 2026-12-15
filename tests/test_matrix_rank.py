@@ -8,7 +8,7 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from memory_framework.hybrid_rank import _unit, rank_units
+from memory_framework.hybrid_rank import _unit, rank_method_groups, rank_units
 
 
 def reference(query, units, omit, limit):
@@ -19,6 +19,18 @@ def reference(query, units, omit, limit):
 
 
 class MatrixRankTests(unittest.TestCase):
+    def test_grouped_ranking_preserves_interleaved_ties_and_omits_only_the_anchor(self):
+        query=(1.,0.,0.)
+        def unit(a,b):
+            return memoryview(struct.pack("=3d",0.,a,b)).cast("d")
+        units={"e":unit(1,0),"d":unit(0,1),"c":unit(0,-1),"a":unit(1,0),"b":unit(0,1),
+               "missing":None,"omit":query,"z":(-1.,0.,0.)}
+        for limit in range(1,8):
+            ranked,extra=rank_method_groups(query,units,"omit",limit)
+            self.assertEqual(ranked,reference(query,units,"omit",limit))
+            self.assertTrue({r["id"] for r in extra}.isdisjoint(r["id"] for r in ranked))
+        self.assertEqual(rank_method_groups(query,units,"omit",4)[1],[{"id":"z","similarity":-1.}])
+
     @unittest.skipUnless(find_spec("numpy"), "NumPy acceleration unavailable")
     def test_near_ties_across_blocks_keep_exact_scores_and_id_order(self):
         # Most rows point away from the query. Twelve genuinely different vectors
